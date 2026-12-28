@@ -32,22 +32,6 @@
   "settled": 1.13
  },
  {
-  "text": "بدل تعليم",
-  "block": "li",
-  "left": 113.25,
-  "right": 370,
-  "baselines": [
-   778.41
-  ],
-  "size": 62,
-  "weight": 700,
-  "letterSpacing": 0,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0,
-  "settled": 2.1
- },
- {
   "text": "صُممت عشانك، وهذا أقل ما نقدمه.",
   "block": "p",
   "left": 139.31,
@@ -62,5 +46,93 @@
   "opacity": 1,
   "shown": 1.53,
   "settled": 1.97
+ },
+ {
+  "text": "بدل تعليم",
+  "block": "bn-echo",
+  "left": 54.14,
+  "right": 402,
+  "baselines": [
+   383.0
+  ],
+  "size": 84,
+  "weight": 800,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.97,
+  "settled": 2.6
+ },
+ {
+  "text": "بدل تعليم",
+  "block": "echo",
+  "left": 54.14,
+  "right": 402,
+  "baselines": [
+   445.0
+  ],
+  "size": 84,
+  "weight": 800,
+  "letterSpacing": 0,
+  "color": "#000000",
+  "opacity": 0.0,
+  "shown": 1.07,
+  "settled": 2.67,
+  "outline": 1.2,
+  "note": "outlined copy: no fill, 1.2 pt white stroke, like the grade echoes in 16-promotion"
+ },
+ {
+  "text": "بدل تعليم",
+  "block": "echo",
+  "left": 54.14,
+  "right": 402,
+  "baselines": [
+   507.0
+  ],
+  "size": 84,
+  "weight": 800,
+  "letterSpacing": 0,
+  "color": "#000000",
+  "opacity": 0.0,
+  "shown": 1.2,
+  "settled": 2.77,
+  "outline": 1.2,
+  "note": "outlined copy: no fill, 1.2 pt white stroke, like the grade echoes in 16-promotion"
+ },
+ {
+  "text": "بدل تعليم",
+  "block": "echo",
+  "left": 54.14,
+  "right": 402,
+  "baselines": [
+   569.0
+  ],
+  "size": 84,
+  "weight": 800,
+  "letterSpacing": 0,
+  "color": "#000000",
+  "opacity": 0.0,
+  "shown": 1.3,
+  "settled": 2.87,
+  "outline": 1.2,
+  "note": "outlined copy: no fill, 1.2 pt white stroke, like the grade echoes in 16-promotion"
+ },
+ {
+  "text": "بدل تعليم",
+  "block": "echo",
+  "left": 54.14,
+  "right": 402,
+  "baselines": [
+   631.0
+  ],
+  "size": 84,
+  "weight": 800,
+  "letterSpacing": 0,
+  "color": "#000000",
+  "opacity": 0.0,
+  "shown": 1.47,
+  "settled": 2.93,
+  "outline": 1.2,
+  "note": "outlined copy: no fill, 1.2 pt white stroke, like the grade echoes in 16-promotion"
  }
 ]

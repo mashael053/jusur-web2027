@@ -32,23 +32,6 @@
   "settled": 1.1
  },
  {
-  "text": "Educational allowance",
-  "block": "li",
-  "left": 60,
-  "right": 417.56,
-  "baselines": [
-   726.0,
-   788.0
-  ],
-  "size": 62,
-  "weight": 700,
-  "letterSpacing": -1.36,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0,
-  "settled": 2.13
- },
- {
   "text": "Designed with you in mind. It’s the least we can do.",
   "block": "p",
   "left": 28,
@@ -64,5 +47,79 @@
   "opacity": 1,
   "shown": 1.53,
   "settled": 1.97
+ },
+ {
+  "text": "Educational allowance",
+  "block": "bn-echo",
+  "left": 28,
+  "right": 323.31,
+  "baselines": [
+   347.0,
+   400.03
+  ],
+  "size": 52,
+  "weight": 800,
+  "letterSpacing": -1.56,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.97,
+  "settled": 2.6
+ },
+ {
+  "text": "Educational allowance",
+  "block": "echo",
+  "left": 28,
+  "right": 323.31,
+  "baselines": [
+   453.0,
+   506.03
+  ],
+  "size": 52,
+  "weight": 800,
+  "letterSpacing": -1.56,
+  "color": "#000000",
+  "opacity": 0.0,
+  "shown": 1.07,
+  "settled": 2.67,
+  "outline": 1.2,
+  "note": "outlined copy: no fill, 1.2 pt white stroke, like the grade echoes in 16-promotion"
+ },
+ {
+  "text": "Educational allowance",
+  "block": "echo",
+  "left": 28,
+  "right": 323.31,
+  "baselines": [
+   559.0,
+   612.03
+  ],
+  "size": 52,
+  "weight": 800,
+  "letterSpacing": -1.56,
+  "color": "#000000",
+  "opacity": 0.0,
+  "shown": 1.2,
+  "settled": 2.77,
+  "outline": 1.2,
+  "note": "outlined copy: no fill, 1.2 pt white stroke, like the grade echoes in 16-promotion"
+ },
+ {
+  "text": "Educational allowance",
+  "block": "echo",
+  "left": 28,
+  "right": 323.31,
+  "baselines": [
+   665.0,
+   718.03
+  ],
+  "size": 52,
+  "weight": 800,
+  "letterSpacing": -1.56,
+  "color": "#000000",
+  "opacity": 0.0,
+  "shown": 1.37,
+  "settled": 2.87,
+  "outline": 1.2,
+  "note": "outlined copy: no fill, 1.2 pt white stroke, like the grade echoes in 16-promotion"
  }
 ]
