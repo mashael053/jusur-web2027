@@ -34,12 +34,12 @@
  {
   "text": "بدل تعليم",
   "block": "li",
-  "left": 113.25,
+  "left": 104.97,
   "right": 370,
   "baselines": [
-   778.41
+   383.0
   ],
-  "size": 62,
+  "size": 64,
   "weight": 700,
   "letterSpacing": 0,
   "color": "#FFFFFF",

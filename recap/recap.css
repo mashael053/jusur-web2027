@@ -222,6 +222,5 @@
 .jy .head .ceo-sub{font-size:15px;font-weight:400;line-height:1.4;margin-top:10px;letter-spacing:0}
 
 /* CEO, one benefit */
-.jy .ceo-one .bn.solo{bottom:auto;top:430px}.jy .ceo-one .bn.solo li{font-size:64px;line-height:1.02;letter-spacing:-.03em;padding-inline-start:0;margin-top:0}
-.jy [dir=rtl] .ceo-one .bn.solo li,.jy .ceo-one[dir=rtl] .bn.solo li{line-height:1.25;letter-spacing:0}
-.jy .bn-one{inset-inline:28px;padding-inline-start:26px;font-size:20px;font-weight:500;color:#D2A7F0}
+.jy .ceo-one .bn.solo{bottom:auto;top:318px}.jy .ceo-one .bn.solo li{font-size:64px;line-height:1.02;letter-spacing:-.03em;margin-top:0}
+.jy .ceo-one[dir=rtl] .bn.solo li,.jy [dir=rtl] .ceo-one .bn.solo li{line-height:1.25;letter-spacing:0}
