@@ -34,8 +34,8 @@
  {
   "text": "tasks closed",
   "block": "tk-f",
-  "left": 93.48,
-  "right": 299.34,
+  "left": 84.92,
+  "right": 290.78,
   "baselines": [
    825.19
   ],
@@ -48,10 +48,10 @@
   "settled": 3.73
  },
  {
-  "text": "386",
+  "text": "361",
   "block": "i",
   "left": 28,
-  "right": 86.62,
+  "right": 78.06,
   "baselines": [
    825.19
   ],

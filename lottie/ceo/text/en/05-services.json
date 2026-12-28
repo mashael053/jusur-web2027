@@ -1,28 +1,27 @@
 [
  {
-  "text": "18",
+  "text": "6",
   "block": "jsv",
-  "left": 211.66,
-  "right": 402.92,
+  "left": 209.61,
+  "right": 395.16,
   "baselines": [
-   529.4
+   604.02
   ],
-  "size": 218.09,
+  "size": 347.46,
   "weight": 800,
-  "letterSpacing": -13.09,
+  "letterSpacing": -20.85,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 2.47,
   "settled": 3.3
  },
  {
-  "text": "Business trip request",
+  "text": "Annual leave",
   "block": "b",
   "left": 28,
-  "right": 202.09,
+  "right": 214.73,
   "baselines": [
-   346.0,
-   379.59
+   346.0
   ],
   "size": 30,
   "weight": 700,
@@ -33,12 +32,12 @@
   "settled": 3.13
  },
  {
-  "text": "18 times",
+  "text": "6 times",
   "block": "small",
   "left": 28,
-  "right": 98.06,
+  "right": 91.42,
   "baselines": [
-   408.19
+   374.59
   ],
   "size": 18,
   "weight": 400,
@@ -49,28 +48,28 @@
   "settled": 3.13
  },
  {
-  "text": "11",
+  "text": "2",
   "block": "jsv",
-  "left": 258.7,
-  "right": 403.39,
+  "left": 324.11,
+  "right": 406.42,
   "baselines": [
-   770.48
+   773.06
   ],
-  "size": 210.32,
+  "size": 159.84,
   "weight": 800,
-  "letterSpacing": -12.62,
+  "letterSpacing": -9.59,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 1.63,
-  "settled": 2.4
+  "settled": 2.33
  },
  {
-  "text": "Leave request",
+  "text": "Letter request",
   "block": "b",
   "left": 28,
-  "right": 198.16,
+  "right": 202.83,
   "baselines": [
-   635.25
+   682.0
   ],
   "size": 25,
   "weight": 700,
@@ -81,12 +80,12 @@
   "settled": 2.3
  },
  {
-  "text": "11 times",
+  "text": "2 times",
   "block": "small",
   "left": 28,
-  "right": 94.27,
+  "right": 90.8,
   "baselines": [
-   662.25
+   709.0
   ],
   "size": 18,
   "weight": 400,
@@ -97,9 +96,9 @@
   "settled": 2.3
  },
  {
-  "text": "4",
+  "text": "1",
   "block": "jsv",
-  "left": 331.81,
+  "left": 362.78,
   "right": 408.11,
   "baselines": [
    897.3
@@ -110,13 +109,13 @@
   "color": "#4F008C",
   "opacity": 1,
   "shown": 0.77,
-  "settled": 1.5
+  "settled": 1.43
  },
  {
-  "text": "Salary certificate",
+  "text": "Educational allowance",
   "block": "b",
   "left": 28,
-  "right": 162.03,
+  "right": 174.11,
   "baselines": [
    830.0,
    858.0
@@ -130,10 +129,10 @@
   "settled": 1.43
  },
  {
-  "text": "4 times",
+  "text": "1 time",
   "block": "small",
   "left": 28,
-  "right": 91.75,
+  "right": 78.52,
   "baselines": [
    885.0
   ],

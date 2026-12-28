@@ -1,24 +1,24 @@
 [
  {
-  "text": "18",
+  "text": "6",
   "block": "jsv",
-  "left": 27.08,
-  "right": 218.34,
+  "left": 34.84,
+  "right": 220.39,
   "baselines": [
-   529.4
+   604.02
   ],
-  "size": 218.09,
+  "size": 347.46,
   "weight": 800,
-  "letterSpacing": -13.09,
+  "letterSpacing": -20.85,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 2.47,
   "settled": 3.3
  },
  {
-  "text": "طلب رحلة عمل",
+  "text": "الإجازة السنوية",
   "block": "b",
-  "left": 214.22,
+  "left": 215.78,
   "right": 402,
   "baselines": [
    349.0
@@ -32,9 +32,9 @@
   "settled": 3.13
  },
  {
-  "text": "18 مرة",
+  "text": "6 مرات",
   "block": "small",
-  "left": 355.64,
+  "left": 351.28,
   "right": 402,
   "baselines": [
    380.0
@@ -48,28 +48,28 @@
   "settled": 3.13
  },
  {
-  "text": "11",
+  "text": "2",
   "block": "jsv",
-  "left": 26.61,
-  "right": 171.3,
+  "left": 23.58,
+  "right": 105.89,
   "baselines": [
-   770.48
+   773.06
   ],
-  "size": 210.32,
+  "size": 159.84,
   "weight": 800,
-  "letterSpacing": -12.62,
+  "letterSpacing": -9.59,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 1.63,
-  "settled": 2.4
+  "settled": 2.33
  },
  {
-  "text": "طلب إجازة",
+  "text": "خطاب التعريف",
   "block": "b",
-  "left": 293.55,
+  "left": 250.84,
   "right": 402,
   "baselines": [
-   637.25
+   684.0
   ],
   "size": 25,
   "weight": 700,
@@ -80,12 +80,12 @@
   "settled": 2.3
  },
  {
-  "text": "11 مرة",
+  "text": "مرتان",
   "block": "small",
-  "left": 359.44,
+  "left": 364,
   "right": 402,
   "baselines": [
-   666.75
+   713.5
   ],
   "size": 18,
   "weight": 400,
@@ -96,10 +96,10 @@
   "settled": 2.3
  },
  {
-  "text": "4",
+  "text": "1",
   "block": "jsv",
   "left": 21.89,
-  "right": 98.19,
+  "right": 67.22,
   "baselines": [
    897.3
   ],
@@ -109,12 +109,12 @@
   "color": "#4F008C",
   "opacity": 1,
   "shown": 0.77,
-  "settled": 1.5
+  "settled": 1.43
  },
  {
-  "text": "تعريف بالراتب",
+  "text": "بدل تعليم",
   "block": "b",
-  "left": 261.36,
+  "left": 298.47,
   "right": 402,
   "baselines": [
    832.0
@@ -128,9 +128,9 @@
   "settled": 1.43
  },
  {
-  "text": "4 مرات",
+  "text": "مرة واحدة",
   "block": "small",
-  "left": 350.95,
+  "left": 328.58,
   "right": 402,
   "baselines": [
    861.5

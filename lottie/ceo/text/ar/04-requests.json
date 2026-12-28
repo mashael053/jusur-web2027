@@ -32,9 +32,9 @@
   "settled": 1.33
  },
  {
-  "text": "29",
+  "text": "11",
   "block": "rl-t",
-  "left": 277,
+  "left": 317.11,
   "right": 396.41,
   "baselines": [
    831.0
@@ -51,8 +51,8 @@
  {
   "text": "طلبًا",
   "block": "strong",
-  "left": 216.02,
-  "right": 259,
+  "left": 256.12,
+  "right": 299.11,
   "baselines": [
    772.22
   ],
@@ -67,8 +67,8 @@
  {
   "text": "رفعتها عبر جسور، وكنا معك في كل خطوة.",
   "block": "p",
-  "left": 52.38,
-  "right": 259,
+  "left": 92.48,
+  "right": 299.11,
   "baselines": [
    797.22,
    819.66

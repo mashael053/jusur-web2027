@@ -48,12 +48,12 @@
   "settled": 1.4
  },
  {
-  "text": "29",
+  "text": "11",
   "block": "rl-t",
   "left": 28,
-  "right": 147.41,
+  "right": 107.3,
   "baselines": [
-   833.0
+   831.0
   ],
   "size": 112,
   "weight": 800,
@@ -67,10 +67,10 @@
  {
   "text": "requests",
   "block": "strong",
-  "left": 171,
-  "right": 280.23,
+  "left": 130.89,
+  "right": 240.12,
   "baselines": [
-   763.0
+   772.22
   ],
   "size": 25,
   "weight": 700,
@@ -83,12 +83,11 @@
  {
   "text": "Raised through jusur, with us beside you every step of the way.",
   "block": "p",
-  "left": 171,
-  "right": 384.28,
+  "left": 130.89,
+  "right": 388.77,
   "baselines": [
-   788.0,
-   810.44,
-   832.88
+   797.22,
+   819.66
   ],
   "size": 16.5,
   "weight": 400,
