@@ -46,10 +46,9 @@ S7['opening.ceo'] = S7['opening.yes']; ['tasks', 'requests', 'services', 'leave'
   const k = 2027 - (c.d.from || 2027 - c.d.n); c.d = { ...c.d, n: k }; const o = S7['years.yes'].build(c);
   return o; } };
 /* benefits: list only, no count */
-S7['benefits.ceo'] = { ...S7['benefits.yes'], build(c) { const one = c.d.n === 1; if (one) c.fg.classList.add('ceo-one');
-  const o = S7['benefits.yes'].build(c), n = $(c.fg, '.bn-n'); if (n) n.style.display = 'none';
-  if (one) { /* one benefit, laid out like the training story: name under the title, the education drawing below */
-    const iw = 350, a = J.k27.ill(c, 'training', c.R ? 430 - 28 - iw : 28, 552, iw); c.tl.to(a.e, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], 1500, 1000, E.soft); }
+S7['benefits.ceo'] = { ...S7['benefits.yes'], build(c) { const o = S7['benefits.yes'].build(c), n = $(c.fg, '.bn-n'); if (n) n.style.display = 'none';
+  if (c.d.n === 1) { /* one benefit: the education drawing fills the middle, no card behind it */
+    const iw = 360, a = J.k27.ill(c, 'training', 35, 290, iw); c.tl.to(a.e, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], 900, 1000, E.soft); }
   return o; } }; S7['closing.ceo'] = { ...S7['closing.yes'], build(c) { const o = S7['closing.yes'].build(c), b = $(c.fg, '.end-b .b1'); if (b) b.textContent = c.L === 'ar' ? 'شاهد مجددًا' : 'Watch again'; return o; } };
 
 /* ---------- shared pieces ---------- */

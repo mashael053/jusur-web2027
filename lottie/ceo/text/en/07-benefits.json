@@ -35,14 +35,14 @@
   "text": "Educational allowance",
   "block": "li",
   "left": 60,
-  "right": 423.47,
+  "right": 417.56,
   "baselines": [
-   376.0,
-   441.27
+   726.0,
+   788.0
   ],
-  "size": 64,
+  "size": 62,
   "weight": 700,
-  "letterSpacing": -1.92,
+  "letterSpacing": -1.36,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 0,
