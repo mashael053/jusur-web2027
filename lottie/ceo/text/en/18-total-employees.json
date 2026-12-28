@@ -16,10 +16,10 @@
   "settled": 2.2
  },
  {
-  "text": "colleagues in 4 countries",
+  "text": "colleagues",
   "block": "at",
-  "left": 78.19,
-  "right": 351.81,
+  "left": 155.45,
+  "right": 274.53,
   "baselines": [
    731.59
   ],
@@ -32,12 +32,13 @@
   "settled": 1.6
  },
  {
-  "text": "Saudi Arabia, Oman, Kuwait and Bahrain.",
+  "text": "Working together across Saudi Arabia, Oman, Kuwait and Bahrain.",
   "block": "at",
-  "left": 69.47,
-  "right": 360.53,
+  "left": 8.62,
+  "right": 421.38,
   "baselines": [
-   756.59
+   756.59,
+   776.59
   ],
   "size": 15,
   "weight": 400,

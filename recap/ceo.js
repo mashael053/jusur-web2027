@@ -26,7 +26,7 @@ const T = {
   'c09.yes': [{ h: ['Loyalty that lasts.'], k: '1,840 colleagues', s: 'have been with channels for 10 years or more.' }, { h: ['ولاء يدوم.'], k: '1,840 زميلًا', s: 'معنا في قنوات منذ 10 سنوات أو أكثر.' }],
   'c10.yes': [{ h: ['Built by Saudi', 'talent.'], n: '85%', k: 'of our people are Saudi', s: '3,898 Saudi colleagues' }, { h: ['بسواعد سعودية.'], n: '85%', k: 'من فريقنا سعوديون', s: '3,898 زميلًا سعوديًا' }],
   'c11.yes': [{ h: ['Empowering women', 'at channels.'], n: '20%', k: 'of our people are women', s: '905 female colleagues' }, { h: ['تمكين المرأة', 'في قنوات.'], n: '20%', k: 'من فريقنا نساء', s: '905 زميلة' }],
-  'c12.yes': [{ h: ['One channels', 'family.'], u: 'colleagues in 4 countries', s: 'Saudi Arabia, Oman, Kuwait and Bahrain.' }, { h: ['عائلة قنوات', 'واحدة.'], u: 'زميل وزميلة في 4 دول', s: 'السعودية، عُمان، الكويت والبحرين.' }],
+  'c12.yes': [{ h: ['One channels', 'family.'], u: 'colleagues', s: 'Working together across Saudi Arabia, Oman, Kuwait and Bahrain.' }, { h: ['عائلة قنوات', 'واحدة.'], u: 'زميلًا وزميلة', s: 'يجمعنا العمل في السعودية وعُمان والكويت والبحرين.' }],
   'c13.yes': [{ h: ['On the ground.'], k: '64 field visits', s: 'with our teams this year.' }, { h: ['في الميدان.'], k: '64 زيارة ميدانية', s: 'مع فرقنا هذا العام.' }],
   'closing.ceo': [{ h: ['That was your', '2026 story.'], s: 'Every detail, achievement and moment. Thank you for leading the channels family.', y: 'See you in a new chapter, 2027.' }, { h: ['وهذي كانت', 'حكايتك في 2026.'], s: 'بكل تفاصيلها وإنجازاتها ولحظاتها. شكرًا لقيادتك عائلة قنوات.', y: 'نشوفك في فصل جديد 2027.' }],
 };
