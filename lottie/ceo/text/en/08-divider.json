@@ -48,14 +48,14 @@
   "settled": 1.63
  },
  {
-  "text": "Here’s what the channels",
+  "text": "A quick look at the",
   "block": "li",
   "left": 28,
-  "right": 399.3,
+  "right": 315.69,
   "baselines": [
-   819.38
+   818.19
   ],
-  "size": 31.09,
+  "size": 32.52,
   "weight": 700,
   "letterSpacing": -0.72,
   "color": "#FFFFFF",
@@ -64,19 +64,19 @@
   "settled": 2.87
  },
  {
-  "text": "family achieved in 2026.",
+  "text": "channels family in 2026.",
   "block": "li",
   "left": 28,
-  "right": 381.17,
+  "right": 400.03,
   "baselines": [
-   854.19
+   854.59
   ],
-  "size": 31.09,
+  "size": 32.52,
   "weight": 700,
   "letterSpacing": -0.72,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 0,
-  "settled": 2.97
+  "settled": 3.0
  }
 ]
