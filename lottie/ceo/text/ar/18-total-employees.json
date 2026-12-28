@@ -48,9 +48,9 @@
   "settled": 1.73
  },
  {
-  "text": "عائلة قنوات",
+  "text": "قنوات،",
   "block": "li",
-  "left": 192.38,
+  "left": 275.53,
   "right": 402,
   "baselines": [
    182.0
@@ -64,9 +64,9 @@
   "settled": 1.13
  },
  {
-  "text": "واحدة.",
+  "text": "عائلة واحدة.",
   "block": "li",
-  "left": 280.98,
+  "left": 184.67,
   "right": 402,
   "baselines": [
    236.17
