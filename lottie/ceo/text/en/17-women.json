@@ -1,19 +1,35 @@
 [
  {
-  "text": "Women at channels.",
+  "text": "Empowering women",
   "block": "li",
   "left": 28,
-  "right": 399.36,
+  "right": 400.11,
   "baselines": [
    173.0
   ],
-  "size": 38.81,
+  "size": 38.9,
   "weight": 700,
   "letterSpacing": -0.97,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 0,
   "settled": 1.0
+ },
+ {
+  "text": "at channels.",
+  "block": "li",
+  "left": 28,
+  "right": 252.38,
+  "baselines": [
+   213.45
+  ],
+  "size": 38.9,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
  },
  {
   "text": "20%",

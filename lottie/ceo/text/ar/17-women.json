@@ -1,8 +1,8 @@
 [
  {
-  "text": "المرأة في قنوات.",
+  "text": "تمكين المرأة",
   "block": "li",
-  "left": 100.52,
+  "left": 176.06,
   "right": 402,
   "baselines": [
    182.0
@@ -14,6 +14,22 @@
   "opacity": 1,
   "shown": 0,
   "settled": 1.0
+ },
+ {
+  "text": "في قنوات.",
+  "block": "li",
+  "left": 211.38,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
  },
  {
   "text": "20%",
