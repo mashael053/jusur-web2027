@@ -34,12 +34,12 @@
  {
   "text": "بدل تعليم",
   "block": "li",
-  "left": 136.97,
-  "right": 402,
+  "left": 113.25,
+  "right": 370,
   "baselines": [
-   495.0
+   778.41
   ],
-  "size": 64,
+  "size": 62,
   "weight": 700,
   "letterSpacing": 0,
   "color": "#FFFFFF",
@@ -62,21 +62,5 @@
   "opacity": 1,
   "shown": 1.53,
   "settled": 1.97
- },
- {
-  "text": "الميزة اللي استفدت منها هالسنة",
-  "block": "bn-one",
-  "left": 108.91,
-  "right": 376,
-  "baselines": [
-   406.0
-  ],
-  "size": 20,
-  "weight": 500,
-  "letterSpacing": 0,
-  "color": "#D2A7F0",
-  "opacity": 1,
-  "shown": 1.03,
-  "settled": 1.47
  }
 ]
