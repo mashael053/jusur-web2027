@@ -34,15 +34,15 @@
  {
   "text": "Educational allowance",
   "block": "li",
-  "left": 60,
-  "right": 417.56,
+  "left": 28,
+  "right": 391.47,
   "baselines": [
-   726.0,
-   788.0
+   488.0,
+   553.27
   ],
-  "size": 62,
+  "size": 64,
   "weight": 700,
-  "letterSpacing": -1.36,
+  "letterSpacing": -1.92,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 0,
@@ -64,5 +64,21 @@
   "opacity": 1,
   "shown": 1.53,
   "settled": 1.97
+ },
+ {
+  "text": "The benefit you used this year",
+  "block": "bn-one",
+  "left": 54,
+  "right": 356.41,
+  "baselines": [
+   406.0
+  ],
+  "size": 20,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#D2A7F0",
+  "opacity": 1,
+  "shown": 1.03,
+  "settled": 1.47
  }
 ]
