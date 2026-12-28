@@ -225,3 +225,7 @@
 .jy .ceo-one .bn.solo{bottom:auto;top:430px}.jy .ceo-one .bn.solo li{font-size:64px;line-height:1.02;letter-spacing:-.03em;padding-inline-start:0;margin-top:0}
 .jy [dir=rtl] .ceo-one .bn.solo li,.jy .ceo-one[dir=rtl] .bn.solo li{line-height:1.25;letter-spacing:0}
 .jy .bn-one{inset-inline:28px;padding-inline-start:26px;font-size:20px;font-weight:500;color:#D2A7F0}
+
+.jy .bn-echo{inset-inline:28px;height:0}.jy .bn-echo b{position:absolute;inset-inline:0;font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-.03em;color:#fff}
+.jy .bn-echo .o{color:transparent;-webkit-text-stroke:1.2px #fff}.jy .bn-echo b:first-child{z-index:2}
+.jy [dir=rtl] .bn-echo b,.jy .bn-echo[dir=rtl] b{font-size:84px;line-height:1.2;letter-spacing:0}

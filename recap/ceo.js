@@ -47,8 +47,11 @@ S7['opening.ceo'] = S7['opening.yes']; ['tasks', 'requests', 'services', 'leave'
   return o; } };
 /* benefits: list only, no count */
 S7['benefits.ceo'] = { ...S7['benefits.yes'], build(c) { const o = S7['benefits.yes'].build(c), n = $(c.fg, '.bn-n'); if (n) n.style.display = 'none';
-  if (c.d.n === 1) { /* one benefit: the education drawing fills the middle, no card behind it */
-    const iw = 360, a = J.k27.ill(c, 'training', 35, 290, iw); c.tl.to(a.e, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], 900, 1000, E.soft); }
+  if (c.d.n === 1) { /* one benefit: its name echoes down the screen, like the grade in the promotion story. Care that goes further */
+    const ul = $(c.fg, '.bn'); ul.style.visibility = 'hidden'; const name = J.pick(J.copy.benefit[c.d.list[0]], c.L), top = 300, st = c.L === 'ar' ? 62 : 106; const k = c.L === 'ar' ? 5 : 4;
+    const box = add(c.fg, Array.from({ length: k }, (_, i) => `<b class="${i ? 'o' : ''}">${esc(name)}</b>`).join(''), 'bn-echo'); box.style.top = top + 'px';
+    $$(box, 'b').forEach((b, i) => { b.style.top = i * st + 'px'; const op = i ? .6 - i * .12 : 1; b.style.opacity = op; c.tl.to(b, [{ transform: `translateY(${520 - i * 60}px)`, opacity: 0 }, { transform: 'none', opacity: op }], 900 + i * 90, 1700, E.soft); });
+    const sx = c.mx(28, 14); o.sq = [{ x: sx, y: top - 80, w: 14, h: 14, o: 0 }, { at: 800, dur: 700, x: sx, y: top - 34, w: 14, h: 14, o: 1, ease: E.soft }]; }
   return o; } }; S7['closing.ceo'] = { ...S7['closing.yes'], build(c) { const o = S7['closing.yes'].build(c), b = $(c.fg, '.end-b .b1'); if (b) b.textContent = c.L === 'ar' ? 'شاهد مجددًا' : 'Watch again'; return o; } };
 
 /* ---------- shared pieces ---------- */
