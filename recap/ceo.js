@@ -42,9 +42,11 @@ const s1 = J.sequence; J.sequence = (e, p) => e.ceo ? ceoSeq(e) : s1(e, p);
 const ill0 = J.illFor; J.illFor = (e, seq) => e.ceo ? ['anniversary-m', 'vacation', 'training'] : ill0(e, seq);
 
 /* the employee scenes, with the CEO's words */
-S7['opening.ceo'] = S7['opening.yes']; ['tasks', 'requests', 'services', 'leave', 'benefits'].forEach(k => S7[k + '.ceo'] = S7[k + '.yes']); S7['services.ceo'] = { ...S7['services.yes'], build(c) { const o = S7['services.yes'].build(c), h = $(c.fg, '.head'); if (h && c.t.s) { const q = document.createElement('p'); q.className = 'p ceo-sub'; q.textContent = c.t.s; h.append(q); c.tl.fade(q, 900); } return o; } }; S7['years.ceo'] = { ...S7['years.yes'], build(c) { /* steps start at the year he joined (2021 to 2026), the number stays the count of years */
-  const n = c.d.n, k = 2027 - (c.d.from || 2027 - n); c.d = { ...c.d, n: k }; const o = S7['years.yes'].build(c), b = c.fg.querySelector('.years-n b');
-  if (b && k !== n) c.tl.fn(450, 1300, p => b.textContent = Math.max(1, Math.round(n * p)), E.soft); return o; } }; S7['closing.ceo'] = { ...S7['closing.yes'], build(c) { const o = S7['closing.yes'].build(c), b = $(c.fg, '.end-b .b1'); if (b) b.textContent = c.L === 'ar' ? 'شاهد مجددًا' : 'Watch again'; return o; } };
+S7['opening.ceo'] = S7['opening.yes']; ['tasks', 'requests', 'services', 'leave', 'benefits'].forEach(k => S7[k + '.ceo'] = S7[k + '.yes']); S7['services.ceo'] = { ...S7['services.yes'], build(c) { const o = S7['services.yes'].build(c), h = $(c.fg, '.head'); if (h && c.t.s) { const q = document.createElement('p'); q.className = 'p ceo-sub'; q.textContent = c.t.s; h.append(q); c.tl.fade(q, 900); } return o; } }; S7['years.ceo'] = { ...S7['years.yes'], build(c) { /* steps start at the year he joined (2021 to 2026), so the number is 6 */
+  const k = 2027 - (c.d.from || 2027 - c.d.n); c.d = { ...c.d, n: k }; const o = S7['years.yes'].build(c);
+  return o; } };
+/* benefits: list only, no count */
+S7['benefits.ceo'] = { ...S7['benefits.yes'], build(c) { const o = S7['benefits.yes'].build(c), n = $(c.fg, '.bn-n'); if (n) n.style.display = 'none'; return o; } }; S7['closing.ceo'] = { ...S7['closing.yes'], build(c) { const o = S7['closing.yes'].build(c), b = $(c.fg, '.end-b .b1'); if (b) b.textContent = c.L === 'ar' ? 'شاهد مجددًا' : 'Watch again'; return o; } };
 
 /* ---------- shared pieces ---------- */
 const box = (c, x, y, w, h, bg, extra = '') => { const e = add(c.fg, '', 'cq' + (extra ? ' ' + extra : '')); e.style.cssText = css({ left: c.mx(x, w), top: y, width: w, height: h, background: bg }); return e; };

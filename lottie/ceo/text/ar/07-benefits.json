@@ -32,38 +32,6 @@
   "settled": 1.13
  },
  {
-  "text": "3",
-  "block": "bn-n",
-  "left": 350.92,
-  "right": 402,
-  "baselines": [
-   369.0
-  ],
-  "size": 104,
-  "weight": 100,
-  "letterSpacing": -5.2,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0.93,
-  "settled": 1.37
- },
- {
-  "text": "مزايا استفدت منها",
-  "block": "bn-n",
-  "left": 187.61,
-  "right": 338.92,
-  "baselines": [
-   369.0
-  ],
-  "size": 20,
-  "weight": 500,
-  "letterSpacing": 0,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0.93,
-  "settled": 1.37
- },
- {
   "text": "دعم القرض السكني",
   "block": "li",
   "left": 70.52,
