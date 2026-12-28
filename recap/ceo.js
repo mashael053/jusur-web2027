@@ -5,7 +5,7 @@
 const J = window.J26, { esc, lines, E } = J, { add, $, $$, css, sub, P, M, W, C, roll } = J.kit;
 const S7 = J.scenes27, L2 = '#E4D4F2', CO = '#FF375E';
 
-J.employees.push({ id: 'ceo', ceo: true, label: 'CEO', name: { en: 'Faisal', ar: 'فيصل' }, gender: 'm', join: '2019-03-14', life: [] });
+J.employees.push({ id: 'ceo', ceo: true, label: 'CEO', name: { en: 'Faisal', ar: 'فيصل' }, gender: 'm', join: '2021-01-01', life: [] });
 
 /* ---------- words, English and Arabic, as in the approved screens ---------- */
 const T = {
@@ -15,7 +15,7 @@ const T = {
   'requests.ceo': [{ h: ['Whenever you', 'needed something,', 'we were there.'], u: 'requests', s: 'Raised through jusur, with us beside you every step of the way.' }, { h: ['وكل ما احتجت شي،', 'كنا معك.'], u: 'طلبًا', s: 'رفعتها عبر جسور، وكنا معك في كل خطوة.' }],
   'services.ceo': [{ h: ['Your go-to', 'services.'], s: 'We hope jusur had all you needed.', x: n => n === 1 ? 'time' : 'times' }, { h: ['خدمتك الأكثر', 'استخدامًا.'], s: 'نتمنى إننا وفقنا في توفير اللي تحتاجه.', x: n => n === 1 ? 'مرة' : n === 2 ? 'مرتان' : n <= 10 ? 'مرات' : 'مرة' }],
   'benefits.ceo': [{ h: ['Our care for you', 'goes further.'], u: 'benefits used', s: 'Designed with you in mind. It’s the least we can do.' }, { h: ['اهتمامنا فيك يمتد', 'لأبعد مدى.'], u: 'مزايا استفدت منها', s: 'صُممت عشانك، وهذا أقل ما نقدمه.' }],
-  'years.ceo': [{ h: ['Leading channels', 'since 2019.'], s: 'Years full of experience, and every one of them has its own story.', u: 'years' }, { h: ['تقود قنوات', 'منذ 2019.'], s: 'سنوات مليانة تجارب وخبرات، وكل سنة منها لها حكاية.', u: 'سنوات' }],
+  'years.ceo': [{ h: ['Leading channels', 'since 2021.'], s: 'Years full of experience, and every one of them has its own story.', u: 'years' }, { h: ['تقود قنوات', 'منذ 2021.'], s: 'سنوات مليانة تجارب وخبرات، وكل سنة منها لها حكاية.', u: 'سنوات' }],
   'turn.yes': [{ w: 'The team', p: ['And your story isn’t complete', 'without your team.'], s: ['Here’s what the channels', 'family achieved in 2026.'], k: '' }, { w: 'الفريق', p: ['وحكايتك ما تكتمل', 'إلا مع فريقك.'], s: ['هذا ما حققته عائلة', 'قنوات في 2026.'], k: '' }],
   'c03.yes': [{ h: ['The family grew.'], k: '205 new faces', s: 'joined the channels family in 2026.' }, { h: ['العائلة كبرت.'], k: '205 وجهًا جديدًا', s: 'انضموا إلى عائلة قنوات في 2026.' }],
   'c04.yes': [{ h: ['Onwards and', 'upwards.'], u: 'promotions this year', s: '' }, { h: ['ومنها للأعلى.'], u: 'ترقية هذا العام', s: '' }],
