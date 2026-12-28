@@ -32,9 +32,9 @@ J.copy = {
     NPL: ['Interest-free loan', 'القرض الحسن'], CRL: ['Car loan', 'قرض السيارة'], EA: ['Education assistance for dependents', 'إعانة تعليم الأبناء'],
     SHK: ['Sharekaty', 'شركتي'], HL: ['Home loan support', 'دعم القرض السكني'], SNE: ['Special needs education', 'تعليم ذوي الاحتياجات الخاصة'],
     MG: ['Marriage gift', 'هدية الزواج'], EL: ['Education assistance loan', 'قرض المساعدة التعليمية'], AH: ['Advance housing', 'بدل السكن المقدم'],
-    NA: ['Nursery allowance', 'بدل الحضانة'], HLSY: ['Home loan, sixth year support', 'دعم القرض السكني للسنة السادسة']
+    NA: ['Nursery allowance', 'بدل الحضانة'], HLSY: ['Home loan, sixth year support', 'دعم القرض السكني للسنة السادسة'], EDA: ['Educational allowance', 'بدل تعليم']
   },
-  service: { trip: ['Business trip request', 'طلب رحلة عمل'], leave: ['Leave request', 'طلب إجازة'], salary: ['Salary certificate', 'تعريف بالراتب'], letter: ['Employment letter', 'خطاب تعريف'] },
+  service: { trip: ['Business trip request', 'طلب رحلة عمل'], leave: ['Leave request', 'طلب إجازة'], salary: ['Salary certificate', 'تعريف بالراتب'], letter: ['Employment letter', 'خطاب تعريف'], annual: ['Annual leave', 'الإجازة السنوية'], letterreq: ['Letter request', 'خطاب التعريف'], eduallow: ['Educational allowance', 'بدل تعليم'] },
   rating: { exceeds: { en: ['Exceeds', 'Expectations'], ar: ['يفوق', 'التوقعات'] } },
   result: { ontrack: { en: ['Right on track.'], ar: ['على الطريق الصحيح.'] } },
   life: {
