@@ -1,0 +1,451 @@
+/* =====================================================================
+   Jusur web, in the Jusur app design (27 Dec 2026)
+   Loaded after app.css. Values are taken from the app (v26, with the management adjustments).
+   ===================================================================== */
+@font-face{font-family:"STC Forward";src:url(fonts/STCForward-Regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"STC Forward";src:url(fonts/STCForward-Medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"STC Forward";src:url(fonts/STCForward-Bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:JY;src:url(fonts/STCForward-ExtraBold.woff) format("woff");font-weight:800;font-display:swap}
+@font-face{font-family:"STC Forward";src:url(fonts/STCForward-ExtraBold.woff) format("woff");font-weight:800;font-display:swap}
+
+:root{
+  --brand:#4F008C;--ink:#1D252D;--text:#1D252D;--sub:#5F6B73;--muted:#8E9AA0;--grey:#8E9AA0;
+  --line:#ECECEE;--line2:#DFDBE6;--bg:#F8F8F9;--tint:#F1EAFB;--pink:#FF375E;
+  --ap-shadow:0 8px 32px #1F29331F;
+}
+body{background:#F8F8F9;font-family:"STC Forward",STC,system-ui,sans-serif}
+
+/* ---------- purple top, as in the app ---------- */
+.canopy{background:linear-gradient(#5d0eaf,#32075c)!important}
+.top::before{background:#4b0a8f!important}
+.top .nav{border-radius:40px!important;background:#ffffff14!important;box-shadow:inset 0 0 0 1px #ffffff33!important}
+.top .nav button{border-radius:40px!important;font-weight:500}
+.top .nav button.on{background:#fff;color:#4F008C}
+.tb-grp{border-radius:40px!important;background:#ffffff14!important;box-shadow:inset 0 0 0 1px #ffffff33!important;padding:4px 6px!important;gap:4px!important}
+.tb-grp>button{border-radius:50%!important;width:40px!important;height:40px!important}
+.tb-grp svg.i{width:22px!important;height:22px!important;stroke-width:1.4}
+.badge-n{border-radius:6px!important;background:#FF375E!important;min-width:20px;height:20px;top:-4px!important;right:-4px!important}
+
+.canopy.ap .hero{padding-top:14px!important;padding-bottom:30px!important}
+.ap-row{display:flex;align-items:center;gap:24px;min-height:56px}
+.ap-greet{display:inline-flex;align-items:center;height:56px;padding:0 6px;border-radius:40px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff40;color:#fff}
+.ap-greet:hover{background:#ffffff24}
+.ap-greet .me{width:44px;height:44px;border-radius:50%;background:#ffffff26 center/cover;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.ap-greet .gw{font-size:18px;font-weight:500;padding:0 10px 0 12px;white-space:nowrap}
+.ap-greet .sun{font-style:normal;font-size:22px;line-height:24px;padding-right:14px}
+.ap-row .qdock{margin-left:auto}
+
+.hl{display:flex;align-items:center;gap:4px;height:44px;margin-top:26px;color:#F3F3F1;font-size:20px;font-weight:500}
+.hl .chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hl:hover{color:#fff}
+
+/* Highlights cards: the app's own cards, a little larger for the desktop */
+.az-st{margin-top:8px;zoom:1.42}
+.az-st .row-scroll{margin-inline:0!important;padding-inline:0!important;cursor:default}
+.az-st .story{cursor:pointer}
+.az-st .hero{padding:0!important;height:150px!important;overflow:visible}
+.az-st .stories{height:auto!important;padding-block:0!important}
+.az-st .story:hover{transform:translateY(-2px)}
+.az-st .rcv b{background-image:linear-gradient(#EDDCF980,#D2A7F0B3)!important}
+
+/* Hold to check in: the app's bar */
+.hb-w{display:flex;justify-content:center;margin-top:44px}
+.hb{position:relative;display:flex;align-items:center;height:60px;padding:0 26px 0 8px;border-radius:8px;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 8px 16px #1F29331A;min-width:420px}
+.hb .hf{position:absolute;left:0;top:0;bottom:0;width:0;background:#FF375E;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.hb.hold .hf{width:100%;transition:width 2s linear}
+.hb.proc .hf{width:100%}
+.hb .hi{position:relative;width:46px;height:46px;border-radius:8px;background:#FF375E;color:#fff;display:grid;place-items:center;flex:none}
+.hb .hi svg{width:30px;height:30px}
+.hb .hi svg.i{stroke-width:2.4}
+.hb s{position:relative;width:1px;height:38px;margin:0 16px 0 12px;background:#1D252D;transition:opacity .2s}
+.hb b{position:relative;font-size:19px;line-height:24px;font-weight:500;color:#4F008C;white-space:nowrap;transition:color .2s}
+.hb .time{position:relative;margin-left:auto;padding-left:28px;font-size:22px;line-height:28px;color:#8E9AA0;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.hb.hold b,.hb.proc b{color:#fff}
+.hb.hold s,.hb.proc s{background:#fff;opacity:.4}
+.hb.hold .time,.hb.proc .time{opacity:0}
+.hb.proc b{animation:fpPulse .8s ease-in-out infinite}
+.hb.in .time{color:#4F008C}
+.hb.ok .hi,.hb.done .hi{background:#00C48C}
+.hb.done{cursor:default}.hb.done b{color:#5F6B73}
+.hb:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- the white sheet ---------- */
+.secs.ap-home{position:relative;z-index:1;margin-top:-8px;background:#F8F8F9;border-radius:8px 8px 0 0;padding:36px 0 40px}
+.ap-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px 28px;align-items:start}
+.ap-wide{grid-column:1/-1}
+.ap-grid .col{display:flex;flex-direction:column;gap:30px;min-width:0}
+.ap-sec .ap-t{display:flex;align-items:center;gap:4px;margin:0 0 12px;font-size:20px;line-height:28px;font-weight:500;color:#4F008C}
+.gp{background:#fff;border-radius:8px;border:1px solid #ECECEE;box-shadow:var(--ap-shadow);padding:18px 22px 0;display:flex;flex-direction:column}
+.more{display:flex;align-items:center;justify-content:center;gap:4px;height:48px;margin:0 -22px;border-top:1px solid #4F008C24;color:#4F008C;font-size:14px;font-weight:500}
+.more .chev{width:18px;height:18px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.more:hover{background:#4F008C08}
+
+/* Time Management */
+.tm24{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;padding-bottom:16px}
+.tm24 div{position:relative;height:72px;padding-left:18px}
+.tm24 div::before{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;background:var(--k)}
+.tm24 .c{--k:#FF375E}.tm24 .y{--k:#FFDD40}.tm24 .g{--k:#00C48C}
+.tm24 b{font-size:26px;line-height:32px;font-weight:400;color:#4F008C}
+.tm24 em{font-style:normal;font-size:14px;font-weight:700;color:#8E9AA0;margin-left:4px}
+.tm24 span{display:block;font-size:13px;line-height:18px;white-space:nowrap;color:#1D252D}
+
+/* Worklist cards */
+.wl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.c24{display:flex;flex-direction:column;background:#fff;border-radius:7px;border:1px solid #ECECEE;box-shadow:var(--ap-shadow);padding:16px 18px;text-align:left;cursor:pointer;transition:transform .15s}
+.c24:hover{transform:translateY(-2px)}
+.c24:focus-visible{outline:2px solid #4F008C;outline-offset:2px}
+.c24 .c-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#8E9AA0}
+.c24 .wt{display:inline-flex;align-items:center;height:24px;padding:0 10px;border:1px solid #FF375E;border-radius:7px;color:#FF375E;font-size:12px;font-weight:500;background:none}
+.c24 .wt.q{border-color:#4F008C;color:#4F008C}
+.c24 h3{margin:14px 0 18px;font-size:16px;line-height:22px;font-weight:500;color:#1D252D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c24 .prog{height:6px;background:#E8CBF4;position:relative}
+.c24 .prog i{position:absolute;left:0;top:0;bottom:0;background:#4F008C}
+.c24 .prog i::after{content:"";position:absolute;right:0;top:0;width:6px;height:6px;background:#FF375E}
+.c24 .stg{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;font-weight:500}
+.c24 .stg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.c24 .stg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.c24 .stg .o{color:#FF6A39}.c24 .stg .g{color:#00C48C}.c24 .stg .r{color:#FF375E}.c24 .stg .m{color:#8E9AA0}
+.c24 .stg bdi{color:#4F008C;white-space:nowrap}
+.c24.all{align-items:center;justify-content:center;gap:6px;color:#4F008C}
+.c24.all .sq{width:44px;height:44px;border-radius:3px;background:#F8F5FC;display:grid;place-items:center}
+.c24.all .sq svg.i{width:22px;height:22px}
+.c24.all b{font-size:16px;font-weight:500}
+.c24.all small{font-size:13px;color:#8E9AA0}
+
+/* Events list */
+.e24{display:flex;align-items:center;width:100%;height:70px;border-bottom:1px solid #DFDBE6;text-align:left}
+.e24:first-child{height:62px;padding-bottom:8px}
+.e24:nth-last-child(2){border:0}
+.e24:hover .n b{color:#4F008C}
+.e24 .dt{width:52px;height:52px;flex:none;border-radius:7px;background:#F1F2F2;text-align:center;padding-top:7px}
+.e24 .dt b{display:block;font-size:22px;line-height:22px;font-weight:700;color:#4F008C}
+.e24 .dt small{display:block;font-size:12px;line-height:16px;font-weight:500;color:#FF375E}
+.e24 .n{flex:1;min-width:0;margin-left:14px}
+.e24 .n b,.e24 .n small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e24 .n b{font-size:17px;line-height:24px;font-weight:500;color:#1D252D}
+.e24 .n small{font-size:14px;color:#8E9AA0}
+.e24 .dr{flex:none;text-align:center;min-width:56px;padding-left:12px}
+.e24 .dr b{display:block;font-size:16px;line-height:22px;font-weight:400;color:#5F6B73}
+.e24 .dr small{display:block;font-size:13px;color:#8E9AA0}
+
+/* Team today, Comms studio, Trips and leave: same card and title as the app */
+.ap-wide .card,.ap-home .card{border-radius:8px!important;border:1px solid #ECECEE;box-shadow:var(--ap-shadow)!important}
+.ap-home .card .ch h2{font-size:20px!important;font-weight:500!important;color:#4F008C!important}
+.ap-home .card .tm-foot{border-top:1px solid #4F008C24;font-weight:500;font-size:14px}
+
+/* tags: outlined, as in the app (management note) */
+.st,.tag:not([style]),.etag,.wty,.badge,.ntd-tags em,.ch-n{background:none!important;border:1px solid currentColor!important;border-radius:7px!important;height:22px;padding:0 8px!important;font-size:11.5px!important;font-weight:500!important;line-height:20px!important;display:inline-flex!important;align-items:center}
+.wty.t-req{color:#4F008C!important}.wty.t-task{color:#FF375E!important}
+
+/* panels and drawers: white, 8px */
+.pop,.drawer{border-radius:8px!important}
+.btn{border-radius:4px}
+
+/* admin services dock */
+.qdock{border-radius:8px!important}
+
+/* 2026 Journey player */
+#rc26{position:fixed;inset:0;z-index:95;background:#1D252DD9;display:flex;align-items:center;justify-content:center}
+#rc26 .rc-frame{position:relative;height:min(92vh,880px);aspect-ratio:430/932;overflow:hidden;border-radius:12px;background:#4F008C;touch-action:none;user-select:none;box-shadow:0 30px 80px #0006}
+#rc26 .rc-x{position:fixed;top:20px;right:20px;width:44px;height:44px;border-radius:50%;background:#ffffff1f;color:#fff;display:grid;place-items:center}
+#rc26 .rc-x:hover{background:#ffffff33}
+#rc26 .rc-x svg.i{width:22px;height:22px}
+
+@media (max-width:1100px){.ap-grid{grid-template-columns:1fr}.az-st{zoom:1.2}}
+@media (max-width:760px){.az-st{zoom:1}.hb{min-width:0;width:100%}.wl-grid{grid-template-columns:1fr}.ap-greet .gw{font-size:16px}}
+
+/* ===== Round 2 (manager's notes, 27 Dec): check-in before stories, smaller stories,
+   attendance overview first, then Worklist and Events side by side ===== */
+.ap-row{justify-content:space-between}
+.ap-row .hb-w{margin:0}
+.ap-row .hb{min-width:440px;height:56px}
+.hl-row{display:flex;align-items:center;gap:24px;margin-top:22px}
+.hl-row .hl{margin:0}
+.hl-row .qdock{margin-left:auto}
+.az-st{zoom:1!important;margin-top:10px}
+.az-st .stories{gap:12px!important}
+.canopy.ap .hero{padding-bottom:124px!important}
+
+/* attendance overview: one strip that rides on the purple edge (like the app's overview card) */
+.ap-ov{position:relative;margin-top:-92px;background:#fff;border-radius:8px;border:1px solid #ECECEE;box-shadow:var(--ap-shadow);display:grid;grid-template-columns:220px minmax(0,1fr) auto;align-items:center;column-gap:28px;padding:20px 0 20px 24px;margin-bottom:32px}
+.ap-ov .ov-h .ap-t{margin:0 0 4px;font-size:20px;line-height:28px;font-weight:500;color:#4F008C}
+.ap-ov .ov-h small{font-size:13px;color:#8E9AA0}
+.ap-ov .tm24{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:0;justify-content:stretch}
+.ap-ov .tm24 div{height:60px}
+.ap-ov .tm24 .p{--k:#4F008C}
+.ap-ov .tm24 em{font-weight:500}
+.ap-ov .tm24 span{white-space:normal;color:#5F6B73}
+.ap-ov .more{margin:0;height:auto;align-self:stretch;border-top:0;border-left:1px solid #4F008C24;padding:0 28px;white-space:nowrap}
+.secs.ap-home{padding-top:0!important}
+
+/* Worklist and Events on one row */
+.ap-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important}
+.ap-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ap-h .ap-t{margin:0!important}
+.ap-lnk{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:500;color:#4F008C}
+.ap-lnk .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ap-lnk:hover{text-decoration:underline}
+.evsec .gp{padding-bottom:6px}
+.evsec .more{display:none}
+.e24:nth-last-child(2){border-bottom:1px solid #DFDBE6}.e24:last-of-type{border:0}
+
+
+
+/* ===== Responsive: small laptops, tablets, phones ===== */
+@media (max-width:1180px){
+  .ap-ov{grid-template-columns:minmax(0,1fr) auto;row-gap:14px;padding:18px 0 18px 22px}
+  .ap-ov .ov-h{grid-column:1/-1;display:flex;align-items:baseline;gap:12px}
+  .ap-ov .ov-h .ap-t{margin:0}
+  .ap-ov .tm24{gap:16px}
+  .ap-ov .more{padding:0 22px}
+}
+@media (max-width:900px){
+  .ap-row{flex-wrap:wrap;gap:14px}
+  .ap-row .hb-w{width:100%}
+  .ap-row .hb{min-width:0;width:100%}
+  .ap-grid{grid-template-columns:1fr!important}
+  .ap-ov{grid-template-columns:1fr;padding-right:22px}
+  .ap-ov .tm24{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
+  .ap-ov .more{border-left:0;border-top:1px solid #4F008C24;padding:12px 0 0;margin:0 -22px -4px}
+  .hl-row{flex-wrap:wrap;gap:12px}
+  .hl-row .qdock{margin-left:0;width:100%}
+}
+@media (max-width:600px){
+  .canopy.ap .hero{padding-bottom:132px!important}
+  .cmp-sw{bottom:76px!important;right:12px!important}
+  .ap-greet{height:48px}.ap-greet .me{width:38px;height:38px}.ap-greet .gw{font-size:15px}
+  .hb{height:52px;padding:0 16px 0 6px}.hb .hi{width:40px;height:40px}.hb b{font-size:16px}.hb .time{font-size:18px;padding-left:12px}.hb s{margin:0 12px 0 10px}
+  .az-st .row-scroll{margin-inline:calc(-1 * var(--gut))!important;padding-inline:var(--gut)!important;overflow-x:auto}
+  .ap-ov{padding:16px 16px 16px 16px;margin-bottom:24px}
+  .ap-ov .more{margin:0 -16px -4px}
+  .ap-ov .tm24 b{font-size:22px}
+  .ap-ov .tm24 span{font-size:12px}
+  .wl-grid{grid-template-columns:1fr}
+  .ap-sec .ap-t,.ap-ov .ov-h .ap-t{font-size:18px}
+  .e24 .n b{font-size:15px}.e24 .dr{min-width:48px}
+  .gp{padding:14px 16px 0}
+  .ap-ov .ov-h{flex-direction:column;gap:0}
+}
+
+/* ===== Round 3: larger stories that fill the row on any screen; Time Management sits inside the white area ===== */
+.az-st{zoom:var(--stz,1)!important}
+.canopy.ap .hero{padding-bottom:52px!important}
+.az-st{margin-top:2px!important}
+.hl-row{margin-top:18px!important}
+.ap-ov{margin-top:0!important}
+.secs.ap-home{padding-top:32px!important}
+@media (max-width:600px){.canopy.ap .hero{padding-bottom:32px!important}.secs.ap-home{padding-top:24px!important}}
+
+/* ===== 2026 Journey opens like the other stories: the same side panel, same scrim, same slide ===== */
+#rc26{display:block!important;background:#1D252D33!important;align-items:initial;justify-content:initial}
+#rc26 .rc-frame{position:fixed!important;top:10px;right:10px;bottom:10px;height:auto!important;width:460px;max-width:calc(100vw - 20px);aspect-ratio:auto!important;border-radius:8px!important;box-shadow:-30px 0 80px #1D252D2E!important;animation:rcIn .34s var(--ease) both}
+#rc26 .rc-x{display:none}
+@keyframes rcIn{from{transform:translateX(106%)}to{transform:none}}
+@media (max-width:600px){#rc26 .rc-frame{inset:0;width:100vw;max-width:none;border-radius:0!important}}
+
+/* ===== Round 4: stories end on the same line as the check-in bar; Worklist and Events are two equal containers with More at the bottom ===== */
+.ap-grid{align-items:stretch!important}
+.ap-grid .col{display:flex;flex-direction:column}
+.ap-grid .col>.ap-sec{flex:1;display:flex;flex-direction:column}
+.ap-grid .col>.ap-sec>.gp{flex:1}
+.ap-sec .ap-t{margin-bottom:12px!important}
+.wl .gp{padding-top:18px}
+.wl .wl-grid{gap:14px;padding-bottom:18px}
+.wl .c24{box-shadow:none;border-color:#ECECEE;background:#FCFCFD}
+.wl .c24:hover{transform:none;border-color:#4F008C40;background:#fff}
+.gp>.more{margin-top:auto!important}
+.evsec .more{display:flex!important}
+.evsec .gp{padding-bottom:0!important}
+.e24:last-of-type{border-bottom:0}
+@media (max-width:600px){.wl .wl-grid{grid-template-columns:1fr}}
+
+/* ===== Worklist page: same layout, app design ===== */
+.wlp-l,.wlp-r{border-radius:8px!important;border:1px solid #ECECEE;box-shadow:var(--ap-shadow)!important}
+.wlp-l .ch h2{font-size:20px!important;font-weight:500!important;color:#4F008C!important}
+.wlp-list{display:flex;flex-direction:column;gap:12px!important;padding-top:4px!important}
+.wlp-list .c24{box-shadow:none;background:#fff;border:1px solid #ECECEE;flex:none}
+.wlp-list .c24:hover{transform:none;border-color:#4F008C40}
+.wlp-list .c24.on{border-color:#4F008C;box-shadow:inset 3px 0 0 #4F008C,0 8px 24px #4F008C14}
+.wlp-list .c24 h3{margin:12px 0 14px}
+.wd-h h2{font-weight:500!important;color:#1D252D}
+.wd-h small{color:#8E9AA0}
+.wd-kv>div,.wd-long{border-radius:7px!important;background:#F8F8F9!important;border:1px solid #F1EFF4}
+.wd-kv b{font-weight:500}
+.wd-sec h3,.sx-h{color:#4F008C!important;font-weight:500!important}
+.sx-h em,.wd-sec h3 em{border-radius:4px!important}
+.wd-rail{background:#F8F8F9!important}
+.wd-rail h3{color:#4F008C!important;font-weight:500!important}
+.wd-steps li i{border-radius:3px!important}
+.wc>div{border-radius:7px!important}
+.att-r{border-radius:7px!important}
+.wd-btns .btn{border-radius:4px!important}
+
+/* ===== Notifications: the app redesign ===== */
+.pop.notifs-pop{background:#fff!important;padding:0!important;width:440px!important;overflow:auto}
+.pop.notifs-pop .ph{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 16px;margin:0}
+.pop.notifs-pop .ph h3{font-size:20px;font-weight:500;color:#4F008C}
+.pop.notifs-pop .ph .link{color:#FF375E!important;font-size:13.5px;font-weight:500}
+.pop.notifs-pop .ph .link:disabled{opacity:.4}
+.jn-h{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 20px;background:#F5F5F6;font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#4A5157}
+.jn-h button{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:#4F008C}
+.jn{display:flex;align-items:center;gap:14px;padding:14px 20px;cursor:pointer;background:#fff}
+.jn+.jn{border-top:1px solid #ECECEE}
+.jn-g{border-bottom:1px solid #ECECEE}
+.jn:hover{background:#FAFAFB}
+.jn:focus-visible{outline:2px solid #4F008C;outline-offset:-2px}
+.jn-ic{width:44px;height:44px;flex:none;display:grid;place-items:center}
+.jn-ic svg.i{width:22px;height:22px;stroke-width:1.6}
+.jn-ic.t{background:#FFEDE7;color:#FF6A39}.jn-ic.r{background:#FFE7EC;color:#FF375E}.jn-ic.n{background:#F6E4FE;color:#B81CF8}.jn-ic.g{background:#E0F8F1;color:#00C48C}.jn-ic.p{background:#EAE0F1;color:#4F008C}
+.jn-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.jn-l1{display:flex;align-items:center;gap:8px;min-width:0}
+.jn-l1 b{font-size:14.5px;font-weight:500;color:#1D252D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jn-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#FF375E}
+.jn-tx small{font-size:12.5px;color:#4A5157;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jn time{align-self:flex-start;margin-top:2px;font-size:12px;color:#4A5157;white-space:nowrap}
+.pop.notifs-pop .nt-more{margin:12px 20px 16px;width:calc(100% - 40px);background:#fff;border:1px solid #ECECEE}
+@media (max-width:760px){.pop.notifs-pop{width:auto!important}}
+
+/* ===== Check-in position: switch between "inside Time Management" and "centred on top" ===== */
+.ck-top{display:flex;justify-content:center;margin:26px 0 4px}
+.ck-top .hb-w{margin:0;width:100%;max-width:640px}
+.ck-top .hb{width:100%;height:68px;min-width:0}
+.ck-top .hb .hi{width:52px;height:52px}
+.ck-top .hb b{font-size:21px}
+.ck-top .hb .time{font-size:26px}
+.ov-sec{margin-bottom:32px}
+.ov-sec .ap-ov{margin-bottom:0}
+.ap-ov.ck{grid-template-columns:auto minmax(0,1fr) auto;padding:16px 0 16px 16px}
+.ap-ov.ck .hb-w{margin:0}
+.ap-ov.ck .hb{min-width:360px;height:64px;background:#F8F5FC;box-shadow:inset 0 0 0 1px #4F008C1F}
+@media (max-width:1180px){.ap-ov.ck{grid-template-columns:minmax(0,1fr) auto}.ap-ov.ck .hb-w{grid-column:1/-1}.ap-ov.ck .hb{width:100%;min-width:0}}
+@media (max-width:900px){.ap-ov.ck{grid-template-columns:1fr;padding-right:16px}.ap-ov.ck .more{margin:0 -16px -4px}}
+.cmp-sw .ck-sw{display:flex;gap:2px;margin-right:6px;padding-right:6px;border-right:1px solid #ffffff33}
+/* check-in inside Time Management: the app's white bar, no tinted background */
+.ap-ov.ck .hb{background:#fff!important;box-shadow:0 0 0 1px #ECECEE,0 8px 16px #1F29331A!important}
+
+/* ===== Check-in C: a tab that rises out of the white area ===== */
+.ck-tabmode .canopy.ap .hero{padding-bottom:116px!important}
+.ck-c{position:relative;display:grid;grid-template-columns:232px minmax(0,1fr);align-items:end;margin:-120px 0 32px;filter:drop-shadow(0 10px 24px #1F29331A)}
+.ck-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;min-height:248px;padding:26px 16px 22px;border-radius:16px 16px 0 16px;background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;text-align:center;cursor:pointer}
+.ck-tab:focus-visible{outline:2px solid #4F008C;outline-offset:3px}
+.ck-fill{position:absolute;left:0;right:0;bottom:0;height:0;background:#FF375E;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.ck-fill::before{content:"";position:absolute;left:-10%;right:-10%;top:-10px;height:20px;border-radius:50%;background:#FF375E}
+.ck-tab.hold .ck-fill{height:100%;transition:height 2s linear}
+.ck-tab.proc .ck-fill{height:100%}
+.ck-tab.drain .ck-fill{transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.ck-tab>*:not(.ck-fill){position:relative}
+.ck-ic{width:72px;height:72px;border-radius:16px;background:#FF375E;color:#fff;display:grid;place-items:center;margin-bottom:10px;box-shadow:0 10px 20px -8px #FF375E99;transition:transform .2s,background .3s,box-shadow .3s}
+.ck-ic svg{width:44px;height:44px}
+.ck-ic svg.i{width:36px;height:36px;stroke-width:2.4}
+.ck-tab:hover .ck-ic{transform:translateY(-2px)}
+.ck-tab.hold .ck-ic,.ck-tab.proc .ck-ic{background:#fff;color:#FF375E;box-shadow:none;transform:scale(1.06)}
+.ck-tab.proc .ck-ic{animation:fpPulse .8s ease-in-out infinite}
+.ck-tab b{font-size:18px;font-weight:500;color:#4F008C;transition:color .2s}
+.ck-time{font-size:28px;line-height:34px;color:#8E9AA0;font-variant-numeric:tabular-nums;transition:color .2s}
+.ck-tab small{font-size:12.5px;color:#5F6B73;transition:color .2s}
+.ck-tab.hold b,.ck-tab.proc b,.ck-tab.hold .ck-time,.ck-tab.proc .ck-time,.ck-tab.hold small,.ck-tab.proc small{color:#fff}
+.ck-tab.in .ck-time{color:#4F008C}
+.ck-tab.ok .ck-ic,.ck-tab.done .ck-ic{background:#00C48C;box-shadow:0 10px 20px -8px #00C48C99}
+.ck-tab.done{cursor:default}.ck-tab.done b{color:#5F6B73}
+.ck-b{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px;row-gap:14px;background:#fff;border-radius:0 16px 16px 0;padding:22px 0 22px 28px;min-height:150px}
+.ck-b::before{content:"";position:absolute;left:0;top:-16px;width:16px;height:16px;background:radial-gradient(circle at 100% 0,transparent 15.5px,#fff 16px)}
+.ck-h{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;padding-right:28px}
+.ck-h .ap-t{margin:0!important;font-size:20px;font-weight:500;color:#4F008C}
+.ck-h small{font-size:13px;color:#8E9AA0}
+.ck-b .tm24{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:0;justify-content:stretch}
+.ck-b .tm24 div{height:60px}.ck-b .tm24 .p{--k:#4F008C}.ck-b .tm24 em{font-weight:500}.ck-b .tm24 span{white-space:normal;color:#5F6B73}
+.ck-b .more{margin:0;height:auto;align-self:stretch;border-top:0;border-left:1px solid #4F008C24;padding:0 26px;white-space:nowrap}
+@media (max-width:1100px){.ck-b{grid-template-columns:1fr}.ck-b .tm24{grid-template-columns:repeat(2,minmax(0,1fr))}.ck-b .more{border-left:0;border-top:1px solid #4F008C24;padding:12px 0 0;margin-right:28px}}
+@media (max-width:760px){
+  .ck-c{grid-template-columns:1fr;margin-top:-100px}
+  .ck-tab{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;border-radius:16px 16px 0 0;padding:16px 18px;column-gap:14px;row-gap:2px}
+  .ck-ic{width:56px;height:56px;margin:0;grid-row:span 2}
+  .ck-ic svg{width:34px;height:34px}
+  .ck-tab b{flex:1;font-size:16px}
+  .ck-time{font-size:22px}
+  .ck-tab small{flex-basis:100%;padding-left:70px;margin-top:-18px}
+  .ck-b{border-radius:0 0 16px 16px;padding:18px}
+  .ck-b::before{display:none}
+  .ck-h{padding-right:0}
+  .ck-b .more{margin:0 -18px -6px}
+}
+.ck-fill::before{opacity:0;transition:opacity .2s}
+.ck-tab.hold .ck-fill::before,.ck-tab.proc .ck-fill::before{opacity:1}
+.ck-tabmode .canopy.ap .hero{padding-bottom:150px!important}
+@media (max-width:760px){.ck-tabmode .canopy.ap .hero{padding-bottom:126px!important}}
+
+/* ===== Stories: hover opens one card, the others make room (28 Dec) ===== */
+.hz .az-st{zoom:1!important;margin:0!important}
+.hz .az-st .screen,.hz .az-st .view,.hz .az-st .hero{height:auto!important;min-height:0!important;padding:0!important;background:none!important;overflow:visible!important}
+.hz .stories{display:flex!important;gap:12px!important;height:var(--sh,236px)!important;translate:none!important;overflow:visible!important;padding:0!important;margin:0!important;width:100%}
+.hz .stories .story{flex:1 1 0!important;min-width:0!important;width:auto!important;height:100%!important;transition:flex .55s cubic-bezier(.16,1,.3,1)!important;background:#4F008C;border-radius:8px!important;overflow:hidden!important;transform:none!important}
+.hz .stories .story.x{flex:2.6 1 0!important}
+.hz .stories:hover .story.x:not(:hover){flex:1 1 0!important}
+.hz .stories .story:hover,.hz .stories .story:focus-visible{flex:2.6 1 0!important}
+.hz .stories .story .cv{width:calc(var(--cw,110px) - 6px)!important;right:auto!important}
+.hz .stories .story>span{right:auto!important;max-width:calc(var(--cw,110px) - 20px)}
+.hz .stories .story .cap{display:none!important}
+.sxp{position:absolute;top:0;bottom:0;left:var(--cw,110px);right:0;display:flex;flex-direction:column;padding:22px 22px 20px 10px;color:#fff;text-align:left;opacity:0;transform:translateX(14px);transition:opacity .2s,transform .2s;pointer-events:none;min-width:150px}
+.hz .stories .story.x .sxp,.hz .stories .story:hover .sxp,.hz .stories .story:focus-visible .sxp{opacity:1;transform:none;transition:opacity .35s .18s,transform .5s .18s cubic-bezier(.16,1,.3,1)}
+.hz .stories:hover .story.x:not(:hover) .sxp{opacity:0;transform:translateX(14px);transition:opacity .15s,transform .15s}
+.sxb{display:flex;gap:3px;margin-bottom:18px}.sxb i{flex:1;height:3px;border-radius:2px;background:#ffffff40}.sxb i:first-child{background:#fff}
+.sxp small{font:500 12px/16px "STC Forward";color:#DC8FFB;letter-spacing:.2px}
+.sxp b{margin-top:6px;font:500 19px/25px "STC Forward";display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sxp em{margin-top:auto;font:500 13px/18px "STC Forward";font-style:normal;color:#fff;display:flex;align-items:center;gap:4px}
+.sxp em .chev{width:14px;height:14px}
+.hz .hz-r .az-st{margin-bottom:0!important}
+.hz .stories .story::after{display:none!important}
+.hz .stories .story{box-shadow:inset 0 0 0 2px #DC8FFB!important}
+.hz .stories .story.seen{box-shadow:inset 0 0 0 2px #DC8FFB73!important}
+.hz .stories .story .cv{overflow:hidden!important;outline:0!important;inset:2px auto 2px 2px!important;height:calc(100% - 4px)!important;width:calc(var(--cw,110px) - 2px)!important;border-radius:0!important}
+.hz .hl{margin-top:26px}.hz .az-st{margin-top:12px!important}
+@media (max-width:1100px){.hz .stories{overflow-x:auto!important}.hz .stories .story{flex:0 0 120px!important}.hz .stories .story.x,.hz .stories .story:hover{flex:0 0 300px!important}}
+#rc26 .rc-frame{width:min(460px,calc((100vh - 20px) * 430 / 932))!important;left:auto!important}
+/* ===== Worklist: one card per item, in a list; the card keeps the app design ===== */
+.wl .wl-grid{grid-template-columns:1fr!important;gap:10px!important}
+.wl .c24{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(140px,200px) auto;grid-template-areas:"tag title stat ref" "tag when prog ref";column-gap:20px;row-gap:8px;align-items:center;padding:14px 18px}
+.wl .c24 .c-top,.wl .c24 .stg{display:contents}
+.wl .c24 .wt{grid-area:tag;justify-self:start}
+.wl .c24 .c-top>span:last-child{grid-area:when;font-size:12px;color:#8E9AA0}
+.wl .c24 h3{grid-area:title;margin:0}
+.wl .c24 .prog{grid-area:prog}
+.wl .c24 .stg>span{grid-area:stat;font-size:13px;font-weight:500}
+.wl .c24 .stg bdi{grid-area:ref;font-size:13px;font-weight:500}
+@media (max-width:600px){.wl .c24{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tag ref" "title title" "when when" "prog prog" "stat stat"}}
+.c24 .prog{height:4px!important}.c24 .prog i::after{width:4px!important;height:4px!important}
+.wlp-list .c24.on{box-shadow:0 8px 24px #4F008C14!important}
+.wl .c24{grid-template-columns:84px minmax(0,1fr) 168px 96px!important;column-gap:16px!important}
+.wl .c24 .stg bdi{justify-self:end}
+.wl .c24 .stg>span{justify-self:start}
+@media (max-width:600px){.wl .c24{grid-template-columns:minmax(0,1fr) auto!important}}
+.wl .c24{grid-template-columns:76px minmax(0,1fr) 150px 90px!important}
+.wl .c24 h3{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* stories: hover only opens the card (no text panel); borders in the app's coral */
+.hz .sxp{display:none!important}
+.hz .stories .story .cv,.hz .stories .story.new:not(.seen) .cv{left:calc(50% - var(--cw,110px) / 2 + 1px)!important;transition:left .55s cubic-bezier(.16,1,.3,1)!important}
+.hz .stories .story{box-shadow:inset 0 0 0 2px #FF375E!important}
+.hz .stories .story.seen{box-shadow:inset 0 0 0 2px #FF375E80!important}
+
+/* all cards equal at rest; the one under the mouse opens a little */
+.hz .stories{height:var(--sh,280px)!important}
+.hz .stories .story.x{flex:1 1 0!important}
+.hz .stories .story:hover,.hz .stories .story:focus-visible{flex:1.7 1 0!important}
+.hz .stories .story>span{font-size:16px!important;line-height:20px!important;max-width:none!important;right:12px!important;left:14px!important;bottom:14px!important}
+
+/* 2026 card: the app's card face, scaled up whole so the moving square stays between the digits */
+.hz .stories .story.rcs .cv.rcv{width:100px!important;height:150px!important;inset:auto!important;top:0!important;left:calc(50% - 50px)!important;transform:scale(var(--rz,1.8));transform-origin:50% 0;transition:none!important;background:none!important}
+#burst{position:fixed;inset:0;pointer-events:none;z-index:150}#burst i{position:absolute}
+/* worklist: the app card itself, stretched across the row (one per line) */
+.wl .c24{display:flex!important;flex-direction:column!important;padding:14px 18px!important}
+.wl .c24 .c-top,.wl .c24 .stg{display:flex!important}
+.wl .c24 h3{margin:10px 0 12px!important;white-space:nowrap!important;display:block!important}
+.wl .c24 .stg{margin-top:10px!important}
+.wl .c24 .stg>span,.wl .c24 .stg bdi{font-size:13px}
+.wl .c24{align-items:stretch!important;text-align:left!important;row-gap:0!important}
+.wl .c24 .c-top{justify-content:space-between!important;align-items:center!important}
+.wl .c24 .c-top>span:last-child{font-size:12px;color:#8E9AA0}
+.wl .c24 .wt{justify-self:auto!important}
+.wl .c24 h3{text-align:left!important}
+.wl .c24 .prog{width:100%!important;display:block!important}
+.wl .c24 .stg{justify-content:space-between!important;align-items:center!important}
