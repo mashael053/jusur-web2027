@@ -16,10 +16,10 @@
   "settled": 2.2
  },
  {
-  "text": "colleagues across 4 countries",
+  "text": "colleagues in 4 countries",
   "block": "at",
-  "left": 52.7,
-  "right": 377.3,
+  "left": 78.19,
+  "right": 351.81,
   "baselines": [
    731.59
   ],
@@ -32,10 +32,10 @@
   "settled": 1.6
  },
  {
-  "text": "One family in Saudi Arabia, Oman, Kuwait and Bahrain.",
+  "text": "Saudi Arabia, Oman, Kuwait and Bahrain.",
   "block": "at",
-  "left": 19.23,
-  "right": 410.77,
+  "left": 69.47,
+  "right": 360.53,
   "baselines": [
    756.59
   ],
