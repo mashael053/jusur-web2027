@@ -1,0 +1,51 @@
+[
+ {
+  "text": "Loyalty that lasts.",
+  "block": "li",
+  "left": 28,
+  "right": 399.38,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "1,840 colleagues",
+  "block": "cf",
+  "left": 28,
+  "right": 271.52,
+  "baselines": [
+   720.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.3,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ },
+ {
+  "text": "have been with channels for 10 years or more.",
+  "block": "p",
+  "left": 28,
+  "right": 324.75,
+  "baselines": [
+   750.0,
+   774.12
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.53,
+  "settled": 2.97
+ }
+]

@@ -1,0 +1,84 @@
+[
+ {
+  "text": "وكل ما احتجت شي،",
+  "block": "li",
+  "left": 47.5,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.2
+ },
+ {
+  "text": "كنا معك.",
+  "block": "li",
+  "left": 237.17,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.33
+ },
+ {
+  "text": "29",
+  "block": "rl-t",
+  "left": 277,
+  "right": 396.41,
+  "baselines": [
+   831.0
+  ],
+  "size": 112,
+  "weight": 800,
+  "letterSpacing": -5.6,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.87,
+  "note": "rolls up from 0 before this time"
+ },
+ {
+  "text": "طلبًا",
+  "block": "strong",
+  "left": 216.02,
+  "right": 259,
+  "baselines": [
+   772.22
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": -0.25,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.0,
+  "settled": 0.0
+ },
+ {
+  "text": "رفعتها عبر جسور، وكنا معك في كل خطوة.",
+  "block": "p",
+  "left": 52.38,
+  "right": 259,
+  "baselines": [
+   797.22,
+   819.66
+  ],
+  "size": 16.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.0,
+  "settled": 0.0
+ }
+]

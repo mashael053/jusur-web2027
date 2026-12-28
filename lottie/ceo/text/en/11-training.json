@@ -1,0 +1,67 @@
+[
+ {
+  "text": "Learning had its",
+  "block": "li",
+  "left": 28,
+  "right": 367.33,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "share of 2026.",
+  "block": "li",
+  "left": 28,
+  "right": 316.95,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "2,015",
+  "block": "tr-n",
+  "left": 20,
+  "right": 283.56,
+  "baselines": [
+   360.0
+  ],
+  "size": 116,
+  "weight": 800,
+  "letterSpacing": -4.64,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 1.5
+ },
+ {
+  "text": "trainings completedthis year",
+  "block": "tr-n",
+  "left": 28,
+  "right": 247.12,
+  "baselines": [
+   399.8,
+   425.31
+  ],
+  "size": 22,
+  "weight": 700,
+  "letterSpacing": -0.22,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 1.33,
+  "settled": 1.77
+ }
+]

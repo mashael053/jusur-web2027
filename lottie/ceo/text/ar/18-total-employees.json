@@ -1,0 +1,82 @@
+[
+ {
+  "text": "4,611",
+  "block": "at",
+  "left": 130.48,
+  "right": 299.5,
+  "baselines": [
+   529.0
+  ],
+  "size": 84,
+  "weight": 800,
+  "letterSpacing": -4.62,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.97,
+  "settled": 2.2
+ },
+ {
+  "text": "موظف في 4 دول",
+  "block": "at",
+  "left": 134.19,
+  "right": 295.81,
+  "baselines": [
+   731.59
+  ],
+  "size": 22,
+  "weight": 700,
+  "letterSpacing": -0.22,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.6
+ },
+ {
+  "text": "عائلة واحدة في السعودية وعُمان والكويت والبحرين.",
+  "block": "at",
+  "left": 61.27,
+  "right": 368.73,
+  "baselines": [
+   756.59
+  ],
+  "size": 15,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 1.07,
+  "settled": 1.73
+ },
+ {
+  "text": "عائلة قنوات",
+  "block": "li",
+  "left": 192.38,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "واحدة.",
+  "block": "li",
+  "left": 280.98,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.27
+ }
+]

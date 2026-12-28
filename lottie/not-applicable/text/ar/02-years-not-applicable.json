@@ -1,0 +1,98 @@
+[
+ {
+  "text": "2026",
+  "block": "yf",
+  "left": 354,
+  "right": 383,
+  "baselines": [
+   558.71
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#010101",
+  "opacity": 1,
+  "shown": 0.47,
+  "settled": 1.43
+ },
+ {
+  "text": "5",
+  "block": "years-n",
+  "left": 97.5,
+  "right": 232.5,
+  "baselines": [
+   918.0
+  ],
+  "size": 250,
+  "weight": 800,
+  "letterSpacing": -12.5,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.47,
+  "settled": 1.5
+ },
+ {
+  "text": "أشهر",
+  "block": "u",
+  "left": 24,
+  "right": 64.09,
+  "baselines": [
+   708.0
+  ],
+  "size": 19,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.73,
+  "settled": 2.17
+ },
+ {
+  "text": "أهلًا بك في",
+  "block": "li",
+  "left": 204.19,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.8
+ },
+ {
+  "text": "عائلة قنوات.",
+  "block": "li",
+  "left": 181.48,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.93
+ },
+ {
+  "text": "فصلك الأول معنا. والقادم أحلى.",
+  "block": "p",
+  "left": 170.36,
+  "right": 402,
+  "baselines": [
+   279.34
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 1.93,
+  "settled": 2.37
+ }
+]

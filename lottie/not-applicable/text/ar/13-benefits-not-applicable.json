@@ -1,0 +1,114 @@
+[
+ {
+  "text": "حنا",
+  "block": "li",
+  "left": 348.42,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "سندك.",
+  "block": "li",
+  "left": 275.7,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "تستاهل تشوفها",
+  "block": "bn0-k",
+  "left": 268.58,
+  "right": 402,
+  "baselines": [
+   488.0
+  ],
+  "size": 20,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.03,
+  "settled": 1.47
+ },
+ {
+  "text": "القرض الحسن",
+  "block": "li",
+  "left": 161.48,
+  "right": 370,
+  "baselines": [
+   557.0
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.07
+ },
+ {
+  "text": "بدل السكن المقدم",
+  "block": "li",
+  "left": 82.2,
+  "right": 370,
+  "baselines": [
+   617.8
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#D2A7F0",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.33
+ },
+ {
+  "text": "دعم القرض السكني",
+  "block": "li",
+  "left": 70.52,
+  "right": 370,
+  "baselines": [
+   678.59
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#D2A7F0",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.57
+ },
+ {
+  "text": "اكتشفها في جسور وشوف وش يناسبك.",
+  "block": "p",
+  "left": 107.5,
+  "right": 402,
+  "baselines": [
+   861.03
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.07
+ }
+]

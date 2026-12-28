@@ -1,0 +1,37 @@
+[
+ {
+  "text": "Hala Faisal!",
+  "block": "li",
+  "left": 28,
+  "right": 241.5,
+  "baselines": [
+   744.48
+  ],
+  "size": 39,
+  "weight": 700,
+  "letterSpacing": -0.78,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.8
+ },
+ {
+  "text": "Happy new year in advance. Let’s look back at your 2026: your own journey, and the journey of the channels family you lead.",
+  "block": "p",
+  "left": 28,
+  "right": 359.27,
+  "baselines": [
+   781.81,
+   807.36,
+   832.91,
+   858.45
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 4.13,
+  "settled": 4.57
+ }
+]

@@ -1,0 +1,66 @@
+[
+ {
+  "text": "رحلتك مع جسور.",
+  "block": "li",
+  "left": 106.89,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "مهمة",
+  "block": "tk-f",
+  "left": 253.45,
+  "right": 341.34,
+  "baselines": [
+   820.98
+  ],
+  "size": 34,
+  "weight": 700,
+  "letterSpacing": -0.68,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 3.73
+ },
+ {
+  "text": "386",
+  "block": "i",
+  "left": 341.34,
+  "right": 402,
+  "baselines": [
+   820.98
+  ],
+  "size": 34,
+  "weight": 800,
+  "letterSpacing": -0.68,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 3.73
+ },
+ {
+  "text": "أنجزتها على جسور هذا العام.",
+  "block": "p",
+  "left": 164.66,
+  "right": 402,
+  "baselines": [
+   855.98
+  ],
+  "size": 21,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 4.13,
+  "settled": 4.57
+ }
+]

@@ -1,0 +1,36 @@
+[
+ {
+  "text": "هلا فيصل!",
+  "block": "li",
+  "left": 236.31,
+  "right": 402,
+  "baselines": [
+   764.98
+  ],
+  "size": 38,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.83
+ },
+ {
+  "text": "نبارك لك بالسنة الجديدة مقدمًا، وتعال نستعرض تفاصيل رحلتك في 2026: رحلتك أنت، ورحلة عائلة قنوات اللي تقودها.",
+  "block": "p",
+  "left": 67.62,
+  "right": 402,
+  "baselines": [
+   807.09,
+   837.06,
+   867.03
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 4.13,
+  "settled": 4.57
+ }
+]

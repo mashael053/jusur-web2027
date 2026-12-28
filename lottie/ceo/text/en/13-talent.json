@@ -1,0 +1,162 @@
+[
+ {
+  "text": "45",
+  "block": "gl",
+  "left": 15.95,
+  "right": 32.91,
+  "baselines": [
+   690.0
+  ],
+  "size": 16.84,
+  "weight": 100,
+  "letterSpacing": -0.76,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 1.17
+ },
+ {
+  "text": "46",
+  "block": "gl",
+  "left": 32.91,
+  "right": 59.77,
+  "baselines": [
+   690.0
+  ],
+  "size": 25.6,
+  "weight": 300,
+  "letterSpacing": -1.15,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.97,
+  "settled": 1.43
+ },
+ {
+  "text": "47",
+  "block": "gl",
+  "left": 59.77,
+  "right": 97.45,
+  "baselines": [
+   690.0
+  ],
+  "size": 38.91,
+  "weight": 400,
+  "letterSpacing": -1.75,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.23,
+  "settled": 1.67
+ },
+ {
+  "text": "48",
+  "block": "gl",
+  "left": 97.45,
+  "right": 162.08,
+  "baselines": [
+   690.0
+  ],
+  "size": 59.14,
+  "weight": 500,
+  "letterSpacing": -2.66,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.47,
+  "settled": 1.93
+ },
+ {
+  "text": "49",
+  "block": "gl",
+  "left": 162.08,
+  "right": 262.75,
+  "baselines": [
+   690.0
+  ],
+  "size": 89.89,
+  "weight": 700,
+  "letterSpacing": -4.05,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.73,
+  "settled": 2.17
+ },
+ {
+  "text": "50",
+  "block": "gl",
+  "left": 262.75,
+  "right": 414,
+  "baselines": [
+   690.0
+  ],
+  "size": 136.64,
+  "weight": 800,
+  "letterSpacing": -6.15,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.97,
+  "settled": 2.43
+ },
+ {
+  "text": "Talent grown",
+  "block": "li",
+  "left": 28,
+  "right": 300.28,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.03
+ },
+ {
+  "text": "at home.",
+  "block": "li",
+  "left": 28,
+  "right": 206.52,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.17
+ },
+ {
+  "text": "50+ trainees",
+  "block": "gl-f",
+  "left": 28,
+  "right": 236.09,
+  "baselines": [
+   776.0
+  ],
+  "size": 34,
+  "weight": 800,
+  "letterSpacing": -0.34,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ },
+ {
+  "text": "joined us through Tamheer and COOP.",
+  "block": "p",
+  "left": 28,
+  "right": 356.14,
+  "baselines": [
+   807.0
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.47,
+  "settled": 2.9
+ }
+]

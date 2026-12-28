@@ -1,0 +1,130 @@
+[
+ {
+  "text": "2",
+  "block": "g27",
+  "left": 22,
+  "right": 111.05,
+  "baselines": [
+   629.0
+  ],
+  "size": 168,
+  "weight": 700,
+  "letterSpacing": -7.56,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 1.33
+ },
+ {
+  "text": "0",
+  "block": "g27",
+  "left": 111.05,
+  "right": 205.47,
+  "baselines": [
+   629.0
+  ],
+  "size": 168,
+  "weight": 700,
+  "letterSpacing": -7.56,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.53
+ },
+ {
+  "text": "2",
+  "block": "g27",
+  "left": 205.47,
+  "right": 294.52,
+  "baselines": [
+   629.0
+  ],
+  "size": 168,
+  "weight": 700,
+  "letterSpacing": -7.56,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.13,
+  "settled": 1.73
+ },
+ {
+  "text": "7",
+  "block": "g27",
+  "left": 294.52,
+  "right": 383.23,
+  "baselines": [
+   629.0
+  ],
+  "size": 168,
+  "weight": 700,
+  "letterSpacing": -7.56,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.33,
+  "settled": 1.93
+ },
+ {
+  "text": "وجهتك",
+  "block": "li",
+  "left": 271.88,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.07
+ },
+ {
+  "text": "تبدأ من هنا.",
+  "block": "li",
+  "left": 191.38,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.17
+ },
+ {
+  "text": "أهدافك الأولى",
+  "block": "gl-f",
+  "left": 195.41,
+  "right": 402,
+  "baselines": [
+   806.0
+  ],
+  "size": 34,
+  "weight": 800,
+  "letterSpacing": -0.34,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.13,
+  "settled": 2.57
+ },
+ {
+  "text": "2027 فرصتك تحدد أهداف تهمّك.",
+  "block": "p",
+  "left": 157.77,
+  "right": 402,
+  "baselines": [
+   840.0
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ }
+]

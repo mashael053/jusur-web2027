@@ -1,0 +1,82 @@
+[
+ {
+  "text": "4,611",
+  "block": "at",
+  "left": 130.48,
+  "right": 299.5,
+  "baselines": [
+   529.0
+  ],
+  "size": 84,
+  "weight": 800,
+  "letterSpacing": -4.62,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.97,
+  "settled": 2.2
+ },
+ {
+  "text": "colleagues across 4 countries",
+  "block": "at",
+  "left": 52.7,
+  "right": 377.3,
+  "baselines": [
+   731.59
+  ],
+  "size": 22,
+  "weight": 700,
+  "letterSpacing": -0.22,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.6
+ },
+ {
+  "text": "One family in Saudi Arabia, Oman, Kuwait and Bahrain.",
+  "block": "at",
+  "left": 19.23,
+  "right": 410.77,
+  "baselines": [
+   756.59
+  ],
+  "size": 15,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 1.07,
+  "settled": 1.73
+ },
+ {
+  "text": "One channels",
+  "block": "li",
+  "left": 28,
+  "right": 319.47,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "family.",
+  "block": "li",
+  "left": 28,
+  "right": 169.69,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.23
+ }
+]

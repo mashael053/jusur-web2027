@@ -1,0 +1,82 @@
+[
+ {
+  "text": "الفريق",
+  "block": "a",
+  "left": 71.64,
+  "right": 402,
+  "baselines": [
+   503.89
+  ],
+  "size": 122.22,
+  "weight": 800,
+  "letterSpacing": 0,
+  "color": "#FF375E",
+  "opacity": 1,
+  "shown": 0.4,
+  "settled": 1.73
+ },
+ {
+  "text": "وحكايتك ما تكتمل",
+  "block": "li",
+  "left": 204.59,
+  "right": 402,
+  "baselines": [
+   166.0
+  ],
+  "size": 26,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.57
+ },
+ {
+  "text": "إلا مع فريقك.",
+  "block": "li",
+  "left": 259.95,
+  "right": 402,
+  "baselines": [
+   202.91
+  ],
+  "size": 26,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.67
+ },
+ {
+  "text": "هذا ما حققته عائلة",
+  "block": "li",
+  "left": 120.47,
+  "right": 402,
+  "baselines": [
+   803.41
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.9
+ },
+ {
+  "text": "قنوات في 2026.",
+  "block": "li",
+  "left": 150.92,
+  "right": 402,
+  "baselines": [
+   850.2
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.0
+ }
+]

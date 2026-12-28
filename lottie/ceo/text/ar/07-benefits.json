@@ -1,0 +1,130 @@
+[
+ {
+  "text": "اهتمامنا فيك يمتد",
+  "block": "li",
+  "left": 74.94,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "لأبعد مدى.",
+  "block": "li",
+  "left": 201.14,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "3",
+  "block": "bn-n",
+  "left": 350.92,
+  "right": 402,
+  "baselines": [
+   369.0
+  ],
+  "size": 104,
+  "weight": 100,
+  "letterSpacing": -5.2,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.37
+ },
+ {
+  "text": "مزايا استفدت منها",
+  "block": "bn-n",
+  "left": 187.61,
+  "right": 338.92,
+  "baselines": [
+   369.0
+  ],
+  "size": 20,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.37
+ },
+ {
+  "text": "دعم القرض السكني",
+  "block": "li",
+  "left": 70.52,
+  "right": 370,
+  "baselines": [
+   662.61
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.07
+ },
+ {
+  "text": "قرض السيارة",
+  "block": "li",
+  "left": 177.86,
+  "right": 370,
+  "baselines": [
+   723.41
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.57
+ },
+ {
+  "text": "إعانة تعليم الأبناء",
+  "block": "li",
+  "left": 114.17,
+  "right": 370,
+  "baselines": [
+   784.2
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.1
+ },
+ {
+  "text": "صُممت عشانك، وهذا أقل ما نقدمه.",
+  "block": "p",
+  "left": 139.31,
+  "right": 402,
+  "baselines": [
+   861.03
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 3.07,
+  "settled": 3.5
+ }
+]

@@ -1,0 +1,45 @@
+[
+ {
+  "text": "784",
+  "block": "number",
+  "size": null,
+  "weight": "100 to 800",
+  "center": 215,
+  "color": "#4F008C",
+  "shown": 0,
+  "settled": 3.3,
+  "note": "gains weight from 0.6 s to 3.3 s, drawn in code as in 05-delegation"
+ },
+ {
+  "text": "ومنها للأعلى.",
+  "block": "li",
+  "left": 167.64,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "ترقية هذا العام",
+  "block": "dl-f",
+  "left": 211.28,
+  "right": 402,
+  "baselines": [
+   754.0
+  ],
+  "size": 30,
+  "weight": 800,
+  "letterSpacing": -0.45,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.87
+ }
+]

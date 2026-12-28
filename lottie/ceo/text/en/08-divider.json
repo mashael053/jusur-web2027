@@ -1,0 +1,82 @@
+[
+ {
+  "text": "The team",
+  "block": "a",
+  "left": 28,
+  "right": 358.2,
+  "baselines": [
+   491.78
+  ],
+  "size": 73.66,
+  "weight": 800,
+  "letterSpacing": -1.62,
+  "color": "#FF375E",
+  "opacity": 1,
+  "shown": 0.4,
+  "settled": 1.73
+ },
+ {
+  "text": "And your story isn’t complete",
+  "block": "li",
+  "left": 28,
+  "right": 383.7,
+  "baselines": [
+   163.0
+  ],
+  "size": 25,
+  "weight": 500,
+  "letterSpacing": -0.35,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.57
+ },
+ {
+  "text": "without your team.",
+  "block": "li",
+  "left": 28,
+  "right": 255.19,
+  "baselines": [
+   194.0
+  ],
+  "size": 25,
+  "weight": 500,
+  "letterSpacing": -0.35,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.63
+ },
+ {
+  "text": "Here’s what the channels",
+  "block": "li",
+  "left": 28,
+  "right": 399.3,
+  "baselines": [
+   819.38
+  ],
+  "size": 31.09,
+  "weight": 700,
+  "letterSpacing": -0.72,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.87
+ },
+ {
+  "text": "family achieved in 2026.",
+  "block": "li",
+  "left": 28,
+  "right": 381.17,
+  "baselines": [
+   854.19
+  ],
+  "size": 31.09,
+  "weight": 700,
+  "letterSpacing": -0.72,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.97
+ }
+]

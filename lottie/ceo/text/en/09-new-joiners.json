@@ -1,0 +1,50 @@
+[
+ {
+  "text": "The family grew.",
+  "block": "li",
+  "left": 28,
+  "right": 373.72,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "205 new faces",
+  "block": "cf",
+  "left": 28,
+  "right": 235.67,
+  "baselines": [
+   670.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.3,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.23,
+  "settled": 2.67
+ },
+ {
+  "text": "joined the channels family in 2026.",
+  "block": "p",
+  "left": 28,
+  "right": 307.97,
+  "baselines": [
+   700.0
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.43,
+  "settled": 2.87
+ }
+]

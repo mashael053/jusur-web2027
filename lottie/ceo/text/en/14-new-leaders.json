@@ -1,0 +1,66 @@
+[
+ {
+  "text": "New leaders, new",
+  "block": "li",
+  "left": 28,
+  "right": 395.89,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "chapters.",
+  "block": "li",
+  "left": 28,
+  "right": 227.2,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "36 new managers",
+  "block": "cf",
+  "left": 28,
+  "right": 281.17,
+  "baselines": [
+   750.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.3,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.43,
+  "settled": 2.87
+ },
+ {
+  "text": "stepped into leadership this year.",
+  "block": "p",
+  "left": 28,
+  "right": 298.75,
+  "baselines": [
+   780.0
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.07
+ }
+]

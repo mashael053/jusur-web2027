@@ -1,0 +1,194 @@
+[
+ {
+  "text": "18",
+  "block": "jsv",
+  "left": 27.08,
+  "right": 218.34,
+  "baselines": [
+   529.4
+  ],
+  "size": 218.09,
+  "weight": 800,
+  "letterSpacing": -13.09,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.47,
+  "settled": 3.3
+ },
+ {
+  "text": "طلب رحلة عمل",
+  "block": "b",
+  "left": 214.22,
+  "right": 402,
+  "baselines": [
+   349.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.13
+ },
+ {
+  "text": "18 مرة",
+  "block": "small",
+  "left": 355.64,
+  "right": 402,
+  "baselines": [
+   380.0
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.13
+ },
+ {
+  "text": "11",
+  "block": "jsv",
+  "left": 26.61,
+  "right": 171.3,
+  "baselines": [
+   770.48
+  ],
+  "size": 210.32,
+  "weight": 800,
+  "letterSpacing": -12.62,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.63,
+  "settled": 2.4
+ },
+ {
+  "text": "طلب إجازة",
+  "block": "b",
+  "left": 293.55,
+  "right": 402,
+  "baselines": [
+   637.25
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "11 مرة",
+  "block": "small",
+  "left": 359.44,
+  "right": 402,
+  "baselines": [
+   666.75
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "4",
+  "block": "jsv",
+  "left": 21.89,
+  "right": 98.19,
+  "baselines": [
+   897.3
+  ],
+  "size": 131.76,
+  "weight": 800,
+  "letterSpacing": -7.91,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.77,
+  "settled": 1.5
+ },
+ {
+  "text": "تعريف بالراتب",
+  "block": "b",
+  "left": 261.36,
+  "right": 402,
+  "baselines": [
+   832.0
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "4 مرات",
+  "block": "small",
+  "left": 350.95,
+  "right": 402,
+  "baselines": [
+   861.5
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "خدمتك الأكثر",
+  "block": "li",
+  "left": 162.44,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "استخدامًا.",
+  "block": "li",
+  "left": 226.08,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "نتمنى إننا وفقنا في توفير اللي تحتاجه.",
+  "block": "p",
+  "left": 183.08,
+  "right": 402,
+  "baselines": [
+   272.34
+  ],
+  "size": 15,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.37
+ }
+]

@@ -1,0 +1,100 @@
+[
+ {
+  "text": "That was your",
+  "block": "li",
+  "left": 28,
+  "right": 320.44,
+  "baselines": [
+   560.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.33
+ },
+ {
+  "text": "2026 story.",
+  "block": "li",
+  "left": 28,
+  "right": 252.84,
+  "baselines": [
+   605.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.47
+ },
+ {
+  "text": "Every detail, achievement and moment. Thank you for leading the channels family.",
+  "block": "p",
+  "left": 28,
+  "right": 326.14,
+  "baselines": [
+   643.5,
+   669.05,
+   694.59
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 3.33,
+  "settled": 3.77
+ },
+ {
+  "text": "See you in a new chapter, 2027.",
+  "block": "y",
+  "left": 28,
+  "right": 348.12,
+  "baselines": [
+   733.14
+  ],
+  "size": 21,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 3.73,
+  "settled": 4.17
+ },
+ {
+  "text": "Watch again",
+  "block": "b1",
+  "left": 65.84,
+  "right": 172.14,
+  "baselines": [
+   792.0
+  ],
+  "size": 17,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 4.33,
+  "settled": 4.77
+ },
+ {
+  "text": "Back to Jusur",
+  "block": "b2",
+  "left": 254.62,
+  "right": 367.38,
+  "baselines": [
+   792.0
+  ],
+  "size": 17,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 4.33,
+  "settled": 4.77
+ }
+]

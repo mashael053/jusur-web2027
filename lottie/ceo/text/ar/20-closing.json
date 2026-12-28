@@ -1,0 +1,99 @@
+[
+ {
+  "text": "وهذي كانت",
+  "block": "li",
+  "left": 173.59,
+  "right": 402,
+  "baselines": [
+   564.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.33
+ },
+ {
+  "text": "حكايتك في 2026.",
+  "block": "li",
+  "left": 71.8,
+  "right": 402,
+  "baselines": [
+   618.55
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.47
+ },
+ {
+  "text": "بكل تفاصيلها وإنجازاتها ولحظاتها. شكرًا لقيادتك عائلة قنوات.",
+  "block": "p",
+  "left": 119.72,
+  "right": 402,
+  "baselines": [
+   662.09,
+   692.06
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 3.33,
+  "settled": 3.77
+ },
+ {
+  "text": "نشوفك في فصل جديد 2027.",
+  "block": "y",
+  "left": 145.86,
+  "right": 402,
+  "baselines": [
+   732.03
+  ],
+  "size": 21,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 3.73,
+  "settled": 4.17
+ },
+ {
+  "text": "شاهد مجددًا",
+  "block": "b1",
+  "left": 265.31,
+  "right": 356.67,
+  "baselines": [
+   792.0
+  ],
+  "size": 17,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 4.33,
+  "settled": 4.77
+ },
+ {
+  "text": "العودة إلى جسور",
+  "block": "b2",
+  "left": 59.42,
+  "right": 178.58,
+  "baselines": [
+   792.0
+  ],
+  "size": 17,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 4.33,
+  "settled": 4.77
+ }
+]

@@ -1,0 +1,83 @@
+[
+ {
+  "text": "jusur is here",
+  "block": "li",
+  "left": 28,
+  "right": 289.19,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.2
+ },
+ {
+  "text": "whenever you",
+  "block": "li",
+  "left": 28,
+  "right": 319.16,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.3
+ },
+ {
+  "text": "need it.",
+  "block": "li",
+  "left": 28,
+  "right": 185.88,
+  "baselines": [
+   269.5
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.4
+ },
+ {
+  "text": "Always one tap away",
+  "block": "br-p",
+  "left": 28,
+  "right": 328.48,
+  "baselines": [
+   790.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.3,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ },
+ {
+  "text": "No requests this year. Whenever you need us, we’re here.",
+  "block": "p",
+  "left": 28,
+  "right": 340.72,
+  "baselines": [
+   822.0,
+   847.55
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ }
+]

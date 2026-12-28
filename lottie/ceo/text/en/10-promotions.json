@@ -1,0 +1,61 @@
+[
+ {
+  "text": "784",
+  "block": "number",
+  "size": null,
+  "weight": "100 to 800",
+  "center": 215,
+  "color": "#4F008C",
+  "shown": 0,
+  "settled": 3.3,
+  "note": "gains weight from 0.6 s to 3.3 s, drawn in code as in 05-delegation"
+ },
+ {
+  "text": "Onwards and",
+  "block": "li",
+  "left": 28,
+  "right": 304.23,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "upwards.",
+  "block": "li",
+  "left": 28,
+  "right": 217.42,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "promotions this year",
+  "block": "dl-f",
+  "left": 28,
+  "right": 329.89,
+  "baselines": [
+   754.0
+  ],
+  "size": 30,
+  "weight": 800,
+  "letterSpacing": -0.45,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.87
+ }
+]

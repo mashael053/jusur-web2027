@@ -1,0 +1,66 @@
+[
+ {
+  "text": "المرأة في قنوات.",
+  "block": "li",
+  "left": 100.52,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "20%",
+  "block": "cn",
+  "left": 89.94,
+  "right": 408,
+  "baselines": [
+   439.0
+  ],
+  "size": 180,
+  "weight": 800,
+  "letterSpacing": -8.1,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.63,
+  "settled": 1.47
+ },
+ {
+  "text": "من فريقنا نساء",
+  "block": "cu",
+  "left": 240.25,
+  "right": 402,
+  "baselines": [
+   696.0
+  ],
+  "size": 26,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ },
+ {
+  "text": "905 زميلة",
+  "block": "cu",
+  "left": 333.8,
+  "right": 402,
+  "baselines": [
+   724.0
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ }
+]

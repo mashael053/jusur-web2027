@@ -1,0 +1,196 @@
+[
+ {
+  "text": "18",
+  "block": "jsv",
+  "left": 211.66,
+  "right": 402.92,
+  "baselines": [
+   529.4
+  ],
+  "size": 218.09,
+  "weight": 800,
+  "letterSpacing": -13.09,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.47,
+  "settled": 3.3
+ },
+ {
+  "text": "Business trip request",
+  "block": "b",
+  "left": 28,
+  "right": 202.09,
+  "baselines": [
+   346.0,
+   379.59
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.45,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.13
+ },
+ {
+  "text": "18 times",
+  "block": "small",
+  "left": 28,
+  "right": 98.06,
+  "baselines": [
+   408.19
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.13
+ },
+ {
+  "text": "11",
+  "block": "jsv",
+  "left": 258.7,
+  "right": 403.39,
+  "baselines": [
+   770.48
+  ],
+  "size": 210.32,
+  "weight": 800,
+  "letterSpacing": -12.62,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.63,
+  "settled": 2.4
+ },
+ {
+  "text": "Leave request",
+  "block": "b",
+  "left": 28,
+  "right": 198.16,
+  "baselines": [
+   635.25
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": -0.38,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "11 times",
+  "block": "small",
+  "left": 28,
+  "right": 94.27,
+  "baselines": [
+   662.25
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "4",
+  "block": "jsv",
+  "left": 331.81,
+  "right": 408.11,
+  "baselines": [
+   897.3
+  ],
+  "size": 131.76,
+  "weight": 800,
+  "letterSpacing": -7.91,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.77,
+  "settled": 1.5
+ },
+ {
+  "text": "Salary certificate",
+  "block": "b",
+  "left": 28,
+  "right": 162.03,
+  "baselines": [
+   830.0,
+   858.0
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": -0.38,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "4 times",
+  "block": "small",
+  "left": 28,
+  "right": 91.75,
+  "baselines": [
+   885.0
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "Your go-to",
+  "block": "li",
+  "left": 28,
+  "right": 247.12,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "services.",
+  "block": "li",
+  "left": 28,
+  "right": 219.45,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "We hope jusur had all you needed.",
+  "block": "p",
+  "left": 28,
+  "right": 275.52,
+  "baselines": [
+   255.5
+  ],
+  "size": 15,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.37
+ }
+]

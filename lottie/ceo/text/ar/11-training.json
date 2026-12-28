@@ -1,0 +1,67 @@
+[
+ {
+  "text": "وكان للتعلّم نصيب",
+  "block": "li",
+  "left": 71.8,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "من 2026.",
+  "block": "li",
+  "left": 224.64,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "2,015",
+  "block": "tr-n",
+  "left": 146.44,
+  "right": 410,
+  "baselines": [
+   376.0
+  ],
+  "size": 116,
+  "weight": 800,
+  "letterSpacing": -4.64,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 1.5
+ },
+ {
+  "text": "برنامجًا تدريبيًاهذا العام",
+  "block": "tr-n",
+  "left": 280.81,
+  "right": 402,
+  "baselines": [
+   417.8,
+   446.39
+  ],
+  "size": 22,
+  "weight": 700,
+  "letterSpacing": -0.22,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 1.33,
+  "settled": 1.77
+ }
+]

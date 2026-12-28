@@ -1,0 +1,130 @@
+[
+ {
+  "text": "14",
+  "block": "jsv",
+  "left": 26.55,
+  "right": 219.62,
+  "baselines": [
+   572.89
+  ],
+  "size": 209.18,
+  "weight": 800,
+  "letterSpacing": -12.55,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.63,
+  "settled": 2.43
+ },
+ {
+  "text": "طلب رحلة عمل",
+  "block": "b",
+  "left": 214.22,
+  "right": 402,
+  "baselines": [
+   349.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "14 مرة",
+  "block": "small",
+  "left": 355.55,
+  "right": 402,
+  "baselines": [
+   380.0
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "9",
+  "block": "jsv",
+  "left": 28.44,
+  "right": 156.25,
+  "baselines": [
+   890.27
+  ],
+  "size": 240.7,
+  "weight": 800,
+  "letterSpacing": -14.44,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.77,
+  "settled": 1.57
+ },
+ {
+  "text": "طلب إجازة",
+  "block": "b",
+  "left": 293.55,
+  "right": 402,
+  "baselines": [
+   731.12
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "9 مرات",
+  "block": "small",
+  "left": 351.31,
+  "right": 402,
+  "baselines": [
+   760.62
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "أكثر ما رجعت له",
+  "block": "li",
+  "left": 120.77,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "هالسنة.",
+  "block": "li",
+  "left": 255.48,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ }
+]

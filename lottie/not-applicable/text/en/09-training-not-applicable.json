@@ -1,0 +1,82 @@
+[
+ {
+  "text": "Your next step is",
+  "block": "li",
+  "left": 28,
+  "right": 374.86,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "waiting.",
+  "block": "li",
+  "left": 28,
+  "right": 199.03,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "channels Academy",
+  "block": "tn2-k",
+  "left": 28,
+  "right": 257.78,
+  "baselines": [
+   443.0
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": -0.25,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 1.33,
+  "settled": 1.77
+ },
+ {
+  "text": "has courses ready for you",
+  "block": "tn2-k",
+  "left": 28,
+  "right": 248.67,
+  "baselines": [
+   469.0
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 1.47,
+  "settled": 1.9
+ },
+ {
+  "text": "Start with one course in 2027.",
+  "block": "p",
+  "left": 28,
+  "right": 346.72,
+  "baselines": [
+   862.77
+  ],
+  "size": 22,
+  "weight": 500,
+  "letterSpacing": -0.09,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ }
+]

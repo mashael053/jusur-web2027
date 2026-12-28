@@ -1,0 +1,133 @@
+[
+ {
+  "text": "Our care for you",
+  "block": "li",
+  "left": 28,
+  "right": 366.14,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "goes further.",
+  "block": "li",
+  "left": 28,
+  "right": 301.38,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "3",
+  "block": "bn-n",
+  "left": 28,
+  "right": 79.08,
+  "baselines": [
+   369.0
+  ],
+  "size": 104,
+  "weight": 100,
+  "letterSpacing": -5.2,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.37
+ },
+ {
+  "text": "benefits used",
+  "block": "bn-n",
+  "left": 91.08,
+  "right": 228.86,
+  "baselines": [
+   369.0
+  ],
+  "size": 20,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.37
+ },
+ {
+  "text": "Home loan support",
+  "block": "li",
+  "left": 60,
+  "right": 383.91,
+  "baselines": [
+   592.62
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": -0.79,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.03
+ },
+ {
+  "text": "Car loan",
+  "block": "li",
+  "left": 60,
+  "right": 206.39,
+  "baselines": [
+   651.5
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": -0.79,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.57
+ },
+ {
+  "text": "Education assistance for dependents",
+  "block": "li",
+  "left": 60,
+  "right": 306.89,
+  "baselines": [
+   710.38,
+   749.25,
+   788.12
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": -0.79,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.17
+ },
+ {
+  "text": "Designed with you in mind. It’s the least we can do.",
+  "block": "p",
+  "left": 28,
+  "right": 367.78,
+  "baselines": [
+   836.91,
+   862.45
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 3.07,
+  "settled": 3.5
+ }
+]

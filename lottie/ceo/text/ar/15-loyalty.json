@@ -1,0 +1,50 @@
+[
+ {
+  "text": "ولاء يدوم.",
+  "block": "li",
+  "left": 210.69,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "1,840 زميلًا",
+  "block": "cf",
+  "left": 263.47,
+  "right": 402,
+  "baselines": [
+   720.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.3,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ },
+ {
+  "text": "معنا في قنوات منذ 10 سنوات أو أكثر.",
+  "block": "p",
+  "left": 149.52,
+  "right": 402,
+  "baselines": [
+   751.0
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.53,
+  "settled": 2.97
+ }
+]

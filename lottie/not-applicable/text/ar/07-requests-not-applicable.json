@@ -1,0 +1,83 @@
+[
+ {
+  "text": "جسور معك",
+  "block": "li",
+  "left": 197.7,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.2
+ },
+ {
+  "text": "متى ما",
+  "block": "li",
+  "left": 281.84,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.33
+ },
+ {
+  "text": "احتجته.",
+  "block": "li",
+  "left": 271.14,
+  "right": 402,
+  "baselines": [
+   290.34
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.43
+ },
+ {
+  "text": "دايم على بُعد ضغطة",
+  "block": "br-p",
+  "left": 148.7,
+  "right": 402,
+  "baselines": [
+   790.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.3,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ },
+ {
+  "text": "ما رفعت أي طلب هالسنة. ومتى ما احتجتنا، حنا هنا.",
+  "block": "p",
+  "left": 86.36,
+  "right": 402,
+  "baselines": [
+   825.0,
+   854.97
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ }
+]

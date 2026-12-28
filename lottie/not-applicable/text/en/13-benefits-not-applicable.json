@@ -1,0 +1,115 @@
+[
+ {
+  "text": "We’ve got your",
+  "block": "li",
+  "left": 28,
+  "right": 335.78,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "back.",
+  "block": "li",
+  "left": 28,
+  "right": 140.25,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "Worth checking out",
+  "block": "bn0-k",
+  "left": 28,
+  "right": 228.48,
+  "baselines": [
+   488.0
+  ],
+  "size": 20,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.03,
+  "settled": 1.47
+ },
+ {
+  "text": "Interest-free loan",
+  "block": "li",
+  "left": 60,
+  "right": 366.02,
+  "baselines": [
+   559.0
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": -0.79,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.03
+ },
+ {
+  "text": "Advance housing",
+  "block": "li",
+  "left": 60,
+  "right": 355.36,
+  "baselines": [
+   617.88
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": -0.79,
+  "color": "#D2A7F0",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.3
+ },
+ {
+  "text": "Home loan support",
+  "block": "li",
+  "left": 60,
+  "right": 383.91,
+  "baselines": [
+   676.75
+  ],
+  "size": 36,
+  "weight": 700,
+  "letterSpacing": -0.79,
+  "color": "#D2A7F0",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.57
+ },
+ {
+  "text": "Explore them in jusur and see what fits you.",
+  "block": "p",
+  "left": 28,
+  "right": 327.44,
+  "baselines": [
+   836.91,
+   862.45
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.07
+ }
+]

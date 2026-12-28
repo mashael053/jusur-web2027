@@ -1,0 +1,66 @@
+[
+ {
+  "text": "Women at channels.",
+  "block": "li",
+  "left": 28,
+  "right": 399.36,
+  "baselines": [
+   173.0
+  ],
+  "size": 38.81,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "20%",
+  "block": "cn",
+  "left": 22,
+  "right": 340.06,
+  "baselines": [
+   439.0
+  ],
+  "size": 180,
+  "weight": 800,
+  "letterSpacing": -8.1,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.63,
+  "settled": 1.47
+ },
+ {
+  "text": "of our people are women",
+  "block": "cu",
+  "left": 28,
+  "right": 346.25,
+  "baselines": [
+   696.0
+  ],
+  "size": 26,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ },
+ {
+  "text": "905 female colleagues",
+  "block": "cu",
+  "left": 28,
+  "right": 211.72,
+  "baselines": [
+   724.0
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ }
+]

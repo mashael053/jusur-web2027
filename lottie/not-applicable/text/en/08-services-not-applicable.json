@@ -1,0 +1,131 @@
+[
+ {
+  "text": "14",
+  "block": "jsv",
+  "left": 210.38,
+  "right": 403.45,
+  "baselines": [
+   572.89
+  ],
+  "size": 209.18,
+  "weight": 800,
+  "letterSpacing": -12.55,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.63,
+  "settled": 2.43
+ },
+ {
+  "text": "Business trip request",
+  "block": "b",
+  "left": 28,
+  "right": 202.09,
+  "baselines": [
+   346.0,
+   379.59
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.45,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "14 times",
+  "block": "small",
+  "left": 28,
+  "right": 98.16,
+  "baselines": [
+   408.19
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.77,
+  "settled": 2.3
+ },
+ {
+  "text": "9",
+  "block": "jsv",
+  "left": 273.75,
+  "right": 401.56,
+  "baselines": [
+   890.27
+  ],
+  "size": 240.7,
+  "weight": 800,
+  "letterSpacing": -14.44,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.77,
+  "settled": 1.57
+ },
+ {
+  "text": "Leave request",
+  "block": "b",
+  "left": 28,
+  "right": 198.16,
+  "baselines": [
+   729.12
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": -0.38,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "9 times",
+  "block": "small",
+  "left": 28,
+  "right": 91.39,
+  "baselines": [
+   756.12
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.93,
+  "settled": 1.43
+ },
+ {
+  "text": "What you came",
+  "block": "li",
+  "left": 28,
+  "right": 351.67,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "back to most.",
+  "block": "li",
+  "left": 28,
+  "right": 308.59,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ }
+]

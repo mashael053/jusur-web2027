@@ -1,0 +1,66 @@
+[
+ {
+  "text": "بسواعد سعودية.",
+  "block": "li",
+  "left": 95.23,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "85%",
+  "block": "cn",
+  "left": 88.67,
+  "right": 408,
+  "baselines": [
+   439.0
+  ],
+  "size": 180,
+  "weight": 800,
+  "letterSpacing": -8.1,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.63,
+  "settled": 1.47
+ },
+ {
+  "text": "من فريقنا سعوديون",
+  "block": "cu",
+  "left": 183.55,
+  "right": 402,
+  "baselines": [
+   696.0
+  ],
+  "size": 26,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ },
+ {
+  "text": "3,898 زميلًا سعوديًا",
+  "block": "cu",
+  "left": 270.19,
+  "right": 402,
+  "baselines": [
+   724.0
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.03,
+  "settled": 2.47
+ }
+]

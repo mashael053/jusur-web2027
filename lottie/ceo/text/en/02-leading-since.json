@@ -1,0 +1,163 @@
+[
+ {
+  "text": "2022",
+  "block": "yf",
+  "left": 47,
+  "right": 76.06,
+  "baselines": [
+   551.71
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.47,
+  "settled": 1.43
+ },
+ {
+  "text": "2023",
+  "block": "yf",
+  "left": 82.5,
+  "right": 111.62,
+  "baselines": [
+   587.21
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 1.7
+ },
+ {
+  "text": "2024",
+  "block": "yf",
+  "left": 118,
+  "right": 147.27,
+  "baselines": [
+   622.71
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 1.0,
+  "settled": 1.93
+ },
+ {
+  "text": "2025",
+  "block": "yf",
+  "left": 153.5,
+  "right": 182.58,
+  "baselines": [
+   658.21
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.27,
+  "settled": 2.2
+ },
+ {
+  "text": "2026",
+  "block": "yf",
+  "left": 189,
+  "right": 218,
+  "baselines": [
+   693.71
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.5,
+  "settled": 2.43
+ },
+ {
+  "text": "5",
+  "block": "years-n",
+  "left": 237.5,
+  "right": 372.5,
+  "baselines": [
+   918.0
+  ],
+  "size": 250,
+  "weight": 800,
+  "letterSpacing": -12.5,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.47,
+  "settled": 1.5
+ },
+ {
+  "text": "years",
+  "block": "u",
+  "left": 354.23,
+  "right": 406,
+  "baselines": [
+   708.0
+  ],
+  "size": 19,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.93,
+  "settled": 2.37
+ },
+ {
+  "text": "Leading channels",
+  "block": "li",
+  "left": 28,
+  "right": 399.77,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.8
+ },
+ {
+  "text": "since 2021.",
+  "block": "li",
+  "left": 28,
+  "right": 252.98,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.9
+ },
+ {
+  "text": "Years full of experience, and every one of them has its own story.",
+  "block": "p",
+  "left": 28,
+  "right": 359.55,
+  "baselines": [
+   261.5,
+   287.05
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": -0.07,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 1.93,
+  "settled": 2.37
+ }
+]

@@ -1,0 +1,82 @@
+[
+ {
+  "text": "خطوتك الجاية",
+  "block": "li",
+  "left": 153.11,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "بانتظارك.",
+  "block": "li",
+  "left": 240.7,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "أكاديمية قنوات",
+  "block": "tn2-k",
+  "left": 240.59,
+  "right": 402,
+  "baselines": [
+   443.0
+  ],
+  "size": 25,
+  "weight": 700,
+  "letterSpacing": -0.25,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 1.33,
+  "settled": 1.77
+ },
+ {
+  "text": "فيها دورات جاهزة لك",
+  "block": "tn2-k",
+  "left": 249.44,
+  "right": 402,
+  "baselines": [
+   469.0
+  ],
+  "size": 18,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 1.47,
+  "settled": 1.9
+ },
+ {
+  "text": "ابدأ بدورة وحدة في 2027.",
+  "block": "p",
+  "left": 168.34,
+  "right": 402,
+  "baselines": [
+   860.38
+  ],
+  "size": 22,
+  "weight": 500,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.33,
+  "settled": 2.77
+ }
+]

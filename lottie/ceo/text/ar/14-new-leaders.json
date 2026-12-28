@@ -1,0 +1,66 @@
+[
+ {
+  "text": "قادة جدد، فصول",
+  "block": "li",
+  "left": 98.84,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "جديدة.",
+  "block": "li",
+  "left": 275.7,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.13
+ },
+ {
+  "text": "36 مديرًا جديدًا",
+  "block": "cf",
+  "left": 217.72,
+  "right": 402,
+  "baselines": [
+   750.0
+  ],
+  "size": 30,
+  "weight": 700,
+  "letterSpacing": -0.3,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.43,
+  "settled": 2.87
+ },
+ {
+  "text": "تولّوا القيادة هذا العام.",
+  "block": "p",
+  "left": 247.48,
+  "right": 402,
+  "baselines": [
+   781.0
+  ],
+  "size": 17,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 2.63,
+  "settled": 3.07
+ }
+]

@@ -1,0 +1,163 @@
+[
+ {
+  "text": "2022",
+  "block": "yf",
+  "left": 353.94,
+  "right": 383,
+  "baselines": [
+   551.71
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.47,
+  "settled": 1.43
+ },
+ {
+  "text": "2023",
+  "block": "yf",
+  "left": 318.38,
+  "right": 347.5,
+  "baselines": [
+   587.21
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 1.7
+ },
+ {
+  "text": "2024",
+  "block": "yf",
+  "left": 282.73,
+  "right": 312,
+  "baselines": [
+   622.71
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 1.0,
+  "settled": 1.93
+ },
+ {
+  "text": "2025",
+  "block": "yf",
+  "left": 247.42,
+  "right": 276.5,
+  "baselines": [
+   658.21
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.27,
+  "settled": 2.2
+ },
+ {
+  "text": "2026",
+  "block": "yf",
+  "left": 212,
+  "right": 241,
+  "baselines": [
+   693.71
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.5,
+  "settled": 2.43
+ },
+ {
+  "text": "5",
+  "block": "years-n",
+  "left": 57.5,
+  "right": 192.5,
+  "baselines": [
+   918.0
+  ],
+  "size": 250,
+  "weight": 800,
+  "letterSpacing": -12.5,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.47,
+  "settled": 1.5
+ },
+ {
+  "text": "سنوات",
+  "block": "u",
+  "left": 24,
+  "right": 80.2,
+  "baselines": [
+   708.0
+  ],
+  "size": 19,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.93,
+  "settled": 2.37
+ },
+ {
+  "text": "تقود قنوات",
+  "block": "li",
+  "left": 193.78,
+  "right": 402,
+  "baselines": [
+   182.0
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.8
+ },
+ {
+  "text": "منذ 2021.",
+  "block": "li",
+  "left": 223.95,
+  "right": 402,
+  "baselines": [
+   236.17
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.93
+ },
+ {
+  "text": "سنوات مليانة تجارب وخبرات، وكل سنة منها لها حكاية.",
+  "block": "p",
+  "left": 81.83,
+  "right": 402,
+  "baselines": [
+   279.34,
+   309.31
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 1.93,
+  "settled": 2.37
+ }
+]

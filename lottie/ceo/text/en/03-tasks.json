@@ -1,0 +1,82 @@
+[
+ {
+  "text": "Your journey",
+  "block": "li",
+  "left": 28,
+  "right": 292.36,
+  "baselines": [
+   178.0
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.0
+ },
+ {
+  "text": "with jusur.",
+  "block": "li",
+  "left": 28,
+  "right": 249.98,
+  "baselines": [
+   223.75
+  ],
+  "size": 44,
+  "weight": 700,
+  "letterSpacing": -0.97,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 1.1
+ },
+ {
+  "text": "tasks closed",
+  "block": "tk-f",
+  "left": 86.62,
+  "right": 299.34,
+  "baselines": [
+   825.19
+  ],
+  "size": 34,
+  "weight": 700,
+  "letterSpacing": -0.68,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 3.73
+ },
+ {
+  "text": "386",
+  "block": "i",
+  "left": 28,
+  "right": 86.62,
+  "baselines": [
+   825.19
+  ],
+  "size": 34,
+  "weight": 800,
+  "letterSpacing": -0.68,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 0.73,
+  "settled": 3.73
+ },
+ {
+  "text": "completed on jusur this year.",
+  "block": "p",
+  "left": 28,
+  "right": 316.97,
+  "baselines": [
+   858.19
+  ],
+  "size": 21,
+  "weight": 400,
+  "letterSpacing": -0.08,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 4.13,
+  "settled": 4.57
+ }
+]

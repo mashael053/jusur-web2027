@@ -1,0 +1,83 @@
+[
+ {
+  "text": "21",
+  "block": "lv",
+  "left": 193.59,
+  "right": 388,
+  "baselines": [
+   334.0
+  ],
+  "size": 262,
+  "weight": 100,
+  "letterSpacing": -13.1,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.57,
+  "settled": 2.37
+ },
+ {
+  "text": "يومًا بانتظارك",
+  "block": "lv",
+  "left": 28,
+  "right": 148.08,
+  "baselines": [
+   326.83
+  ],
+  "size": 22,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 1.43,
+  "settled": 2.1
+ },
+ {
+  "text": "تستاهل",
+  "block": "li",
+  "left": 259.62,
+  "right": 402,
+  "baselines": [
+   733.72
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 2.93
+ },
+ {
+  "text": "إجازة.",
+  "block": "li",
+  "left": 303.31,
+  "right": 402,
+  "baselines": [
+   787.89
+  ],
+  "size": 43,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0,
+  "settled": 3.1
+ },
+ {
+  "text": "ما أخذت إجازتك السنوية هالسنة. خذ وقتك لنفسك في 2027.",
+  "block": "p",
+  "left": 88.52,
+  "right": 402,
+  "baselines": [
+   831.06,
+   861.03
+  ],
+  "size": 18.5,
+  "weight": 400,
+  "letterSpacing": 0,
+  "color": "#1D252D",
+  "opacity": 1,
+  "shown": 2.83,
+  "settled": 3.5
+ }
+]

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jusur stories 2026 · Lottie</title>
+<style>
+@font-face{font-family:F;src:url(../fonts/STCForward-Light.woff);font-weight:300}
+@font-face{font-family:F;src:url(../fonts/STCForward-Regular.woff);font-weight:400}
+@font-face{font-family:F;src:url(../fonts/STCForward-Medium.woff);font-weight:500}
+@font-face{font-family:F;src:url(../fonts/STCForward-Bold.woff);font-weight:700}
+@font-face{font-family:F;src:url(../fonts/STCForward-ExtraBold.woff);font-weight:800}
+*{box-sizing:border-box}body{margin:0;font-family:F,system-ui,sans-serif;background:#F2F2F4;color:#1D252D}
+header{padding:24px 28px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:22px;font-weight:800;color:#4F008C;margin:0 16px 0 0}
+.seg{display:flex;background:#fff;border-radius:10px;padding:3px}.seg button{border:0;background:none;font:500 14px F;padding:8px 14px;border-radius:8px;cursor:pointer;color:#1D252D}
+.seg button.on{background:#4F008C;color:#fff}
+a.dl{margin-inline-start:auto;font:700 14px F;color:#fff;background:#FF375E;padding:10px 16px;border-radius:10px;text-decoration:none}
+main{display:flex;gap:24px;padding:12px 28px 40px;align-items:flex-start}
+ul{list-style:none;margin:0;padding:0;width:260px;flex:none}li{padding:9px 12px;border-radius:8px;cursor:pointer;font-size:14px}li:hover{background:#E4CAF6}li.on{background:#4F008C;color:#fff}
+.stage{position:relative;width:430px;height:932px;flex:none;background:#fff;box-shadow:0 2px 16px #0001;overflow:hidden;transform-origin:0 0}
+#a,#t{position:absolute;inset:0}#t{pointer-events:none}#t i{position:absolute;font-family:F;font-style:normal}
+.ctl{width:430px;margin-top:10px;display:flex;gap:10px;align-items:center;font-size:13px}.ctl input[type=range]{flex:1}
+.ctl button{border:0;background:#4F008C;color:#fff;font:700 13px F;border-radius:8px;padding:7px 12px;cursor:pointer}
+.note{font-size:12px;color:#6b6b75;margin-top:8px;width:430px}
+@media(max-width:800px){main{flex-direction:column}ul{width:100%}}
+</style><script src="lottie_svg.min.js"></script></head><body>
+<header><h1>Jusur stories 2026 · Lottie</h1>
+<div class="seg" id="set"><button data-v="ceo" class="on">CEO</button><button data-v="not-applicable">Not applicable</button></div>
+<div class="seg" id="lang"><button data-v="en" class="on">EN</button><button data-v="ar">AR</button></div>
+<div class="seg" id="txt"><button data-v="1" class="on">With text</button><button data-v="0">No text</button></div>
+<a class="dl" href="jusur_stories_2026_Lottie.zip" download>Download zip</a></header>
+<main><ul id="list"></ul><div><div class="stage" id="st"><div id="a"></div><div id="t"></div></div>
+<div class="ctl"><button id="pp">Pause</button><input type="range" id="sc" min="0" max="1000" value="0"><span id="tm">0.0 s</span></div>
+<div class="note">Text is drawn here from the text JSON for preview. In the app, place it natively on top of the no-text file.</div></div></main>
+<script>
+const FILES={"ceo": ["01-opening", "02-leading-since", "03-tasks", "04-requests", "05-services", "06-leave", "07-benefits", "08-divider", "09-new-joiners", "10-promotions", "11-training", "12-voices", "13-talent", "14-new-leaders", "15-loyalty", "16-saudi", "17-women", "18-total-employees", "19-field-visits", "20-closing"], "not-applicable": ["02-years-not-applicable", "03-goals-not-applicable", "07-requests-not-applicable", "08-services-not-applicable", "09-training-not-applicable", "10-leave-not-applicable", "13-benefits-not-applicable"]};
+let S={set:'ceo',lang:'en',txt:1,name:FILES.ceo[0]},an=null,TX=[],raf=0,playing=true;
+const $=s=>document.querySelector(s);
+function seg(id,key){$('#'+id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));S[key]=key==='txt'?+b.dataset.v:b.dataset.v;if(key==='set')S.name=FILES[S.set][0];draw()}}
+seg('set','set');seg('lang','lang');seg('txt','txt');
+function list(){const L=$('#list');L.innerHTML='';FILES[S.set].forEach(n=>{const li=document.createElement('li');li.textContent=n;li.className=n===S.name?'on':'';li.onclick=()=>{S.name=n;draw()};L.appendChild(li)})}
+async function draw(){list();cancelAnimationFrame(raf);if(an)an.destroy();$('#a').innerHTML='';
+ const base=`${S.set}/`,d=await (await fetch(`${base}no-text/${S.lang}/${S.name}.json`)).json();TX=await (await fetch(`${base}text/${S.lang}/${S.name}.json`)).json();
+ an=lottie.loadAnimation({container:$('#a'),renderer:'svg',loop:false,autoplay:false,animationData:d});
+ const intro=d.markers.find(m=>m.cm==='intro').dr,lp=d.markers.find(m=>m.cm==='loop');let t0=performance.now();playing=true;$('#pp').textContent='Pause';
+ const tick=now=>{if(playing){let f=(now-t0)/1000*60;if(f>intro){f=lp?intro+((f-intro)%lp.dr):intro-0.01}set(f,d.op)}raf=requestAnimationFrame(tick)};
+ $('#pp').onclick=()=>{playing=!playing;$('#pp').textContent=playing?'Pause':'Play';if(playing)t0=performance.now()-cur/60*1000};
+ $('#sc').oninput=e=>{playing=false;$('#pp').textContent='Play';set(e.target.value/1000*(d.op-1),d.op)};
+ raf=requestAnimationFrame(tick)}
+let cur=0;
+function set(f,op){cur=f;an.goToAndStop(f,true);$('#sc').value=f/(op-1)*1000;$('#tm').textContent=(f/60).toFixed(1)+' s';text(f/60)}
+function text(s){const T=$('#t');T.innerHTML='';if(!S.txt)return;
+ for(const e of TX){if(!e.baselines||s<e.shown||(e.hidden&&s>=e.hidden))continue;const ar=/[\u0600-\u06FF]/.test(e.text),n=e.baselines.length;
+  let o=e.opacity;if(e.settled>e.shown&&s<e.settled){const p=(s-(e.block==='li'?e.settled-1:e.shown))/(e.settled-(e.block==='li'?e.settled-1:e.shown));o*=Math.max(0,Math.min(1,p))}
+  const el=document.createElement('i');el.textContent=e.text;const lh=n>1?(e.baselines[1]-e.baselines[0]):e.size*1.2;
+  el.style.cssText=`font-size:${e.size}px;font-weight:${e.weight};letter-spacing:${e.letterSpacing}px;color:${e.color};opacity:${o};left:${e.left-1}px;width:${e.right-e.left+2}px;top:${e.baselines[0]-lh/2-e.size*(e.weight>=500?0.4:0.352)}px;line-height:${lh}px;white-space:${n>1?'normal':'nowrap'};text-align:${ar?'right':'left'};direction:${ar?'rtl':'ltr'}`;T.appendChild(el)}}
+function fit(){const st=$('#st'),h=innerHeight-150,k=Math.min(1,h/932);st.style.transform=`scale(${k})`;st.style.marginBottom=`${(k-1)*932}px`;st.style.marginRight=`${(k-1)*430}px`}
+addEventListener('resize',fit);fit();document.fonts.ready.then(draw);
+</script></body></html>
