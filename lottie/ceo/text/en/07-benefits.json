@@ -32,53 +32,21 @@
   "settled": 1.1
  },
  {
-  "text": "Home loan support",
-  "block": "li",
-  "left": 60,
-  "right": 383.91,
-  "baselines": [
-   631.5
-  ],
-  "size": 36,
-  "weight": 700,
-  "letterSpacing": -0.79,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0,
-  "settled": 2.03
- },
- {
-  "text": "Car loan",
-  "block": "li",
-  "left": 60,
-  "right": 206.39,
-  "baselines": [
-   690.38
-  ],
-  "size": 36,
-  "weight": 700,
-  "letterSpacing": -0.79,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0,
-  "settled": 2.57
- },
- {
   "text": "Educational allowance",
   "block": "li",
   "left": 60,
-  "right": 267.62,
+  "right": 417.56,
   "baselines": [
-   749.25,
-   788.12
+   726.0,
+   788.0
   ],
-  "size": 36,
+  "size": 62,
   "weight": 700,
-  "letterSpacing": -0.79,
+  "letterSpacing": -1.36,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 0,
-  "settled": 3.13
+  "settled": 2.13
  },
  {
   "text": "Designed with you in mind. It’s the least we can do.",
@@ -94,7 +62,7 @@
   "letterSpacing": -0.07,
   "color": "#FFFFFF",
   "opacity": 1,
-  "shown": 3.07,
-  "settled": 3.5
+  "shown": 1.53,
+  "settled": 1.97
  }
 ]

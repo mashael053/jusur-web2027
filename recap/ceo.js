@@ -36,7 +36,7 @@ Object.assign(J.copy.chapter, { c03: ['New joiners', 'الموظفون الجد�
 /* ---------- the CEO's story list ---------- */
 /* hidden until HR sends the data: remove from HIDE to show again */
 const HIDE = ['c06', 'c07', 'c08', 'c13'];
-const seq0 = J.sequence, ceoSeq = e => ({ held: [], seq: [['opening', 'ceo'], ['years', 'ceo', { n: J.years(e), from: +e.join.slice(0, 4) }], ['tasks', 'ceo', { n: 361, week: 7 }], ['requests', 'ceo', { n: 11 }], ['services', 'ceo', { list: [['annual', 6], ['letterreq', 2], ['eduallow', 1]] }], ['benefits', 'ceo', { list: ['HL', 'CRL', 'EDA'], n: 3, page: 0, pages: 1 }], ...['turn', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12', 'c13'].filter(c => !HIDE.includes(c)).map(c => [c, 'yes']), ['closing', 'ceo']].map(([ch, v, data]) => ({ ch, v, data: data || {}, why: 'CEO story' })) });
+const seq0 = J.sequence, ceoSeq = e => ({ held: [], seq: [['opening', 'ceo'], ['years', 'ceo', { n: J.years(e), from: +e.join.slice(0, 4) }], ['tasks', 'ceo', { n: 361, week: 7 }], ['requests', 'ceo', { n: 11 }], ['services', 'ceo', { list: [['annual', 6], ['letterreq', 2], ['eduallow', 1]] }], ['benefits', 'ceo', { list: ['EDA'], n: 1, page: 0, pages: 1 }], ...['turn', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12', 'c13'].filter(c => !HIDE.includes(c)).map(c => [c, 'yes']), ['closing', 'ceo']].map(([ch, v, data]) => ({ ch, v, data: data || {}, why: 'CEO story' })) });
 const use0 = J.use; J.use = v => { use0(v); const s = J.sequence; J.sequence = (e, p) => e.ceo ? ceoSeq(e) : s(e, p); };
 const s1 = J.sequence; J.sequence = (e, p) => e.ceo ? ceoSeq(e) : s1(e, p);
 const ill0 = J.illFor; J.illFor = (e, seq) => e.ceo ? ['anniversary-m', 'vacation', 'training'] : ill0(e, seq);

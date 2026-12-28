@@ -32,52 +32,20 @@
   "settled": 1.13
  },
  {
-  "text": "دعم القرض السكني",
-  "block": "li",
-  "left": 70.52,
-  "right": 370,
-  "baselines": [
-   662.61
-  ],
-  "size": 36,
-  "weight": 700,
-  "letterSpacing": 0,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0,
-  "settled": 2.07
- },
- {
-  "text": "قرض السيارة",
-  "block": "li",
-  "left": 177.86,
-  "right": 370,
-  "baselines": [
-   723.41
-  ],
-  "size": 36,
-  "weight": 700,
-  "letterSpacing": 0,
-  "color": "#FFFFFF",
-  "opacity": 1,
-  "shown": 0,
-  "settled": 2.57
- },
- {
   "text": "بدل تعليم",
   "block": "li",
-  "left": 220.92,
+  "left": 113.25,
   "right": 370,
   "baselines": [
-   784.2
+   778.41
   ],
-  "size": 36,
+  "size": 62,
   "weight": 700,
   "letterSpacing": 0,
   "color": "#FFFFFF",
   "opacity": 1,
   "shown": 0,
-  "settled": 3.1
+  "settled": 2.1
  },
  {
   "text": "صُممت عشانك، وهذا أقل ما نقدمه.",
@@ -92,7 +60,7 @@
   "letterSpacing": 0,
   "color": "#FFFFFF",
   "opacity": 1,
-  "shown": 3.07,
-  "settled": 3.5
+  "shown": 1.53,
+  "settled": 1.97
  }
 ]
