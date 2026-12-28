@@ -1,13 +1,13 @@
 [
  {
-  "text": "الفريق",
+  "text": "فريقك",
   "block": "a",
-  "left": 71.64,
+  "left": 71.56,
   "right": 402,
   "baselines": [
-   503.89
+   503.48
   ],
-  "size": 122.22,
+  "size": 120.88,
   "weight": 800,
   "letterSpacing": 0,
   "color": "#FF375E",
@@ -32,9 +32,9 @@
   "settled": 1.57
  },
  {
-  "text": "إلا مع فريقك.",
+  "text": "إلا مع…",
   "block": "li",
-  "left": 259.95,
+  "left": 325.23,
   "right": 402,
   "baselines": [
    202.91

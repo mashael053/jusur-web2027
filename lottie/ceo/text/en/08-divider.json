@@ -1,25 +1,25 @@
 [
  {
-  "text": "The team",
+  "text": "your team",
   "block": "a",
   "left": 28,
-  "right": 358.2,
+  "right": 358.05,
   "baselines": [
-   491.78
+   490.33
   ],
-  "size": 73.66,
+  "size": 69.47,
   "weight": 800,
-  "letterSpacing": -1.62,
+  "letterSpacing": -1.53,
   "color": "#FF375E",
   "opacity": 1,
   "shown": 0.4,
   "settled": 1.73
  },
  {
-  "text": "And your story isn’t complete",
+  "text": "And your story isn’t",
   "block": "li",
   "left": 28,
-  "right": 383.7,
+  "right": 261.86,
   "baselines": [
    163.0
   ],
@@ -32,10 +32,10 @@
   "settled": 1.57
  },
  {
-  "text": "without your team.",
+  "text": "complete without…",
   "block": "li",
   "left": 28,
-  "right": 255.19,
+  "right": 260.91,
   "baselines": [
    194.0
   ],
