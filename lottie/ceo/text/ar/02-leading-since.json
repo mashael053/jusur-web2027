@@ -1,8 +1,8 @@
 [
  {
-  "text": "2022",
+  "text": "2021",
   "block": "yf",
-  "left": 353.94,
+  "left": 356.12,
   "right": 383,
   "baselines": [
    551.71
@@ -16,52 +16,68 @@
   "settled": 1.43
  },
  {
-  "text": "2023",
+  "text": "2022",
   "block": "yf",
-  "left": 318.38,
-  "right": 347.5,
+  "left": 325.55,
+  "right": 354.61,
   "baselines": [
-   587.21
+   580.1
   ],
   "size": 12.5,
   "weight": 700,
   "letterSpacing": 0,
   "color": "#4F008C",
   "opacity": 1,
-  "shown": 0.73,
-  "settled": 1.7
+  "shown": 0.7,
+  "settled": 1.63
+ },
+ {
+  "text": "2023",
+  "block": "yf",
+  "left": 297.08,
+  "right": 326.2,
+  "baselines": [
+   608.51
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#4F008C",
+  "opacity": 1,
+  "shown": 0.9,
+  "settled": 1.87
  },
  {
   "text": "2024",
   "block": "yf",
-  "left": 282.73,
-  "right": 312,
+  "left": 268.55,
+  "right": 297.81,
   "baselines": [
-   622.71
-  ],
-  "size": 12.5,
-  "weight": 700,
-  "letterSpacing": 0,
-  "color": "#4F008C",
-  "opacity": 1,
-  "shown": 1.0,
-  "settled": 1.93
- },
- {
-  "text": "2025",
-  "block": "yf",
-  "left": 247.42,
-  "right": 276.5,
-  "baselines": [
-   658.21
+   636.9
   ],
   "size": 12.5,
   "weight": 700,
   "letterSpacing": 0,
   "color": "#FFFFFF",
   "opacity": 1,
-  "shown": 1.27,
-  "settled": 2.2
+  "shown": 1.13,
+  "settled": 2.07
+ },
+ {
+  "text": "2025",
+  "block": "yf",
+  "left": 240.33,
+  "right": 269.41,
+  "baselines": [
+   665.31
+  ],
+  "size": 12.5,
+  "weight": 700,
+  "letterSpacing": 0,
+  "color": "#FFFFFF",
+  "opacity": 1,
+  "shown": 1.33,
+  "settled": 2.27
  },
  {
   "text": "2026",
@@ -76,8 +92,8 @@
   "letterSpacing": 0,
   "color": "#FFFFFF",
   "opacity": 1,
-  "shown": 1.5,
-  "settled": 2.43
+  "shown": 1.57,
+  "settled": 2.5
  },
  {
   "text": "5",
