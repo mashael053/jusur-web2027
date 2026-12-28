@@ -1,1713 +1,1110 @@
-/* Jusur desktop: app */
-(() => {
-const D = window.D;
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const IMG = k => `assets/img/${k}.${k === 'agent' ? 'png' : 'webp'}`;
+/* Jusur Home prototype. State lives in S; each render function draws one part of the phone. */
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* On the official address the older versions open as their own build in v24/, so they stay exactly as they were */
+const OFFICIAL = /^(jusur-home-prototype|app\.jusur\.design$)/.test(location.hostname)||/[?&]official\b/.test(location.search);
+const DEFAULT = {ver:'27', rlife:'newborn', rp:'faisal', tod:'auto', rgen:'m', lang:'en', role:'emp', att:'ready', min:0, wl:'both', tab:'tasks', card:0, notif:'few', nav:'home', calView:'day', calM:11, day:8, events:true, team:true, studio:true, rad:'sharp', wel:'6', nOn:true, face:false, evv:'cards', tmv:'fold', tmo:false, tmHint:true, dark:false, shade:'purple', located:false, finM:59, finTab:0, finHide:true, perfHide:false, react:{}, saved:{}, codes:{}};
+let S, D, layer = null, sheet = null, dialog = null;
+/* Version 26: SAR, ريال and ر.س become the Saudi riyal symbol (user, 26 Dec, 19:46). Beside an amount it stands on its left with a space, in Arabic too, as SAMA's guideline asks */
+const RY = '\u20c1', ryl = x => { if(typeof x!=='string'||!v26()||!/SAR|ريال|ر\.س/.test(x)) return x; const a = (m,n)=>`\u2066${RY}\u00a0${n}\u2069`; return x.replace(/\bSAR (\d[\d,.]*\d|\d)/g,a).replace(/(\d[\d,.]*\d|\d) (?:SAR\b|ريال|ر\.س)/g,a).replace(/\bSAR\b|ريال|ر\.س/g,RY); };
+const t = (en, ar) => ryl(S.lang === 'ar' ? ar : en);
+const T = p => ryl(Array.isArray(p) ? p[S.lang === 'ar' ? 1 : 0] : p);
+const ic = (n, c='') => `<svg class="ic ${c}" viewBox="${ICONS[n][0]}" aria-hidden="true">${ICONS[n][1]}</svg>`;
+/* On light tiles the fingerprint keeps its purple to coral gradient */
+const tile = n => ic(n==='finger' ? 'fingerColor' : n);
+const chev2 = '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6l4 4-4 4M10.5 6l4 4-4 4"/></svg>';
+const chev = '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>';
+const x = () => `<button class="x" data-a="close" aria-label="${t('Close','إغلاق')}">${ic('close')}</button>`;
+const hm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+const START = 472; // 07:52
 
-/* ---------- icons ---------- */
-const P = {
-  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-  bookmark: '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-  chevR: '<path d="m9 18 6-6-6-6"/>', chevL: '<path d="m15 18-6-6 6-6"/>', chevD: '<path d="m6 9 6 6 6-6"/>',
-  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', trash: '<path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  door: '<path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01"/><path d="M13 4.56v16.32a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56z"/>',
-  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
-  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
-  laptop: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55A1 1 0 0 1 20.38 20H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
-  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
-  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
-  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
-  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
-  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-  sitemap: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
-  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
-  sparkle: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>',
-  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/><path d="M17 3.2l3.8 3.8-3.8 3.8-3.8-3.8z"/>',
-  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  chart: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
-  thumbs: '<path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
-  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>', arrowR: '<path d="M5 12h14M12 5l7 7-7 7"/>', arrowL: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
-  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
-  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
-  poll: '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/>',
-  play: '<path d="m6 3 14 9-14 9z"/>',
-  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
-  clip: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
-  mega: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
-  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
-  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-  download: '<path d="M12 3v12m0 0-5-5m5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
-  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'
-};
-const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
-const av = (p, cls = '') => p.img ? `<span class="av ${cls}" style="background-image:url(${IMG(p.img)})"></span>` : `<span class="av ${cls}">${esc(p.ini)}</span>`;
+const MONTHS = [['January','يناير'],['February','فبراير'],['March','مارس'],['April','أبريل'],['May','مايو'],['June','يونيو'],['July','يوليو'],['August','أغسطس'],['September','سبتمبر'],['October','أكتوبر'],['November','نوفمبر'],['December','ديسمبر']];
+const DAYS = [['Sunday','الأحد'],['Monday','الاثنين'],['Tuesday','الثلاثاء'],['Wednesday','الأربعاء'],['Thursday','الخميس'],['Friday','الجمعة'],['Saturday','السبت']];
+const EVENTS = [
+ {m:11,d:8,h:11,n:['Q1 planning kick-off','انطلاق تخطيط الربع الأول'],w:['Meeting room 4B','قاعة الاجتماعات 4B']},
+ {m:11,d:8,h:15,n:['Wellness break: desk yoga','استراحة صحية: يوغا المكتب'],w:['HQ gym, level 2','نادي المقر، الدور 2']},
+ {m:11,d:10,h:10,n:['Town hall with the CEO','لقاء مفتوح مع الرئيس التنفيذي'],w:['Auditorium','المسرح']},
+ {m:13,d:8,hol:1,n:['Ramadan begins','بداية رمضان'],w:['Nationwide','جميع المناطق']},
+ {m:13,d:22,hol:1,n:['Founding Day','يوم التأسيس'],w:['Nationwide','جميع المناطق']}];
+/* Version 24 Dec lists the year's holidays (n = days off, sample dates from the design) beside the same work events */
+const EV23 = [...EVENTS], EV24 = [...EVENTS.slice(0,3),
+ ...[[13,22,1,'Foundation Day','يوم التأسيس'],[14,9,5,'Fitr Eid','عيد الفطر'],[16,17,5,'Hajj Eid','عيد الأضحى'],[19,28,1,'Long Weekend','إجازة نهاية أسبوع مطولة'],[20,23,1,'National Day','اليوم الوطني']].map(h=>({m:h[0],d:h[1],n:[h[3],h[4]],hol:1,off:h[2],w:['Nationwide','جميع المناطق']}))];
+const loadEvents = () => EVENTS.splice(0,EVENTS.length,...(S.ver!=='23'?EV24:EV23));
+/* Each channel holds one or more slides (p). A headline is split into lines with | ; rc = like, celebrate, support, insightful */
+const STORIES = [
+ {img:'news',ini:'CC',n:['News','الأخبار'],by:['Corporate Comms','التواصل المؤسسي'],m:['Weekly edition · No. 48','العدد الأسبوعي · 48'],rc:[64,32,19,13],p:[
+  {h:['Five things|that moved|us this week','خمسة أحداث|حرّكتنا|هذا الأسبوع'],s:['Weekly news edition · 3 min','العدد الأسبوعي · 3 دقائق'],cta:['Read the edition','اقرأ العدد'],b:['The Digital Summit recap, the new travel policy, 4 million customers kept online during the storm, our running club hitting 600 members, and year-end evaluations closing Friday.','ملخص القمة الرقمية، وسياسة السفر الجديدة، وبقاء 4 ملايين عميل متصلين أثناء العاصفة، ووصول نادي الجري إلى 600 عضو، وإغلاق تقييمات نهاية العام يوم الجمعة.']}]},
+ {img:'offers',ini:'EB',n:['Offers','العروض'],by:['Employee Benefits','مزايا الموظفين'],m:['2 offers for you','عرضان لك'],p:[
+  {offer:0,h:['25% off|Hajj 1448|packages','خصم 25%|على باقات|حج 1448'],s:['Licensed operators · registration closes 31 Jan','شركات مرخّصة · يغلق التسجيل 31 يناير'],cta:['Get the offer','احصل على العرض']},
+  {offer:1,img:'desert',h:['Car financing|support up to|SAR 2,000/mo','دعم تمويل|السيارات حتى|2,000 ر.س شهريًا'],s:['For grade 12+ with 2 years of service','للمرتبة 12 فأعلى مع خدمة سنتين'],cta:['Get the offer','احصل على العرض']}]},
+ {img:'comms',ini:'CC',n:['Corporate communications','التواصل المؤسسي'],by:['Corporate Communications','التواصل المؤسسي'],m:['Official update','تحديث رسمي'],rc:[82,41,25,16],p:[
+  {h:['Behind|the scenes:|Leap 2026','خلف|الكواليس:|ليب 2026'],s:['On the stand with the communications crew','في الجناح مع فريق التواصل'],cta:['Read the update','اقرأ التحديث'],b:['A look back at the week: the stand, the talks and the people behind them.','نظرة على الأسبوع: الجناح والجلسات ومن وقف خلفها.']},
+  {pos:'zoom',h:['Town hall:|our 2027|priorities','اللقاء المفتوح:|أولوياتنا|في 2027'],s:['Recap and Q&A · 4 min read','الملخص والأسئلة · 4 دقائق'],cta:['Read the update','اقرأ التحديث'],b:['What we focus on next year, and answers to the questions you sent before the town hall.','ما سنركز عليه العام القادم، وإجابات الأسئلة التي أرسلتموها قبل اللقاء.']}]},
+ {img:'people',ini:'PE',n:['People experience','تجربة الموظف'],by:['People Experience','تجربة الموظف'],m:['Celebrating our people','نحتفي بزملائنا'],rc:[31,28,14,4],p:[
+  {cal:1,h:['Reem’s team|kept 4M|customers online','فريق ريم|أبقى 4 ملايين|عميل متصلين'],s:['Network Excellence Award 2026','جائزة تميّز الشبكة 2026']},
+  {cm:1,img:'academy',h:['Say|congrats!','قل لهم|مبروك!'],s:['Leave a note for the team','اترك كلمة للفريق'],cta:['Write a note','اكتب كلمة']}]},
+ {img:'sector',ini:'SI',n:['Sector','القطاع'],by:['Sector Insights','رؤى القطاع'],m:['Industry brief','موجز القطاع'],rc:[44,18,11,15],p:[
+  {h:['What’s next|for the digital|sector','ما القادم|للقطاع|الرقمي'],s:['Sector brief · 3 min read','موجز القطاع · 3 دقائق'],cta:['Read the brief','اقرأ الموجز'],b:['Three shifts to watch: immersive services, private networks for industry, and AI in customer care.','ثلاثة تحولات تستحق المتابعة: الخدمات الغامرة، والشبكات الخاصة للصناعة، والذكاء الاصطناعي في خدمة العملاء.']},
+  {img:'esim',h:['eSIM moves|into everyday|devices','الشريحة الإلكترونية|في أجهزتنا|اليومية'],s:['Watches, cars and more','الساعات والسيارات وغيرها'],cta:['Read the brief','اقرأ الموجز'],b:['More devices now ship without a SIM tray. Here is what that means for activation and support.','أجهزة أكثر تصدر دون منفذ شريحة. إليك أثر ذلك على التفعيل والدعم.']}]}];
+const PAST = [['sector',['VR labs open on Floor 9','مختبرات الواقع الافتراضي في الدور 9'],['18 Nov','18 نوفمبر']],['esim',['eSIM now live for all staff','الشريحة الإلكترونية متاحة للجميع'],['13 Nov','13 نوفمبر']],['academy',['Academy intake for Q1 is open','فتح التسجيل في أكاديمية الربع الأول'],['7 Nov','7 نوفمبر']],['desert',['Solar sites hit 100% uptime','مواقع الطاقة الشمسية تعمل بنسبة 100%'],['30 Oct','30 أكتوبر']],['comms',['Recap: Leap 2026 week','ملخص أسبوع ليب 2026'],['21 Oct','21 أكتوبر']],['news',['New Riyadh HQ wing opens','افتتاح الجناح الجديد لمقر الرياض'],['9 Oct','9 أكتوبر']]];
+const OFFERS = [
+ {i:'HJ',n:['Hajj 1448 with licensed operators','حج 1448 مع شركات مرخّصة'],by:['Licensed Hajj operators','شركات حج مرخّصة'],e:['31 January 2027','31 يناير 2027'],l:['54 days left','متبقٍ 54 يومًا'],b:['Packages from approved partner operators, booked through Employee Benefits. Subject to availability and Hajj permit approval.','باقات من شركات معتمدة تُحجز عبر مزايا الموظفين، حسب التوفر وصدور تصريح الحج.'],c:'JUSUR-HAJJ25'},
+ {i:'CF',n:['Car financing support','دعم تمويل السيارات'],by:['Employee Benefits','مزايا الموظفين'],e:['28 February 2027','28 فبراير 2027'],l:['82 days left','متبقٍ 82 يومًا'],b:['A monthly contribution of up to SAR 2,000 towards your car loan, for grade 12 and above with 2 years of service.','مساهمة شهرية تصل إلى 2,000 ر.س في قرض سيارتك، للمرتبة 12 فأعلى مع خدمة سنتين.'],c:'JUSUR-CAR2K'}];
+const REACT = [['like','👍',['Like','إعجاب']],['celebrate','👏',['Celebrate','احتفاء']],['support','❤️',['Support','دعم']],['insight','💡',['Insightful','ملهم']]];
+const AWARD = {st:1,m:11,d:10,h:14,n:['Network Excellence Award','جائزة تميّز الشبكة'],w:['Floor 12','الدور 12']};
+const PEOPLE = [['FQ',['Faisal Al-Qahtani','فيصل القحطاني'],['Your manager · Product','مديرك · المنتجات']],['LS',['Lama Saad','لمى سعد'],['UX Designer','مصممة تجربة مستخدم']],['OH',['Omar Haddad','عمر حداد'],['Backend engineer','مهندس أنظمة']],['RD',['Reem Al-Dosari','ريم الدوسري'],['Network ops lead','قائدة عمليات الشبكة']],['SM',['Sara Al-Mutairi','سارة المطيري'],['HR Business Partner','شريك أعمال الموارد البشرية']]];
+const FORMS = {
+ leave:{n:['Book leave','حجز إجازة'],i:'cal',f:[['chips',['Type','النوع'],[['Annual leave','إجازة سنوية'],['Sick leave','إجازة مرضية'],['Emergency leave','إجازة طارئة']]],['date',['From','من'],'2027-01-10'],['date',['To','إلى'],'2027-01-12']]},
+ room:{n:['Book a room','حجز قاعة'],i:'home',f:[['chips',['Room','القاعة'],[['Room 4B','قاعة 4B'],['Room 2A','قاعة 2A'],['Auditorium','المسرح']]],['date',['Date','التاريخ'],'2026-12-09'],['chips',['Time','الوقت'],['09:00','11:00','13:00','15:00']]]},
+ adjust:{n:['Adjust attendance','تعديل الحضور'],i:'finger',f:[['chips',['What to adjust','المطلوب تعديله'],[['Check-in time','وقت الدخول'],['Check-out time','وقت الخروج']]],['time',['Correct time','الوقت الصحيح'],'08:00'],['area',['Reason','السبب']]]},
+ letter:{n:['Request a letter','طلب خطاب'],i:'menu',f:[['chips',['Letter','الخطاب'],[['Salary certificate','شهادة راتب'],['Employment letter','خطاب تعريف'],['Experience letter','شهادة خبرة']]],['text',['Addressed to','موجّه إلى'],['To whom it may concern','إلى من يهمه الأمر']]]},
+ remote:{n:['Work remotely','العمل عن بُعد'],i:'home',f:[['date',['Date','التاريخ'],'2026-12-13'],['area',['Reason','السبب']]]},
+ trip:{n:['Book trip','حجز رحلة عمل'],i:'cal',f:[['text',['Destination','الوجهة'],['Jeddah','جدة']],['date',['From','من'],'2027-02-03'],['date',['To','إلى'],'2027-02-04']]}};
+const COMMS = {announce:{n:['Announce','إعلان'],i:'cAnn'},recognise:{n:['Recognise','تقدير'],i:'cHeart'},poll:{n:['Poll','استطلاع'],i:'cPoll'},event:{n:['Event','فعالية'],i:'cEvent'}};
+const TEAM = [['in',['In office','في المكتب'],10,'#4f008c'],['rem',['Remote','عن بُعد'],2,'#b81cf8'],['lv',['On leave','في إجازة'],1,'#dc8ffb'],['tr',['Business trip','رحلة عمل'],1,'#ff375e']];
+const TEAMP = {in:[1,2,3,4],rem:[3,4],lv:[['MA',['Majed Al-Harbi','ماجد الحربي'],['Network engineer · back 18 Dec','مهندس شبكات · يعود 18 ديسمبر']]],tr:[2]};
+/* name, purpose, dates, then for the tile: number of stops, or the city code */
+const TRIPS = [[['Dubai → Bahrain → Shanghai','دبي ← البحرين ← شنغهاي'],['Regional visit','زيارة إقليمية'],['18–25 Jan','18–25 يناير'],3],[['Jeddah','جدة'],['Western region review','مراجعة المنطقة الغربية'],['3–4 Feb','3–4 فبراير'],'JED']];
+const stops = r => r[3]>1 ? t(`Multi-city · ${r[3]} stops`,`عدة مدن · ${r[3]} محطات`) : '';
 
-/* ---------- state ---------- */
-const KEY = 'jusur.desktop.v1';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-const saved0 = load();
-const S = {
-  persona: (location.hash.slice(1) in D.personaLabel) ? location.hash.slice(1) : (saved0.persona || 'employee'),
-  hidden: saved0.hidden || {},
-  quick: saved0.quick || null,
-  att: { st: 'out', inAt: null, outAt: null },
-  wl: null, openReq: null,
-  tasks: D.tasks.map(t => ({ ...t })),
-  todos: D.todos.map(t => ({ ...t })),
-  requests: D.requests.map(r => ({ ...r })),
-  trips: D.trips.map(t => ({ ...t, st: [...t.st], legs: t.legs.map(l => [...l]) })),
-  content: D.content.map(c => ({ ...c })),
-  read: {}, cleared: {}, ntab: 'all',
-  moment: 0, lead: 0,
-  cal: { y: 2026, m: 11, view: 'day', f: 'all', sel: 8, ev: null },
-  liked: {}, likes: Object.fromEntries(D.stories.map(s => [s.id, s.likes])), bm: { news: 1, comms: 1, px: 1, sector: 1, offer: 1 },
-  comments: JSON.parse(JSON.stringify(D.comments)),
-  set: { lang: 'en', notif: 1, face: 1, photo: 1, loc: 1 },
-  added: {}, chat: [['them', 'Hi Faisal. I can check balances, file requests or find anything in Jusur. What do you need?']]
-};
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ persona: S.persona, hidden: S.hidden, quick: S.quick })); } catch {} };
-const isOn = m => !(S.hidden[S.persona] || []).includes(m);
-const quickList = () => D.quickOrder.default;
+/* Work list per role. Items with ask:true need a decision; the others are opened and marked as done.
+   Finished items leave the home row and stay in the full list. */
+const WORK = () => ({
+ emp:{tasks:[
+   {id:'AM - 11555215',ask:true,n:['Annual Leave Cover','تغطية إجازة سنوية'],who:['Lama Saad','لمى سعد'],d:['22–24 Dec','22–24 ديسمبر'],when:['Today','اليوم']},
+   {id:'AM - 11555208',n:['Cybersecurity Policy','سياسة الأمن السيبراني'],d:['Read and confirm by 17 Dec','اقرأ وأكّد قبل 17 ديسمبر'],when:['9 days left','متبقٍ 9 أيام']}],
+  reqs:[
+   {id:'AM - 11555198',n:['Salary Certificate','شهادة راتب'],d:['7 Dec 2026','7 ديسمبر 2026'],by:['HR Services','خدمات الموارد البشرية']},
+   {id:'AM - 11555184',n:['Business Trip · Jeddah','رحلة عمل · جدة'],d:['6 Dec 2026','6 ديسمبر 2026'],by:['Faisal Al-Qahtani','فيصل القحطاني']},
+   {id:'AM - 11555176',n:['Laptop Replacement','استبدال الحاسب المحمول'],d:['3 Dec 2026','3 ديسمبر 2026'],by:['IT Support','الدعم التقني']},
+   {id:'AM - 11555141',n:['Business Card','بطاقة عمل'],d:['24 Nov 2026','24 نوفمبر 2026'],st:'done',gone:true},
+   {id:'AM - 11555120',n:['Overtime · 4 Hours','عمل إضافي · 4 ساعات'],d:['19 Nov 2026','19 نوفمبر 2026'],st:'rej',gone:true}]},
+ mgr:{tasks:[
+   {id:'AM - 11555215',ask:true,n:['Annual Leave','إجازة سنوية'],who:['Lama Saad','لمى سعد'],d:['22–24 Dec','22–24 ديسمبر'],when:['Today','اليوم']},
+   {id:'AM - 11555211',ask:true,n:['Business Trip','رحلة عمل'],who:['Omar Haddad','عمر حداد'],d:['18–25 Jan','18–25 يناير'],when:['Today','اليوم']},
+   {id:'AM - 11555202',ask:true,n:['Overtime · 4 Hours','عمل إضافي · 4 ساعات'],who:['Reem Al-Dosari','ريم الدوسري'],d:['6 Dec','6 ديسمبر'],when:['Yesterday','أمس']}],
+  reqs:[
+   {id:'AM - 11555190',n:['New Hire · UX Designer','توظيف · مصمم تجربة'],d:['6 Dec 2026','6 ديسمبر 2026'],by:['Talent Acquisition','استقطاب المواهب']},
+   {id:'AM - 11555165',n:['Training Budget','ميزانية تدريب'],d:['1 Dec 2026','1 ديسمبر 2026'],by:['Finance','المالية']},
+   {id:'AM - 11555133',n:['Annual Leave · 2 Days','إجازة سنوية · يومان'],d:['20 Nov 2026','20 نوفمبر 2026'],st:'done',gone:true}]},
+ hr:{tasks:[
+   {id:'AM - 11555213',ask:true,n:['Story Approval','اعتماد قصة'],who:['Sara Al-Mutairi','سارة المطيري'],d:['Academy intake','التسجيل في الأكاديمية'],when:['Today','اليوم']},
+   {id:'AM - 11555206',n:['Ramadan Hours Notice','إعلان دوام رمضان'],d:['Review the text by 13 Dec','راجع النص قبل 13 ديسمبر'],when:['5 days left','متبقٍ 5 أيام']}],
+  reqs:[
+   {id:'AM - 11555195',n:['Photographer Booking','حجز مصوّر'],d:['7 Dec 2026','7 ديسمبر 2026'],by:['Procurement','المشتريات']},
+   {id:'AM - 11555172',n:['Auditorium Booking','حجز المسرح'],d:['2 Dec 2026','2 ديسمبر 2026'],by:['Facilities','المرافق']},
+   {id:'AM - 11555129',n:['Newsletter Tool','أداة النشرة البريدية'],d:['18 Nov 2026','18 نوفمبر 2026'],st:'done',gone:true}]},
+ lead:{tasks:[
+   {id:'AM - 11555214',ask:true,n:['Budget Transfer','مناقلة ميزانية'],who:['Faisal Al-Qahtani','فيصل القحطاني'],d:['Q1 2027','الربع الأول 2027'],when:['Today','اليوم']},
+   {id:'AM - 11555204',ask:true,n:['Senior Hire','توظيف قيادي'],who:['Sara Al-Mutairi','سارة المطيري'],d:['Network Ops','عمليات الشبكة'],when:['Yesterday','أمس']}],
+  reqs:[
+   {id:'AM - 11555188',n:['Business Trip · Dubai','رحلة عمل · دبي'],d:['6 Dec 2026','6 ديسمبر 2026'],by:['Travel Desk','مكتب السفر']},
+   {id:'AM - 11555151',n:['Annual Leave · 3 Days','إجازة سنوية · 3 أيام'],d:['26 Nov 2026','26 نوفمبر 2026'],st:'done',gone:true}]}
+});
 
-/* demo clock starts at 07:52 */
-const t0 = Date.now(), base = 7 * 60 + 52;
-const nowMin = () => base + Math.floor((Date.now() - t0) / 60000);
-const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const freshData = () => ({
+ work:WORK(), seq:11555231,
+ notes:[
+  {k:'task',n:['Approve annual leave','اعتماد إجازة سنوية'],d:['Lama Saad · 22–24 Dec','لمى سعد · 22–24 ديسمبر'],p:['Waiting for you','بانتظارك'],c:'w',i:'cal'},
+  {k:'req',n:['Request approved','تم اعتماد الطلب'],d:['Business card request','طلب بطاقة عمل'],p:['Approved','معتمد'],c:'h',i:'done'},
+  {k:'req',n:['Request rejected','تم رفض الطلب'],d:['Overtime · 4 hours','عمل إضافي · 4 ساعات'],p:['Rejected','مرفوض'],c:'r',i:'close'},
+  {k:'news',n:['New edition of Jusur News','عدد جديد من أخبار جسور'],d:['Five things that moved us this week','خمسة أحداث حرّكتنا هذا الأسبوع'],p:['News','أخبار'],c:'',i:'bell'}].map(n => ({...n, un:true})),
+ cont:[{img:'news',n:['Five things that moved us this week','خمسة أحداث حرّكتنا هذا الأسبوع'],d:['Story · Published 2 days ago','قصة · نُشرت قبل يومين'],p:['Live','منشور'],c:'h'},{img:'majlis',n:['Ramadan working hours','ساعات العمل في رمضان'],d:['Story · Goes live Sun 13 Dec · 09:00','قصة · تُنشر الأحد 13 ديسمبر · 09:00'],p:['Scheduled','مجدول'],c:'w'},{img:'sector',n:['Family gaming & VR day','يوم الألعاب للعائلات'],d:['Event · Fri 18 Dec · 16:00','فعالية · الجمعة 18 ديسمبر · 16:00'],p:['Live','منشور'],c:'h'},{img:'academy',n:['Academy intake for Q1','التسجيل في أكاديمية الربع الأول'],d:['Announcement · Published 7 Nov','إعلان · نُشر 7 نوفمبر'],p:['Live','منشور'],c:'h'}],
+ chat:[], comments:[[['FQ',['Faisal Al-Qahtani','فيصل القحطاني'],['The summit recap was great. Proud of the team!','ملخص القمة رائع. فخور بالفريق!'],['32m','32 د']],['LS',['Lama Saad','لمى سعد'],['Agreed, the network demo was 🔥','أتفق، عرض الشبكة كان 🔥'],['20m','20 د']],['OH',['Omar Haddad','عمر حداد'],['Will the full session be on Channels?','هل ستُنشر الجلسة كاملة في القنوات؟'],['1h','1 س']]],[],[],[['SM',['Sara Al-Mutairi','سارة المطيري'],['Well deserved, Reem and team!','تستاهلون يا ريم والفريق!'],['12m','12 د']]],[]]
+});
 
-/* ---------- toast ---------- */
-let tt;
-let undoFn = null;
-function toast(msg, undo) {
-  const el = $('#toast');
-  undoFn = undo || null;
-  el.innerHTML = `<i>${ic('check')}</i><span>${esc(msg)}</span>${undo ? '<button data-act="undo">Undo</button>' : ''}`;
-  el.classList.toggle('act', !!undo);
-  el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => { el.classList.remove('on'); undoFn = null; }, undo ? 5000 : 2600);
+/* ---------- home ---------- */
+const W = () => D.work[S.role];
+const count = k => W()[k].filter(c => !c.st).length;
+const shown = k => W()[k].filter(c => !c.gone);
+/* Which types to show: the panel's choice, minus any type that has nothing left */
+const kinds = () => (S.wl==='tasks'?['tasks']:S.wl==='reqs'?['reqs']:['tasks','reqs']).filter(k => shown(k).length);
+const tabName = k => k==='tasks' ? t('Tasks','المهام') : t('Requests','الطلبات');
+const tabsHtml = ks => `<div class="tabs" role="tablist">${ks.map(k=>`<button class="tab" role="tab" aria-selected="${k===S.tab}" data-a="tab:${k}">${tabName(k)}<em>${count(k)}</em></button>`).join('')}</div>`;
+/* Time and greeting (Version 27 Dec): the real time in Riyadh, everywhere. From 04:00 Good morning with the sun, from 12:00 Good afternoon with the sun, from sunset Good evening with the moon.
+   Sunset is worked out for Riyadh, within about 2 minutes. The Time of day control can hold one of the three for a demo */
+const sunsetAt = (d=new Date(),lat=24.71,lon=46.68) => { const n = Math.floor((d-Date.UTC(d.getUTCFullYear(),0,0))/864e5), r = Math.PI/180, b = 2*Math.PI*(n-81)/364, eq = 9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b), dec = 23.45*Math.sin(b)*r, h = Math.acos((Math.sin(-.833*r)-Math.sin(lat*r)*Math.sin(dec))/(Math.cos(lat*r)*Math.cos(dec)))/r; return Math.round(720-4*lon-eq+4*h)+180; }; /* minutes after midnight, Riyadh */
+const HOLD = {am:START,pm:780,eve:1065}, riyadh = () => (Math.floor(Date.now()/6e4)+180)%1440;
+const nowMin = () => !v27() ? START : HOLD[S.tod] ?? riyadh();
+const dayPart = () => { if(!v27()) return START+S.min>=720&&S.att!=='ready'&&S.att!=='failed'?'pm':'am'; const m = HOLD[S.tod] ?? riyadh(); return m>=sunsetAt()||m<240?'eve':m>=720?'pm':'am'; };
+/* check-in time: the moment of the hold. For the sample states it is set back by the hours already worked */
+const inAt = () => v27() ? S.inAt ?? nowMin() : START, stampIn = () => { S.inAt = S.att==='ready'||S.att==='failed' ? null : S.tod==='am' ? START : (nowMin()-S.min+1440)%1440; };
+const hmd = m => hm((m%1440+1440)%1440), clock = () => hmd(S.att==='ready' ? inAt() : S.att==='failed' ? (v27()?inAt():START+6) : inAt()+S.min);
+const statusTime = () => v27()&&S.tod==='auto' ? hm(riyadh()) : clock();
+const unread = () => S.notif === 'none' ? 0 : D.notes.filter(n => n.un).length + (S.notif === 'many' ? 20 : 0);
+function attBar(){
+ const a = S.att, done = a === 'done', on = a === 'work' || a === 'sync';
+ const L = done ? [t('Day complete','اكتمل اليوم'), `<bdi dir="ltr">${hmd(inAt())} → ${clock()}</bdi>`]
+  : on ? [t('Hold to check out','اضغط مطولًا للخروج'), t('Checked in ','تم الدخول ')+hmd(inAt())]
+  : [t('Hold to check in','اضغط مطولًا للدخول'), t('Keep your finger on the square','أبقِ إصبعك على المربع')];
+ return `<${done?'div':'button'} class="bar ${done?'done':on?'on':''}" id="bar" ${done?'':'data-hold'}>
+  <span class="lab"><b>${L[0]}</b><span>${L[1]}</span></span>
+  ${done||on?`<span class="time" dir="ltr">${hm(S.min)}</span>`:''}
+  <span class="fill" aria-hidden="true">${ic(done?'done':'finger')}<span class="lab"><b>${t('Keep holding','استمر بالضغط')}</b><span>${t('Almost there','لحظات وننتهي')}</span></span></span></${done?'div':'button'}>`;
 }
+/* Time management under the check-in bar, three layouts picked in the control panel */
+const statCells = l => l.map(s=>`<div class="stat"><b>${s[0]}</b><span>${T(s[1])}</span><i style="--w:${s[2]}%"></i></div>`).join('');
+const tmTiles = () => `<div class="stats">${statCells([[1,['Absent<br>Days','أيام<br>الغياب'],10],[5,['Remote Days<br>Left','أيام العمل<br>عن بُعد'],100],[13,['Leave<br>Balance','رصيد<br>الإجازات'],52]])}
+ <button class="stat tm" data-a="page:time">${chev}<span>${t('Time<br>Management','إدارة<br>الوقت')}</span></button></div>`;
+const tmFold = () => `<div class="tm2 ${S.tmo?'open':''} ${S.tmHint?'hint':''}"><button class="tm2-i" data-a="tmFold" aria-expanded="${S.tmo}" aria-label="${t('Attendance summary','ملخص الحضور')}">${ic('timeM')}</button>
+ <div class="tm2-r"><button class="tm2-c" data-a="page:time" ${S.tmo?'inert':''}><span>${t('Time Management','إدارة الوقت')}</span>${chev}</button>
+ <div class="tm2-o" ${S.tmo?'':'inert'}>${statCells([[1,['Absent<br>Days','أيام<br>الغياب'],10],[5,['Remote<br>Days Left','أيام العمل<br>عن بُعد'],100],[13,['Leave<br>Balance','رصيد<br>الإجازات'],52]])}<button class="tm2-g" data-a="page:time" aria-label="${t('Time Management','إدارة الوقت')}">${chev}</button></div></div></div>`;
+const tmRow = () => `<div class="tm3"><div class="tm3-s">${[[1,['Absent days','أيام الغياب'],10],[5,['Remote days left','أيام العمل عن بُعد'],100],[13,['Leave balance','رصيد الإجازات'],52]].map(s=>`<div><b>${s[0]}</b><span>${T(s[1])}</span><i style="--w:${s[2]}%"></i></div>`).join('')}</div><button class="tm3-g" data-a="page:time">${t('Time management','إدارة الوقت')}${chev}</button></div>`;
+const attCard = () => `<section class="att" aria-label="${t('Attendance','الحضور')}">${attBar()}
+ ${S.att==='failed'?`<div class="alert">${ic('warning')}<div><b>${t('Check-in not recorded','لم يُسجَّل دخولك')}</b><span>${t("We couldn't reach the attendance system. Try again.",'تعذّر الوصول إلى نظام الحضور. حاول مرة أخرى.')}</span></div><button class="btn" data-a="retryAtt">${t('Retry','إعادة')}</button></div>`:''}
+ ${S.att==='sync'?`<div class="alert wait">${ic('warning')}<div><b>${t('Saved on your phone','محفوظ على جوالك')}</b><span>${t("We'll send it when you're back online.",'سنرسله عند عودة الاتصال.')}</span></div></div>`:''}
+ ${{fold:tmFold,row:tmRow}[S.tmv]?.()||tmTiles()}</section>`;
 
-/* ---------- header ---------- */
-$('[data-pop=search]').innerHTML = ic('search');
-$('[data-pop=notifs]').insertAdjacentHTML('afterbegin', ic('bell'));
-[['home', 'home'], ['myjusur', 'user'], ['channels', 'chat'], ['about', 'info'], ['ai', 'sparkle']].forEach(([k, i]) => { const b = $(`.nav [data-act=${k}]`); b.setAttribute('aria-label', b.textContent); b.innerHTML = ic(i) + `<span>${b.textContent}</span>`; });
-const navOn = k => $$('.nav button').forEach(b => { const on = b.dataset.act === k; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-function pageNav() { return { ai: 'ai', about: 'about' }[S.page] || 'home'; }
-navOn('home');
-const setAvatar = () => render();
-let topTick = 0;
-const topSync = () => {
-  topTick = 0; const t = $('#top'), c = $('.canopy'), on = t.classList.contains('pill');
-  const th = Math.max(4, Math.min(90, c ? c.offsetHeight - 72 - 12 : 4));
-  if (!on && scrollY > th) t.classList.add('pill'); else if (on && scrollY < th - 24) t.classList.remove('pill');
+function card(c, kind, full){
+ if(S.ver!=='23') return card24(c,kind,full);
+ const fin = c.st === 'done' && !c.wait, rej = c.st === 'rej' && !c.wait; // wait: decided here, now with the next step
+ return `<div data-k="${kind}" class="card ${full?'full wide':''} ${fin?'fin':''} ${rej?'rej fin':''} ${c.wait?`wait ${c.fresh?'faded':''}`:c.dim&&!full?'dim':''} ${!c.ask||c.st?'wide':''}" ${c.wait?'aria-disabled="true"':`role="button" tabindex="0" data-a="item:${kind}:${c.id}"`}>
+ <div class="top"><span><span class="tag ${kind==='reqs'?'o':''}">${kind==='reqs'?t('Request','طلب'):t('Task','مهمة')}</span></span><bdi class="num">${c.id}</bdi></div>
+ <h3>${esc(T(c.n))}</h3><div class="d">${c.who?`<b style="font-weight:500">${T(c.who)}</b> · `:''}${esc(T(c.d))}</div>
+ ${c.ask&&!c.st?`<div class="dec"><button data-a="reject:${c.id}" aria-label="${t('Reject','رفض')}">${ic('close')}</button><button class="ok" data-a="approve:${c.id}" aria-label="${t('Approve','اعتماد')}">${ic('done')}</button></div>`:''}
+ <div class="prog"><i></i></div><div class="stg"><span>${t('Submitted','مُرسل')}</span><span>${t('In progress','قيد المعالجة')}</span><span>${rej?t('Rejected','مرفوض'):t('Completed','مكتمل')}</span></div></div>`;
+}
+/* Finished tasks and requests, still reachable from the empty state */
+const history = () => ['tasks','reqs'].flatMap(k => W()[k].filter(c=>c.st&&!c.wait).map(c=>[c,k]));
+function worklist(){
+ const w = S.wl, head = `<h2 class="st">${t('Worklist','قائمة العمل')}</h2>`;
+ const ks = kinds();
+ if (w === 'empty' || (w !== 'load' && w !== 'err' && !ks.length)) { const h = history().length;
+  return `<section>${head}<div class="mt"><div class="card msg"><span class="sq">${ic('done')}</span><b>${t('Nothing here yet','لا يوجد شيء حتى الآن')}</b><p>${t('You have no tasks or requests.','ليس لديك مهام أو طلبات.')}</p></div>${h?`<button class="card all" data-a="page:list"><span class="sq">${ic('menu')}</span>${t('See all','عرض الكل')}<small>${t(`${h} finished`,`${h} منتهية`)}</small></button>`:''}</div></section>`; }
+ if (w === 'load') { const k = (a,b,c,d)=>`<i class="sk" style="inset-inline-start:${a}px;top:${b}px;width:${c}px;height:${d}px"></i>`, one = `<div class="card">${k(16,14,64,20)+k(200,16,72,16)+k(16,48,150,16)+k(16,72,84,12)+k(16,98,256,6)+k(16,108,54,10)}</div>`;
+  return `<section aria-busy="true">${head}<div class="tabs"><i class="sk" style="position:relative;width:141px;height:33px"></i><i class="sk" style="position:relative;width:141px;height:33px"></i></div><div class="row-scroll" style="gap:10px;overflow:hidden">${one+one}</div></section>`; }
+ if (!ks.includes(S.tab)) S.tab = ks[0] || 'tasks';
+ const T1 = head + tabsHtml(ks);
+ if (w === 'err') return `<section>${T1}<div class="card msg"><span class="sq e">${ic('warning')}</span><b>${t("Couldn't load your worklist",'تعذّر تحميل قائمة العمل')}</b><p>${t('Check your connection and try again.','تحقق من الاتصال وأعد المحاولة.')}</p><button class="btn" data-a="retryWl">${t('Retry','إعادة المحاولة')}</button></div></section>`;
+ const each = ks.map(k => shown(k).map(c => [c,k]));
+ /* Version 26: a task, a request, a task and so on, what is left over at the end (user, 26 Dec, 19:52) */
+ const list = v26() ? Array.from({length:Math.max(...each.map(l=>l.length))},(_,i)=>each.flatMap(l=>l[i]?[l[i]]:[])).flat() : each.flat(), n = ks.reduce((a,k) => a+W()[k].length, 0);
+ return `<section>${T1}<div class="row-scroll cards" id="cards">${list.map(([c,k])=>card(c,k)).join('')}<button class="card all" data-a="page:list"><span class="sq">${ic('menu')}</span>${t('See all','عرض الكل')}<small>${n} ${t('items','عناصر')}</small></button></div><div class="dots" id="dots">${[...list,0].map((_,i)=>`<i class="${i===S.card?'on':''}"></i>`).join('')}</div></section>`;
+}
+/* ---------- version 24 Dec, from Figma 4223:13395 ---------- */
+const CLOCK = '<svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M12.250 7a5.250 5.250 0 1 1-10.500 0 5.250 5.250 0 0 1 10.500 0zM7 3.500V7h2.600"/></svg>';
+function card24(c, kind, full){
+ const fin = c.st==='done'&&!c.wait, rej = c.st==='rej'&&!c.wait, req = kind==='reqs';
+ const st = rej?t('Rejected','مرفوض'):fin?t('Completed','مكتمل'):req||c.wait?t('In Progress','قيد المعالجة'):t('Pending','بانتظارك');
+ return `<div data-k="${kind}" class="card c24 ${full?'full':''} ${fin?'fin':''} ${rej?'rej':''} ${c.wait?`wait ${c.fresh?'faded':''}`:c.dim&&!full?'dim':''}" ${c.wait?'aria-disabled="true"':`role="button" tabindex="0" data-a="item:${kind}:${c.id}"`}>
+ <div class="top"><span class="tag ${req?'q':''}">${req?t('Request','طلب'):t('Task','مهمة')}</span><span>${esc(T(req||c.st&&!c.wait?c.d:c.when||c.d))}</span></div><h3>${esc(T(c.n))}</h3>
+ <div class="prog"><i></i></div><div class="stg"><span>${rej?ic('close'):fin?ic('done'):CLOCK}${st}</span><bdi>${c.id}</bdi></div></div>`;
+}
+/* One compact button instead of the full bar; it uses the same hold and the same scatter */
+function hold24(){
+ const done = S.att==='done', on = S.att==='work'||S.att==='sync', tx = done?t('Day complete','اكتمل اليوم'):on?t('Hold to check out','اضغط مطولًا للخروج'):t('Hold to check in','اضغط مطولًا للدخول');
+ return `<${done?'div':'button'} class="hb ${done?'done':on?'on':''}" id="bar" ${done?'':'data-hold'}><i class="hf" aria-hidden="true"></i><span class="hi">${ic(done?'done':'finger')}</span><s></s><b>${tx}</b><b class="hw" aria-hidden="true">${t('Keep holding','استمر بالضغط')}</b>${done||on||v26()?`<span class="time" dir="ltr">${hm(done||on?S.min:0)}</span>`:''}</${done?'div':'button'}>`;
+}
+const alert24 = () => S.att==='failed'?`<div class="alert">${ic('warning')}<div><b>${t('Check-in not recorded','لم يُسجَّل دخولك')}</b><span>${t("We couldn't reach the attendance system. Try again.",'تعذّر الوصول إلى نظام الحضور. حاول مرة أخرى.')}</span></div><button class="btn" data-a="retryAtt">${t('Retry','إعادة')}</button></div>`
+ :S.att==='sync'?`<div class="alert wait">${ic('warning')}<div><b>${t('Saved on your phone','محفوظ على جوالك')}</b><span>${t("We'll send it when you're back online.",'سنرسله عند عودة الاتصال.')}</span></div></div>`:'';
+const two = n => String(n).padStart(2,'0');
+const time24 = () => `<section><h2 class="st">${t('Time Management','إدارة الوقت')}</h2><div class="gp"><div class="tm24">${[['c',1,['Not Adjusted<br>Absent','غياب<br>غير معدّل']],['y',3,['Remote Work<br>Remaining','المتبقي من<br>العمل عن بُعد']],['g',13,['Annual Leave<br>Balance','رصيد الإجازة<br>السنوية']]].map(s=>`<div class="${s[0]}"><b>${two(s[1])}</b> <em>${t(s[1]===1?'Day':'Days',s[1]>10||s[1]===1?'يوم':'أيام')}</em><span>${T(s[2])}</span></div>`).join('')}</div><button class="more" data-a="page:time">${t('More','المزيد')}${chev2}</button></div></section>`;
+const daysBox = e => `<span class="dys"><b>${two(e.off)}</b><small>${t(e.off>1?'Days':'Day',e.off>1?'أيام':'يوم')}</small></span>`;
+const daysOff = e => t(e.off>1?`${e.off} days off`:'1 day off',e.off>1?`إجازة ${e.off} أيام`:'إجازة يوم واحد');
+function events24(){
+ if(!S.events) return ''; const l = EVENTS.filter(e=>e.hol);
+ return `<section class="evsec"><h2 class="st">${t('Events','الفعاليات')}</h2><div class="gp">${S.noev?`<p class="none">${t('No upcoming events.','لا توجد فعاليات قادمة.')}</p>`:l.map(e=>`<button class="e24" data-a="event:${EVENTS.indexOf(e)}"><span class="dt"><b>${two(e.d)}</b><small>${S.lang==='ar'?T(evName(e)):evName(e)[0].slice(0,3)}</small></span><span class="n"><b>${T(e.n)}</b><small>${t('Holiday','إجازة')}</small></span>${daysBox(e)}</button>`).join('')}<button class="more" data-a="calYear">${t('More','المزيد')}${chev2}</button></div></section>`;
+}
+const evName = e => MONTHS[e.m%12];
+const evDate = e => `${T(DAYS[new Date(2026,e.m,e.d).getDay()])}${t(',','،')} ${e.d} ${T(evName(e))} ${e.m>11?2027:2026}`;
+const evTime = e => e.hol ? t('All day','طوال اليوم') : `<bdi dir="ltr">${hm(e.h*60)} – ${hm(e.h*60+60)}</bdi>`;
+const evCard = (e,date=1) => `<button class="ev" data-a="event:${EVENTS.indexOf(e)}"><span class="dt ${date?'':'tm'}">${date?`<b>${e.d}</b><small>${S.lang==='ar'?T(evName(e)):evName(e)[0].slice(0,3).toUpperCase()}</small>`:e.hol?`<b>${t('All day','طوال اليوم')}</b>`:`<b dir="ltr">${hm(e.h*60)}</b>`}</span><span class="n"><b>${T(e.n)}</b><small>${date?(S.ver!=='23'&&e.off?t('Holiday','إجازة'):evTime(e)):T(e.w)}</small></span>${S.ver!=='23'?(e.off?daysBox(e):''):`<span class="kind ${e.hol?'h':''}">${e.hol?t('Holiday','إجازة'):t('Event','فعالية')}</span>`}</button>`;
+/* Events as swipe cards: date, title, Hijri date, type at the end. The last card opens the calendar */
+const evSwipe = e => `<div class="card evc" role="button" tabindex="0" data-a="event:${EVENTS.indexOf(e)}"><div class="evc-t"><span><b>${e.d}</b><small>${S.lang==='ar'?T(evName(e)):evName(e)[0].slice(0,3).toUpperCase()}</small></span><em class="kind ${e.hol?'h':''}">${e.hol?t('Holiday','إجازة'):t('Event','فعالية')}</em></div><h3>${T(e.n)}</h3><div class="d">${hijri(e.m,e.d)}</div></div>`;
+const evRow = () => `<div class="row-scroll cards" id="evs">${EVENTS.map(evSwipe).join('')}<button class="card all" data-a="cal"><span class="sq">${ic('cal')}</span>${t('Open calendar','فتح التقويم')}<small>${EVENTS.length} ${t('events','فعاليات')}</small></button></div><div class="dots" id="evDots">${[...EVENTS,0].map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+function syncEv(){ const c = $('#evs'), x = Math.abs(c.scrollLeft), i = x+c.clientWidth >= c.scrollWidth-4 ? c.children.length-1 : Math.round(x/300); document.querySelectorAll('#evDots i').forEach((d,j)=>d.className = j===i?'on':''); }
+function events(){
+ if (!S.events) return '';
+ return `<section class="evsec"><div class="sh"><h2 class="st">${t('Upcoming events','الفعاليات القادمة')}</h2>${S.evv==='list'||S.noev?`<button class="cal-btn" data-a="cal">${t('Calendar','التقويم')}${chev}</button>`:''}</div>
+ ${S.noev?`<p class="none bx">${t('No upcoming events.','لا توجد فعاليات قادمة.')}</p>`:S.evv==='list'?EVENTS.map(e=>evCard(e)).join(''):evRow()}</section>`;
+}
+/* Calendar page. Months count from January 2026, so 11 is December 2026 and 13 is February 2027 */
+const TODAY = {m:11,d:8}, isToday = (m,d) => m===TODAY.m&&d===TODAY.d;
+const evOn = (m,d) => S.noev ? [] : EVENTS.filter(e=>e.m===m&&(d==null||(d>=e.d&&d<e.d+(e.off||1))));
+const hijri = (m,d) => { try{ const p = Object.fromEntries(new Intl.DateTimeFormat((S.lang==='ar'?'ar':'en')+'-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date(2026,m,d,12)).map(x=>[x.type,x.value])); return `${p.day} ${p.month} ${p.year} ${t('AH','هـ')}`; }catch(e){ return ''; } };
+const wkHead = () => DAYS.map(d=>`<small>${S.lang==='ar'?d[1].slice(2,3):d[0][0]}</small>`).join('');
+function dayCell(m,d,out){ const v = evOn(m,d), off = [5,6].includes(new Date(2026,m,d).getDay()), k = [...new Set(v.map(e=>e.hol?'h':'e'))];
+ return `<button class="${out?'out ':''}${off?'off ':''}${isToday(m,d)?'today':''}" aria-pressed="${!out&&m===S.calM&&d===S.day}" aria-label="${evDate({m,d})}${v.length?t(`, ${v.length} on this day`,`، ${v.length} في هذا اليوم`):''}" data-a="day:${m}:${d}"><span>${d}</span><i>${k.map(c=>`<u class="${c}"></u>`).join('')}</i></button>`; }
+const CAL = {
+ day(){ const m = S.calM, s = S.day-new Date(2026,m,S.day).getDay(), v = evOn(m,S.day), all = v.filter(e=>e.hol), H = 52, now = +clock().slice(0,2)+(+clock().slice(3))/60;
+  const cells = Array.from({length:7},(_,i)=>{ const x = new Date(2026,m,s+i), mm = (x.getFullYear()-2026)*12+x.getMonth(); return mm<0||mm>23?'<span></span>':dayCell(mm,x.getDate(),false); }).join('');
+  return `<div class="wk">${wkHead()}${cells}</div><div class="day">${evDate({m,d:S.day})}<small>${hijri(m,S.day)}</small></div>
+  ${all.map(e=>`<button class="allday" data-a="event:${EVENTS.indexOf(e)}"><b>${T(e.n)}</b><span>${t('All day','طوال اليوم')}</span></button>`).join('')}${v.length?'':`<p class="nil">${t('Nothing scheduled','لا يوجد شيء مجدول')}</p>`}
+  <div class="hrs">${Array.from({length:12},(_,i)=>`<div class="hr"><span dir="ltr" ${isToday(m,S.day)&&Math.abs(now-i-7)<.35?'style="visibility:hidden"':''}>${hm((i+7)*60)}</span></div>`).join('')}${v.filter(e=>!e.hol).map(e=>`<button class="slot" style="top:${(e.h-7)*H+1}px" data-a="event:${EVENTS.indexOf(e)}"><b>${T(e.n)}</b>${T(e.w)}</button>`).join('')}${isToday(m,S.day)&&now>=7&&now<18?`<i class="now" style="top:${(now-7)*H}px"><em><bdi dir="ltr">${clock()}</bdi></em></i>`:''}</div>`; },
+ month(){ const m = S.calM, first = new Date(2026,m,1).getDay(), n = new Date(2026,m+1,0).getDate(), rows = Math.ceil((first+n)/7)*7;
+  return `<div class="wk mo">${wkHead()}${Array.from({length:rows},(_,i)=>{ const d = i-first+1; return d<1||d>n?'<span></span>':dayCell(m,d); }).join('')}</div>`; },
+ year(){ const y = S.calM>11?1:0; return `<div class="yr">${Array.from({length:12},(_,j)=>{ const m = y*12+j, first = new Date(2026,m,1).getDay(), n = new Date(2026,m+1,0).getDate(), c = evOn(m).length;
+  return `<button class="${m===TODAY.m?'cur':''}" data-a="calMonth:${m}" aria-label="${T(MONTHS[j])}${c?t(`, ${c} events`,`، ${c} فعاليات`):''}"><b>${T(MONTHS[j])}</b><span class="mini" aria-hidden="true">${Array.from({length:first+n},(_,i)=>{ const d = i-first+1, v = d>0?evOn(m,d):[]; return `<i class="${isToday(m,d)?'t':v.length?(v[0].hol?'h':'e'):''}">${d>0?d:''}</i>`; }).join('')}</span></button>`; }).join('')}</div>`; }
 };
-addEventListener('scroll', () => { if (!topTick) { topTick = 1; requestAnimationFrame(topSync); } }, { passive: true });
+function calPage(){ const v = S.calView, m = S.calM, y = m>11?2027:2026, end = d => { const x = v==='year' ? (d<0?m<12:m>11) : v==='month' ? (d<0?m<=0:m>=23) : (d<0?m<=0&&S.day<8:m>=23&&S.day>24); return x?'disabled':''; };
+ const here = evOn(m,S.day), rest = evOn(m).filter(e=>e.d!==S.day), yr = EVENTS.filter(e=>!S.noev&&(e.m>11?2027:2026)===y);
+ const list = (n,l,d) => l.length?`<p class="sub">${n}</p>${l.map(e=>evCard(e,d)).join('')}`:'';
+ return `<div class="page calp">${head(t('Calendar','التقويم'))}<div class="ctl">${strip([['day2',t('Day','يوم'),'calView:day'],['month2',t('Month','شهر'),'calView:month'],['year2',t('Year','سنة'),'calView:year']],['day','month','year'].indexOf(v),{id:'cal',cls:'st sm',label:t('View','طريقة العرض')})}<button class="tdy" data-a="calToday" ${v==='year'?(y===2026?'disabled':''):isToday(m,S.day)?'disabled':''}>${t('Today','اليوم')}</button><div class="arrows"><button class="pv" data-a="calMove:-1" ${end(-1)} aria-label="${t('Previous','السابق')}">${chev}</button><button data-a="calMove:1" ${end(1)} aria-label="${t('Next','التالي')}">${chev}</button></div></div>
+ <h2 class="ttl" aria-live="polite">${v==='year'?y:`${T(MONTHS[m%12])} <span>${y}</span>`}</h2>
+ <div class="cal">${CAL[v]()}</div>
+ ${v==='month'?`<p class="sub dd"><b>${evDate({m,d:S.day})}</b><span>${hijri(m,S.day)}</span></p>${here.map(e=>evCard(e,0)).join('')||`<p class="nil box">${t('Nothing scheduled','لا يوجد شيء مجدول')}</p>`}${list(t('Also this month','أيضًا هذا الشهر'),rest,1)}`:v==='year'?list(t(`Events in ${y}`,`فعاليات ${y}`),yr,1):''}
+ ${S.ver!=='23'?'':`<p class="key"><span><u class="e"></u>${t('Event','فعالية')}</span><span><u class="h"></u>${t('Holiday','إجازة')}</span></p>`}</div>`; }
+const person = (p, extra='') => `<div class="per"><span class="ini">${p[0]}</span><div><b>${T(p[1])}</b><span>${T(p[2])}</span></div>${extra}</div>`;
+const team = () => { const m = TEAMP.lv[0], who = t('Danial Khan','دانيال خان'); return `<section><div class="box tmb"><div class="tmb-h"><h2>${t('Team today','الفريق اليوم')}</h2><button data-a="sheet:team:in">${t('14 members','14 عضوًا')}</button></div>
+ <div class="tmb-n">${TEAM.map(x=>`<button data-a="sheet:team:${x[0]}"><b>${x[2]}</b><span>${T(x[1])}${chev}</span></button>`).join('')}</div><div class="tmb-b">${TEAM.map(x=>`<i style="flex:${x[2]};background:${x[3]}"></i>`).join('')}</div>
+ <div class="tmb-l" aria-hidden="true">${TEAM.map(x=>`<span><i style="background:${x[3]}"></i>${T(x[1])}</span>`).join('')}</div><h3>${t('On leave today','في إجازة اليوم')}</h3>
+ <div class="tmb-p"><span class="av">${m[0]}</span><div><b>${T(m[1])}</b><span>${T(m[2])}</span></div><em>${t('On leave','في إجازة')}</em></div>
+ <div class="tmb-p dg"><span class="av">DK</span><div><small>${t('Delegate','المفوَّض')}</small><b>${who}</b><span>${t('Senior engineer','مهندس أول')}</span></div><button data-a="reach:call" aria-label="${t('Call','اتصال بـ')} ${who}">${ic('call')}</button><button data-a="reach:chat" aria-label="${t('Message','مراسلة')} ${who}">${ic('chat')}</button></div></div></section>`; };
+const contRow = c => `<div class="cont"><img src="img/${c.img}.jpg" alt=""><div><b>${esc(T(c.n))}</b><span>${T(c.d)}</span></div><span class="stt ${c.c}">${T(c.p)}</span></div>`;
+const studio = () => `<section><div class="sh"><h2 class="st">${t('Comms studio','استوديو التواصل')}</h2><button class="cal-btn" data-a="sheet:insights">${t('Insights','الإحصائيات')}${chev}</button></div><div class="box cs"><div class="quad">${Object.entries(COMMS).map(([k,v])=>`<button data-a="sheet:comms:${k}"><span class="sq">${ic(v.i)}</span>${T(v.n)}</button>`).join('')}</div><div class="cs-h"><span>${t('Your content','محتواك')}</span><button data-a="sheet:content">${t('See all','عرض الكل')}<b>${D.cont.length}</b></button></div>${D.cont.slice(0,3).map(contRow).join('')}</div></section>`;
+const leader = () => `<section class="att"><div class="box"><div class="sh"><b class="md">${t('Upcoming business trips','رحلات العمل القادمة')}</b><button class="btn line" data-a="sheet:form:trip">${t('Book trip','حجز رحلة')}</button></div><div class="trl">${TRIPS.map((r,i)=>`<button data-a="sheet:trip:${i}">${r[3]>1?`<span class="ti m">${ic('plane')}<u>${r[3]}</u></span>`:`<span class="ti">${r[3]}</span>`}<div><b>${T(r[0])}</b><span>${stops(r)?`<em>${stops(r)}</em> · `:''}${T(r[1])}</span></div><strong>${T(r[2])}</strong>${chev}</button>`).join('')}</div>
+ <div class="sh" style="margin:22px 0 0"><span><b style="font-size:30px;color:var(--pt)">13</b> ${t('of 25 leave days left','من 25 يوم إجازة متبقية')}</span><button class="btn line" data-a="sheet:form:leave">${t('Book leave','حجز إجازة')}</button></div><div class="meter"><i style="width:52%"></i></div><small>${t('12 taken · 3 booked, 3–5 Jan','12 مستخدمة · 3 محجوزة، 3–5 يناير')}</small></div></section>`;
 
-/* ---------- HOME ---------- */
-const FP = '<svg class="fp" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.26.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 5.65c1.5.77 2.76 1.86 3.75 3.25.16.22.11.54-.12.7-.23.16-.54.11-.7-.12-.9-1.26-2.04-2.25-3.39-2.94-2.87-1.47-6.54-1.47-9.4.01-1.36.7-2.5 1.7-3.4 2.96-.08.14-.23.21-.39.21zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15zm7.17-1.85c-1.19 0-2.24-.3-3.1-.89-1.49-1.01-2.38-2.65-2.38-4.39 0-.28.22-.5.5-.5s.5.22.5.5c0 1.41.72 2.74 1.94 3.56.71.48 1.54.71 2.54.71.24 0 .64-.03 1.04-.1.27-.05.53.13.58.41.05.27-.13.53-.41.58-.57.11-1.07.12-1.21.12zM14.91 22c-.04 0-.09-.01-.13-.02-1.59-.44-2.63-1.03-3.72-2.1-1.4-1.39-2.17-3.24-2.17-5.22 0-1.62 1.38-2.94 3.08-2.94 1.7 0 3.08 1.32 3.08 2.94 0 1.07.93 1.94 2.08 1.94s2.08-.87 2.08-1.94c0-3.77-3.25-6.83-7.25-6.83-2.84 0-5.44 1.58-6.61 4.03-.39.81-.59 1.76-.59 2.8 0 .78.07 2.01.67 3.61.1.26-.03.55-.29.64-.26.1-.55-.04-.64-.29-.49-1.31-.73-2.61-.73-3.96 0-1.2.23-2.29.68-3.24 1.33-2.79 4.28-4.6 7.51-4.6 4.55 0 8.25 3.51 8.25 7.83 0 1.62-1.38 2.94-3.08 2.94s-3.08-1.32-3.08-2.94c0-1.07-.93-1.94-2.08-1.94s-2.08.87-2.08 1.94c0 1.71.66 3.31 1.87 4.51.95.94 1.86 1.46 3.27 1.85.27.07.42.35.35.61-.05.23-.26.38-.47.38z"/></svg>';
-const hms = s => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
-const worked = () => { const a = S.att; if (a.st === 'out') return 0; return Math.max(0, Math.floor(((a.st === 'done' ? a.outTs : Date.now()) - a.inTs) / 1000)); };
+/* the greeting changes in place while the app is open */
+const greetNow = () => { if(S.nav!=='home'||!$('.greet .sun')) return; const x = document.createElement('div'); x.innerHTML = headHtml(); ['span','.sun'].forEach(q=>{ $('.greet '+q).textContent = x.querySelector('.greet '+q).textContent; }); };
+function headHtml(){
+ const dp = dayPart(), u = unread();
+ return `<button class="glass greet" data-a="sheet:profile" aria-label="${t('Your profile','ملفك الشخصي')}"><img src="img/avatar.jpg" alt=""><span>${dp==='eve'?t('Good evening','مساء الخير'):dp==='pm'?t('Good afternoon','مساء الخير'):t('Good morning','صباح الخير')}</span>${S.nav==='home'?`<i class="sun" aria-hidden="true">${dp==='eve'?'🌙':v27()?'☀️':'🌞'}</i>`:''}</button>
+ <div class="glass acts"><button data-a="page:search" aria-label="${t('Search','بحث')}">${ic('search')}</button><button data-a="sheet:notes" aria-label="${t('Notifications','الإشعارات')}${u?`, ${u}`:''}">${ic('bell')}${u?`<span class="dotn">${u}</span>`:''}</button></div>`;
+}
+/* Your 2026 Story: the recap of Faisal's year, from jusur-your-2026-story.vercel.app (user, 26 Dec, 19:32). Its own code is in recap/, kept apart in a shadow root because both use names such as .head */
+const RCT = ['Your 2026 Journey','قصتك في 2026'];
+const rcCard = () => { const r = D.recap||{}; return `<button class="story new rcs${r.done?' seen':''}" data-a="recap" aria-label="${T(RCT)}${r.done?', '+t('watched','تمت مشاهدتها'):''}"><i class="cv rcv${r.done?' n':''}${v27()?' s':''}" dir="ltr" aria-hidden="true"><b>20</b><b>${r.done?27:26}</b><u></u></i><span>${T(RCT)}</span><em class="cap" aria-hidden="true">${T(RCT)}</em></button>`; };
+let rcL = null, rcP = null, rcN = false;
+const rcLoad = () => rcL ||= (async()=>{ for(const f of ['content','data','engine','scenes','scenes27','persona2','ceo']) await new Promise((ok,no)=>{ const e = document.createElement('script'); e.src = `recap/${f}.js`; e.onload = ok; e.onerror = no; document.head.append(e); }); await Promise.all([window.J26.loadFonts(),fetch('recap/recap.css').then(x=>{ if(!x.ok) throw 0; return x.text(); }).then(x=>rcCss=x)]); })().catch(e=>{ rcL = null; throw e; });
+let rcCss = '';
+const rcInert = v => [...$('#screen').children].forEach(n=>{ if(n.id!=='rcx') n.inert = v; });
+const rcEmp = () => { const J = window.J26, e = J.employees.find(x=>x.id===(S.rp||'faisal'))||J.employees[0]; return e.ceo?e:v27()?{...e,life:[S.rlife],gender:S.rgen}:e; };
+function rcMake(start,from){
+ const J = window.J26, x = $('#rcx'), sc = $('#screen');
+ const p = new J.Player({host:x.shadowRoot.querySelector('.rch'),emp:rcEmp(),lang:S.lang,start,from,manual:v27(),reduced:calmNow(),
+  onstate:v=>{ const o = D.recap||{}; D.recap = {i:v.i,done:o.done||v.done}; }, onclose:q=>{ if(q.i===q.seq.length-1) D.recap.done = true; rcClose(q); }});
+ const ink = () => { sc.dataset.rc = p.el.dataset.ink||'light'; sc.classList.toggle('rcheld',p.el.classList.contains('is-held')); }; new MutationObserver(()=>{ if(rcP===p) ink(); }).observe(p.el,{attributes:true,attributeFilter:['data-ink','class']});
+ return p;
+}
+async function openRecap(){
+ if(rcP||rcN) return; rcN = true; try { await rcLoad(); const J = window.J26; J.use(v27()); if(v27()) await J.loadIll(J.illFor(rcEmp(),J.sequence(rcEmp()).seq)); } catch { rcN = false; return toast(t('The story could not load. Try again.','تعذّر تحميل القصة. حاول مرة أخرى.')); } rcN = false;
+ const c = $('#view .rcs'); if(!c||layer||sheet) return; const x = document.createElement('div'); x.id = 'rcx'; const sh = x.attachShadow({mode:'open'}); sh.innerHTML = `<style>:host{all:initial}.rch{position:absolute;inset:0}button{font:inherit}${rcCss.replace(/url\((['"]?)(img|fonts)\//g,`url($1${new URL('recap/',location.href).href}$2/`)}</style><div class="rch"></div>`; $('#screen').append(x);
+ const o = spot(c), q = c.querySelector('u'), a = $('#screen').getBoundingClientRect(), b = q.getBoundingClientRect(), W = a.width/scale, H = a.height/scale, k = Math.min(W/430,H/932), r = D.recap||{};
+ const from = {x:((b.left-a.left)/scale-W/2)/k+215,y:((b.top-a.top)/scale-H/2)/k+466,w:Math.max(6,b.width/scale/k),h:Math.max(6,b.height/scale/k),c:'#FF375E',o:1,r:0};
+ rcP = rcMake(r.done?0:r.i||0,from); rcInert(true); const e = rcP.el;
+ if(!calmNow()&&o) e.animate([{clipPath:rcClip(c)},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:620,easing:'cubic-bezier(.7,0,.18,1)'}); else e.animate([{opacity:0},{opacity:1}],200);
+ rcP.start();
+}
+const rcClip = c => { const a = $('#screen').getBoundingClientRect(), b = c.getBoundingClientRect(); return `inset(${(b.top-a.top)/scale}px ${(a.right-b.right)/scale}px ${(a.bottom-b.bottom)/scale}px ${(b.left-a.left)/scale}px round ${getComputedStyle(c).borderRadius})`; };
+function rcEnd(){ if(!rcP) return; const p = rcP; rcP = null; p.destroy(); $('#rcx')?.remove(); delete $('#screen').dataset.rc; $('#screen').classList.remove('rcheld'); rcInert(false); }
+function rcClose(p){
+ delete $('#screen').dataset.rc; const old = $('#view .rcs'); if(old) old.outerHTML = rcCard(); const c = $('#view .rcs'), o = c&&spot(c), e = p.el, m = e.style.transform||'none', no = 'inset(0px 0px 0px 0px round 0px)';
+ const an = o&&!calmNow() ? e.animate([{clipPath:no,transform:m,opacity:1},{opacity:1,offset:.72},{clipPath:rcClip(c),transform:'none',opacity:0}],{duration:480,easing:'cubic-bezier(.7,0,.18,1)',fill:'forwards'}) : e.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});
+ an.onfinish = () => { if(rcP===p) rcEnd(); $('#view .rcs')?.focus({preventScroll:true}); };
+}
+/* Language changed from the controls while it is open: the same story in the new language */
+function rcLang(){ if(!rcP||rcP.closing||rcP.lang===S.lang) return; const o = rcP, i = o.i; rcP = rcMake(i,null); rcP.start(); o.destroy(); rcInert(true); }
+function home(){
+ const n24 = S.ver!=='23', ld = S.role==='lead';
+ return `<div class="hero ${S.role==='lead'?'lead':S.tmv==='fold'?'fold':''}"><div class="head-space"></div>
+ ${n24?`<button class="hl" data-a="highlights">${t('Highlights','المختارات')}${chev}</button>`:''} <div class="row-scroll stories d1">${S.role==='hr'?`<button class="story add" data-a="sheet:comms:announce">${ic('add','plus')}<span>${t('Add story','إضافة قصة')}</span><em class="cap" aria-hidden="true">${t('Add story','إضافة قصة')}</em></button>`:''}${v26()?rcCard():''}${STORIES.map((s,i)=>`<button class="story new${n24&&D.seen?.[i]?' seen':''}" data-a="story:${i}"${n24&&D.seen?.[i]?` aria-label="${T(s.n)}, ${t('watched','تمت مشاهدتها')}"`:''}><svg class="cv ia" viewBox="${VB[s.img]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[s.img]}</svg><span>${T(s.n)}</span><em class="cap" aria-hidden="true">${T(s.n)}</em></button>`).join('')}</div>
+ ${n24?(ld?'':hold24()):ld?leader():attCard()}</div>
+ <div class="secs">${n24?(ld?leader():alert24()+time24()):''}${S.team&&(S.role==='mgr'||S.role==='lead')?team():''}${worklist()}${S.studio&&S.role==='hr'?studio():''}${n24?events24():events()}</div>`;
+}
+const TICK = '<svg class="vf" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0l2.6 2.3 3.5-.4.8 3.4L20 7.2l-1.3 3.2 1.3 3.2-3.1 1.9-.8 3.4-3.5-.4L10 20l-2.6-1.5-3.5.4-.8-3.4L0 13.6l1.3-3.2L0 7.2l3.1-1.9.8-3.4 3.5.4z" fill="#ff375e"/><path d="M6.3 10.3l2.5 2.4 5-5" fill="none" stroke="#fff" stroke-width="1.8"/></svg>';
+let chTab = 0, chI = 0;
+/* Version 26: every Highlights channel has its own short profile, under the same name as its card (user, 26 Dec, 22:28). Order as in STORIES. Sample content */
+const CHAN = [
+ {d:["Your weekly digest of what's moving Jusur.",'ملخصك الأسبوعي لما يحدث في جسور.'],past:PAST},
+ {d:['Discounts and benefits for you and your family.','خصومات ومزايا لك ولعائلتك.'],past:[['esim',['Family eSIM lines at half price','شرائح العائلة بنصف السعر'],['12 Nov','12 نوفمبر']],['majlis',['15% off at partner cafés','خصم 15% في مقاهي الشركاء'],['3 Nov','3 نوفمبر']],['academy',['Course fees covered this quarter','تغطية رسوم الدورات هذا الربع'],['24 Oct','24 أكتوبر']]]},
+ {d:['Official updates from the company and its leaders.','التحديثات الرسمية من الشركة وقيادتها.'],past:[['news',['All Riyadh teams under one roof','فرق الرياض في مقر واحد'],['16 Nov','16 نوفمبر']],['majlis',['Open majlis with the leadership','مجلس مفتوح مع القيادة'],['5 Nov','5 نوفمبر']],['academy',['Women in tech week','أسبوع المرأة في التقنية'],['22 Oct','22 أكتوبر']]]},
+ {d:['The people behind the work, and their moments.','زملاؤنا ولحظاتهم المميزة.'],past:[['majlis',['Welcome to our new joiners','أهلًا بزملائنا الجدد'],['17 Nov','17 نوفمبر']],['comms',['Long service awards evening','أمسية تكريم سنوات الخدمة'],['6 Nov','6 نوفمبر']],['sector',['Bring your kids to work day','يوم أبناء الموظفين'],['27 Oct','27 أكتوبر']]]},
+ {d:['Short briefs on telecom and technology.','موجزات قصيرة عن الاتصالات والتقنية.'],past:[['people',['Solar power for remote towers','الطاقة الشمسية للأبراج النائية'],['14 Nov','14 نوفمبر']],['news',['Smart city networks in Riyadh','شبكات المدينة الذكية في الرياض'],['4 Nov','4 نوفمبر']],['comms',['5G at large events','الجيل الخامس في الفعاليات الكبرى'],['25 Oct','25 أكتوبر']]]}];
+const chName = i => v26() ? T(STORIES[i].n) : t('Jusur News','أخبار جسور'), chMark = (i,cls) => chIc(STORIES[i].img,cls,i?STORIES[i].ini:'JN'), chMuted = () => v26()&&chI ? !!S.mutes?.[chI] : S.muted;
+/* Version 26: the approved channel icons in place of the initials (user, 26 Dec, 21:19). Sector has none yet and keeps its initials */
+const chIc = (k,cls,ini) => v26()&&/^(news|offers|comms|people)$/.test(k) ? `<img class="${cls} cic" src="img/ch-${k}.svg" alt="">` : `<span class="${cls}">${ini}</span>`;
+const channels = over => { const c = CHAN[chI], now = STORIES[chI].p.map((p,k)=>`<button class="story" data-a="story:${chI}:${k}"><img src="img/${p.img||STORIES[chI].img}.jpg" alt=""><em>${t('Today','اليوم')}</em><span>${T(p.h).replace(/\|/g,' ')}</span></button>`);
+ return `<div class="page chp">${over?`<button class="rnd dn" data-a="${sv?'profClose':'closeLayer'}" aria-label="${t('Back to story','رجوع للقصة')}">${chev}</button>`:''}<button class="rnd bl ${chMuted()?'':'on'}" data-a="follow" aria-pressed="${!chMuted()}" aria-label="${t('Channel alerts','تنبيهات القناة')}">${ic('bell')}</button>
+ <div class="ch-head ${over?'ov':''}"><div class="ch-id">${chMark(chI,'av')}<div><h2${chName(chI).length>20?" class=\"lgn\"":""}>${chName(chI)} ${TICK}</h2><small>${t('Official channel','قناة رسمية')}</small></div></div><p>${T(c.d)}</p>
+ ${strip([['pin2',`${t('Pinned','المثبّتة')} · ${c.past.length+now.length}`,'chTab:0'],['star2',`${t('Highlights','المختارات')} · ${c.past.length}`,'chTab:1']],chTab,{id:'chan',cls:'st onp',label:t('Channel','القناة')})}</div>
+ <div class="ch-grid">${chTab?'':now.join('')}${c.past.map((c,i)=>`<button class="story" data-a="past:${i}"><img src="img/${c[0]}.jpg" alt=""><span><small>${T(c[2])}</small>${T(c[1])}</span></button>`).join('')}</div>${chTab?`<p class="ch-note">${t('Stories move to Highlights after 24 hours.','تنتقل القصص إلى المختارات بعد 24 ساعة.')}</p>`:''}</div>`; };
+const li = (i,a,b,act,end='') => `<${act?`button data-a="${act}"`:'div'} class="li"><span class="sq">${tile(i)}</span><div><b>${a}</b><span>${b}</span></div>${end||(act?chev:'')}</${act?'button':'div'}>`;
 
-const FPD = FP.match(/ d="([^"]+)"/)[1];
-const FPF = `<svg class="fp" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fpG" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect"><stop offset="0" class="fp-s1"/><stop offset=".5" class="fp-s2"/><stop offset="1" class="fp-s3"/><animateTransform attributeName="gradientTransform" type="translate" from="-1 -1" to="1 1" dur="4s" repeatCount="indefinite"/></linearGradient></defs><path fill="url(#fpG)" d="${FPD}"/></svg>`;
-function attCard() {
-  const a = S.att, A0 = D.attendance, st = a.st, ok = S.fpOk;
-  const title = ok ? (st === 'in' ? 'You’re checked in' : 'You’re checked out') : st === 'out' ? 'Ready to check in' : st === 'in' ? `Checked in at ${hm(a.inAt)}` : `Checked out at ${hm(a.outAt)}`;
-  const sub = ok ? 'Have a good day' : st === 'out' ? 'Press and hold to check in' : st === 'in' ? 'Press and hold to check out' : 'Done for today · see you tomorrow';
-  const label = st === 'out' ? 'Check in' : st === 'in' ? 'Check out' : 'Checked out';
-  return `<section class="card att" aria-label="Today’s attendance">
-    <div class="ch"><h2>Attendance</h2></div>
-    <div class="att-b">
-      <div class="fpw">
-        <button class="fpb ${st} ${ok ? 'ok' : ''}" id="fpb" ${st === 'done' ? 'disabled' : ''} aria-label="${label}, press and hold"><span class="fpi">${st === 'done' || ok ? ic('check') : `<span class="fp-stk"><span class="fp-base">${FP}</span><span class="fp-fill">${FPF}</span></span>`}</span></button>
-        <b class="fpt" id="fpt" aria-live="polite">${esc(title)}</b>
-        <span class="timer" id="timer">${hms(worked())}</span>
-        <small id="fps">${esc(sub)}</small>
-      </div>
-      <div class="stk">
-        <div><span>Hours this week</span><b>${A0.week} <small>of ${A0.weekOf}</small></b></div>
-        <div><span>Remote days left</span><b>${A0.remote} <small>of ${A0.remoteOf}</small></b></div>
-        <div><span>Leave balance</span><b>${A0.leave} <small>of ${A0.leaveOf} days</small></b></div>
-      </div>
-    </div>
-    <button class="tm-foot" data-act="time">Time management ${ic('chevR')}</button>
-  </section>`;
-}
-function timeCard() {
-  const L = D.leaveBal, T = S.trips.map(tripV);
-  const row = t => `<button class="trip" data-act="trip" data-id="${t.id}"><span class="code">${t.code === 'multi' ? ic('plane') : t.code}</span><span style="min-width:0"><span class="tt">${esc(t.t)}</span><span class="tm">${esc(t.kind)} · ${esc(t.p)}</span></span><span class="td">${esc(t.d)}</span></button>`;
-  return `<section class="card tcard" aria-label="Trips and leave">
-    <div class="ch"><h2>Trips and leave</h2><button class="btn-s tr-book" data-act="form" data-id="trip">${ic('plus')} Book trip</button></div>
-    <div class="sub-h"><h3>Upcoming business trips</h3>${T.length ? `<em class="ch-n">${T.length}</em>` : ''}</div>
-    ${T.length ? `<div class="trips">${MORE('trips', T, 2, row, 'See all % trips')}</div>` : `<div class="tc-empty"><b>No upcoming trips</b><small>When you book a business trip, it shows here with its dates and stops.</small></div>`}
-    <div class="sub-h"><h3>Annual leave</h3></div>
-    <div class="lv"><div class="row"><span class="big">${L.left}</span><span class="muted" style="font-size:13px">of ${L.of} days left</span><button class="btn-s" data-act="form" data-id="leave">Book leave</button></div>
-      <div class="bar"><i style="width:${L.taken / L.of * 100}%"></i></div>
-      <div class="muted" style="font-size:12.5px">${L.taken} taken · ${esc(L.booked)}</div></div>
-    <button class="tm-foot" data-act="time">Time management ${ic('chevR')}</button>
-  </section>`;
-}
-function moments() {
-  const hr = S.persona === 'hr';
-  return `<div class="tiles" role="list" aria-label="Stories">${hr ? `<button class="tile add" data-act="compose" data-id="story">${ic('plus')}<span>Add story</span></button>` : ''}${D.stories.map((s, i) => `<button class="tile ${S.seen[s.id] ? 'seen' : ''}" role="listitem" data-act="story" data-i="${i}" aria-label="${esc(s.kind)}: ${esc(s.slides[0].big)}"><span class="tile-in"><img src="${IMG(s.slides[0].img)}" alt="" loading="lazy"><span class="shade"></span><span class="txt"><span class="k">${esc(s.kind)}</span></span></span></button>`).join('')}${hr ? `<button class="tile more" data-act="content">${ic('list')}<span>Your content</span></button>` : ''}</div>`;
-}
-const greetWord = () => { const h = Math.floor(nowMin() / 60); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
-const PAGE_T = { ai: 'AI', time: 'Time management', worklist: 'Worklist', about: 'About us' };
-function hero() {
-  const pg = S.page, ph = S.set.photo;
-  if (pg !== 'home') return `<div class="canopy"><div class="wrap hero sub"><div class="pg-h"><button class="back-btn" data-act="back" aria-label="Back to home">${ic('arrowL')}</button><div class="pg-t"><nav class="crumb" aria-label="Breadcrumb"><button data-act="home">Home</button>${ic('chevR')}<span>${esc(PAGE_T[pg])}</span></nav><h1>${esc(PAGE_T[pg])}</h1></div></div></div></div>`;
-  const g = S.hdr === 'b' ? `<div class="greet-b"><button class="me" data-pop="profile" aria-label="Profile: ${esc(D.user.name)}" style="${ph ? `background-image:url(${IMG('me')})` : ''}">${ph ? '' : 'FA'}</button><h1>${greetWord()}, ${esc(D.user.first)}</h1></div>`
-    : `<div class="greet"><button class="me" data-pop="profile" aria-label="Profile: ${esc(D.user.name)}" style="${ph ? `background-image:url(${IMG('me')})` : ''}">${ph ? '' : 'FA'}</button><div class="gt"><h1>${greetWord()}, ${esc(D.user.first)}</h1></div></div>`;
-  const qo = S.qdOpen !== false;
-  const dock = `<nav class="qdock ${qo ? '' : 'shut'}" aria-label="Quick actions"><div class="qd-items" id="qdItems" ${qo ? '' : 'inert'}>${quickList().map((k, i) => { const q = D.quick[k]; return `<button class="qd-b" data-act="form" data-id="${q[3]}" style="--d:${i * 50}ms"><span class="qd-ic">${ic(q[1])}</span><span class="qd-t"><b>${esc(q[0])}</b><small>${esc(q[2])}</small></span></button>`; }).join('')}</div><button class="qd-tg" data-act="qdtg" aria-expanded="${qo}" aria-controls="qdItems" aria-label="Quick actions" title="Quick actions">${ic('grid')}</button></nav>`;
-  return `<div class="canopy"><div class="wrap hero"><div class="hero-row">${g}${dock}</div>${isOn('moments') ? moments() : ''}</div></div>`;
-}
-const hdrSync = () => {
-  document.body.classList.toggle('hdr-b', S.hdr === 'b');
-  const c = $('#mechip'); if (!c) return;
-  c.innerHTML = `<span class="mc-av" style="${S.set.photo ? `background-image:url(${IMG('me')})` : ''}">${S.set.photo ? '' : 'FA'}</span><span class="mc-t"><b>${esc(D.user.name)}</b><small>${esc(D.personaLabel[S.persona])}</small></span>${ic('chevD')}`;
+/* ---------- full pages ---------- */
+const head = n => `<header><button class="back" data-a="closeLayer" aria-label="${t('Back','رجوع')}">${chev}</button><span>${n}</span></header>`;
+const PAGES = {
+ list(){ if(S.wl==='empty'||!kinds().length) return `<div class="page">${head(t('Worklist','قائمة العمل'))}<p class="sub" style="margin-bottom:8px">${t('In progress','قيد المعالجة')}</p><p class="nil box">${t('You have no tasks or requests.','ليس لديك مهام أو طلبات.')}</p><p class="sub" style="margin-bottom:8px">${t('Finished','منتهية')}</p>${history().map(([c,k])=>card(c,k,1)).join('')}</div>`;
+  const ks = S.wl==='tasks'?['tasks']:S.wl==='reqs'?['reqs']:['tasks','reqs']; if(!ks.includes(S.tab)) S.tab = ks[0];
+  const all = W()[S.tab], open = all.filter(c=>!c.st||c.wait), fin = all.filter(c=>c.st&&!c.wait), g = (n,l) => l.length?`<p class="sub" style="margin-bottom:8px">${n}</p>${l.map(c=>card(c,S.tab,1)).join('')}`:'';
+  return `<div class="page">${head(t('Worklist','قائمة العمل'))}${tabsHtml(ks)}${g(t('In progress','قيد المعالجة'),open)}${g(t('Finished','منتهية'),fin)}</div>`; },
+ time(){ const out = S.att==='ready'||S.att==='failed', m = out?0:S.min;
+  return `<div class="page">${head(t('Time management','إدارة الوقت'))}<p style="color:var(--mute2)">${t('Today · Tue 8 Dec','اليوم · الثلاثاء 8 ديسمبر')}</p><div class="big">${t(`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`,`${Math.floor(m/60)} س ${String(m%60).padStart(2,'0')} د`)}</div><div class="meter"><i style="width:${Math.min(100,m/4.8)}%"></i></div>
+  <div class="grid2"><div><b>${out?'–':hmd(inAt())}</b><span>${t('Check-in','الدخول')}</span></div><div><b>${S.att==='done'?clock():'–'}</b><span>${t('Check-out','الخروج')}</span></div><div><b>${hm(Math.max(0,480-m))}</b><span>${t('Remaining','المتبقي')}</span></div><div><b dir="ltr">${(16.8+m/60).toFixed(1)} / 40</b><span>${t('Weekly working hours','ساعات العمل الأسبوعية')}</span></div></div>
+  <div class="wkbars">${[[84],[84],[m/4.8*.84,1],[0],[0]].map((b,i)=>`<div class="${b[1]?'n':''}"><i style="--h:${b[0]}px"></i>${T(DAYS[i]).slice(0,S.lang==='ar'?9:3)}</div>`).join('')}</div>
+  <p class="sub">${t('Services','الخدمات')}</p>${li('menu',t('Attendance overview','نظرة على الحضور'),t('This month','هذا الشهر'),'sheet:over')}${['adjust','remote','leave'].map(f=>li(FORMS[f].i,T(FORMS[f].n),t('New request','طلب جديد'),'sheet:form:'+f)).join('')}</div>`; },
+ cal: calPage,
+ high: () => channels(true),
+ search(){ return `<div class="page"><header><button class="back" data-a="closeLayer" aria-label="${t('Back','رجوع')}">${chev}</button><label class="fld" style="flex:1;margin:0;margin-inline-start:8px"><input id="q" type="search" autocomplete="off" aria-label="${S.ver==='23'?t('Search','بحث'):t('Search people','ابحث عن الأشخاص')}" placeholder="${S.ver==='23'?t('Search people, requests, events','ابحث عن أشخاص أو طلبات أو فعاليات'):t('Search people','ابحث عن الأشخاص')}"></label></header><div id="results">${results('')}</div></div>`; },
+ ai(){ return `<div class="page ${v11()?'ai11':''}">${v11()?`<header><span>${t('Musaed AI','مساعد الذكي')}</span></header>`:head(t('Musaed AI','مساعد الذكي'))}<div class="chat" id="chat">${chat()}</div></div><form class="ask ${v11()?'ask11':''}" id="ask"><input id="askq" autocomplete="off" aria-label="${t('Ask me anything','اسألني')}" placeholder="${t('Ask me anything…','اسألني أي شيء…')}"><button class="btn">${t('Send','إرسال')}</button></form>`; }
 };
-/* shared: collapsible sections and "show all" lists */
-const isOpen = (k, d) => k in S.sx ? S.sx[k] : d;
-const SX = (k, t, n, body, d = true) => { const o = isOpen(k, d); return `<section class="sx ${o ? 'open' : ''}"><button class="sx-h" data-act="sx" data-id="${k}" data-d="${d ? 1 : 0}" aria-expanded="${o}"><span>${t}${n != null ? `<em>${n}</em>` : ''}</span>${ic('chevD')}</button>${o ? `<div class="sx-b">${body}</div>` : ''}</section>`; };
-const MORE = (k, arr, n, fn, lab, end) => {
-  if (arr.length <= n) return arr.map(fn).join('');
-  const all = S.more[k], vis = all ? arr : end ? arr.slice(-n) : arr.slice(0, n);
-  const btn = `<button class="sx-more" data-act="more" data-id="${k}" aria-expanded="${!!all}">${all ? 'Show less' : lab.replace('#', arr.length - n).replace('%', arr.length)}</button>`;
-  return end ? btn + vis.map(fn).join('') : vis.map(fn).join('') + btn;
-};
-const ext = f => (f.split('.').pop() || '').toUpperCase().slice(0, 4);
-const attRow = ([f, z]) => `<button class="att-r" data-act="toast" data-msg="Opening ${esc(f)}"><span class="ft">${ext(f)}</span><span class="grow"><b>${esc(f)}</b><small>${esc(z)}</small></span>${ic('download')}</button>`;
-const curStep = r => (r.tl.find(x => x[1] === 'now' || x[1] === 'rej') || r.tl[r.tl.length - 1])[0];
-const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const dayS = d => `${d.getDate()} ${MON3[d.getMonth()]}`;
-const rngS = (d, n) => { const e = addD(d, n - 1); return n <= 1 ? dayS(d) : d.getMonth() === e.getMonth() ? `${d.getDate()}–${e.getDate()} ${MON3[e.getMonth()]}` : `${dayS(d)} – ${dayS(e)}`; };
-const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const teDiff = (t0, e) => {
-  const tv = tripV(t0), S0 = tv.S, Sd = addD(S0, e.sh), tot = e.L.reduce((a, l) => a + l.n, 0), E = addD(Sd, tot - 1), out = [];
-  if (e.sh) out.push(`Departure ${dayS(Sd)} (was ${dayS(S0)})`);
-  t0.legs.forEach((l, k) => { const m = e.L.find(x => x.o === k); if (!m) out.push(`${l[0]} removed`); else if (m.n !== l[2]) out.push(`${l[0]}: ${m.n} days (was ${l[2]})`); });
-  e.L.filter(x => x.o == null).forEach(x => out.push(`${x.c} added · ${x.n} days`));
-  if (E.getTime() !== tv.E.getTime()) out.push(`Return ${dayS(E)} (was ${dayS(tv.E)})`);
-  return out;
-};
-const tripV = t => {
-  const S0 = new Date(t.st[0], t.st[1], t.st[2]), tot = t.legs.reduce((a, l) => a + l[2], 0), multi = t.legs.length > 1;
-  let c = S0; const starts = t.legs.map(l => { const x = c; c = addD(c, l[2]); return x; });
-  return { ...t, S: S0, E: addD(S0, tot - 1), starts, multi, t: t.legs.map(l => l[0]).join(multi ? ' → ' : ' · '), code: multi ? 'multi' : t.legs[0][1],
-    kind: multi ? `Multi-city · ${t.legs.length} stops` : 'Single city', d: rngS(S0, tot), ret: dayS(addD(S0, tot - 1)),
-    stops: [['from', 'From Riyadh', '', ''], ...t.legs.map((l, k) => [String(k + 1), l[0], l[1], rngS(starts[k], l[2])]), ['end', 'Return to Riyadh', '', dayS(addD(S0, tot - 1))]] };
-};
-function reqRows(list, open) {
-  return list.map(r => `<div class="rq ${open === r.id ? 'open' : ''}"><button class="rqb" data-act="req" data-id="${r.id}" aria-expanded="${open === r.id}">
-      <span class="rt">${esc(r.t)}</span><span class="rs">${esc(r.s)}</span>
-      <span class="rm"><b>${esc(r.d)}</b><span class="step">${esc(curStep(r))}</span><span class="st ${r.st}">${esc(r.lab)}</span>${ic('chevD', 'chev')}</span></button>
-      ${open === r.id ? `<div class="tline fade-in">${r.tl.map(([n, c]) => `<div class="stp ${c}"><i></i>${esc(n)}</div>`).join('')}</div>` : ''}</div>`).join('');
-}
-function taskRows(list) {
-  if (!list.length) return `<div class="empty"><div class="ring">${ic('check')}</div><b>Nothing to approve</b>You’re all caught up.</div>`;
-  return list.map(t => `<div class="task" data-act="task" data-id="${t.id}" role="button" tabindex="0">
-    <div><span class="rt">${esc(t.t)}</span><span class="rs">${esc(t.s)}</span>
-      ${t.note ? `<span class="note">${esc(t.note)}</span>` : ''}
-      <div class="who">${esc(t.who)} · ${esc(t.ago)}</div></div>
-    <div class="acts"><small>Waiting for you</small>
-      <button class="ib no" data-act="rejask" data-id="${t.id}" aria-label="Reject">${ic('x')}</button>
-      <button class="ib ok" data-act="decide" data-id="${t.id}" data-v="1" aria-label="Approve">${ic('check')}</button></div></div>`).join('');
-}
-const WT = { leave: ['sun', 'Annual leave'], remote: ['laptop', 'Remote work'], overtime: ['clock', 'Overtime'], letter: ['file', 'Letter'], adjust: ['sliders', 'Attendance'], trip: ['plane', 'Business trip'], card: ['card', 'Business card'], policy: ['file', 'Policy'], cert: ['award', 'Profile'] };
-const typeOf = x => x.ty || (/leave/i.test(x.t) ? 'leave' : /remote/i.test(x.t) ? 'remote' : /overtime/i.test(x.t) ? 'overtime' : /trip/i.test(x.t) ? 'trip' : /attendance/i.test(x.t) ? 'adjust' : /card/i.test(x.t) ? 'card' : 'letter');
-const QUICK = { leave: 1, remote: 1, adjust: 1 };
-const isQuick = t => !!QUICK[typeOf(t)];
-const wlTasks = () => [...(S.persona === 'manager' ? S.tasks : []), ...S.todos];
-const wlAll = () => [...wlTasks().map(x => [x, 'tasks']), ...S.requests.map(x => [x, 'req'])];
-/* tasks come first, but both types always keep a place in a short list */
-const wlPick = n => { const T = wlTasks(), R = S.requests, a = Math.min(T.length, Math.max(n - R.length, Math.ceil(n / 2))); return wlAll().filter(([x, k]) => k === 'tasks' ? T.indexOf(x) < a : R.indexOf(x) < n - a); };
-/* worklist type label: pending task (needs your action) or request (you sent it) */
-const typeTag = k => `<span class="wty ${k === 'tasks' ? 't-task' : 't-req'}">${k === 'tasks' ? 'Pending task' : 'Ongoing request'}</span>`;
-const wlIc = (x, c = '') => `<span class="wr-ic ${c}">${ic(WT[typeOf(x)][0])}</span>`;
-const taskLab = t => isQuick(t) ? 'Waiting for you' : 'Needs review';
-function wlRow(x, k, sel) {
-  const on = sel === x.id;
-  if (k === 'req') return `<button class="wr ${on ? 'on' : ''}" data-act="wlopen" data-k="req" data-id="${x.id}">${wlIc(x)}${typeTag(k)}<span class="wr-tx"><b>${esc(x.t)}</b><small>${esc(x.ref || x.s)} · ${esc(x.d)}</small></span><span class="st ${x.st}">${esc(x.lab)}</span></button>`;
-  const inline = !x.todo && sel === undefined && isQuick(x);
-  return `<div class="wr ${on ? 'on' : ''}" role="button" tabindex="0" data-act="wlopen" data-k="tasks" data-id="${x.id}">${wlIc(x)}${typeTag(k)}<span class="wr-tx"><b>${esc(x.t)}</b><small>${esc(x.hint || `${x.who} · ${x.ago}`)}</small></span>${inline ? `<span class="wr-acts"><button class="ib no" data-act="rejask" data-id="${x.id}" aria-label="Reject">${ic('x')}</button><button class="ib ok" data-act="decide" data-id="${x.id}" data-v="1" aria-label="Approve">${ic('check')}</button></span>` : x.todo || isQuick(x) ? (sel === undefined ? `<span class="wr-go">${ic('chevR')}</span>` : '') : `<span class="st info">${taskLab(x)}</span>`}</div>`;
-}
-const wlEmpty = big => `<div class="wl-empty ${big ? 'big' : ''}"><b>You’re all caught up</b><small>Tasks that need you and requests you send, like leave or letters, show up here.</small><button class="btn-s" data-act="qa-open">${ic('plus')} New request</button></div>`;
-function worklist() {
-  const n = wlAll().length;
-  return `<section class="card wl" aria-label="Worklist">
-    <div class="ch"><h2>Worklist</h2></div>
-    <div class="wl-list">${n ? wlPick(4).map(([x, k]) => wlRow(x, k)).join('') : wlEmpty()}</div>
-    <button class="tm-foot" data-act="wlpage">${n > 4 ? `See all ${n}` : 'Open worklist'} ${ic('chevR')}</button>
-  </section>`;
-}
-const taskRef = x => x.ref || 'TSK-' + (2300 + S.tasks.indexOf(x));
-const reqRef = x => x.ref || 'REQ-' + (41000 + S.requests.indexOf(x) * 37);
-function wdFields(x, k) {
-  if (x.fields) return x.fields;
-  if (k === 'tasks') return [['Employee', x.who], ['Request', x.t], ['Details', x.s], ...(x.note ? [['Note', x.note]] : []), ['Submitted', x.ago]];
-  return [['Request', x.t], ['Details', x.s], ['Submitted', x.d], ['Status', x.lab]];
-}
-const STEPW = { done: 'Done', now: 'In progress', rej: 'Stopped', '': 'Next' };
-function wlDetail(k, x) {
-  if (!x) return `<div class="wd-none"><b>Nothing selected</b><small>Pick a request or task from the list to see its details here.</small></div>`;
-  const task = k === 'tasks', ty = typeOf(x), id = x.id;
-  const tl = x.tl || (task ? [['Submitted', 'done', x.ago], ['Manager approval', 'now', 'Waiting for you'], ['HR processing', '', 'Next'], ['Completed', '', '']] : [['Submitted', 'done', x.d], ['Review', x.st === 'progress' ? 'now' : 'done', ''], ['Completed', x.st === 'done' ? 'done' : '', '']]);
-  const chat = S.chats[id] = S.chats[id] || (x.chat || []).map(c => [...c]);
-  const hist = x.hist || tl.filter(t => t[1] === 'done' || t[1] === 'rej').map(t => [t[0], t[2] || '']);
-  const att = x.att || [], mode = S.wmode, F = wdFields(x, k);
-  const status = x.todo ? '' : task ? `<span class="st ${isQuick(x) ? 'progress' : 'info'}">${taskLab(x)}</span>` : `<span class="st ${x.st}">${esc(x.lab)}</span>`;
-  const info = `<div class="wd-kv">${F.filter(f => String(f[1]).length <= 48).map(([a, b]) => `<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join('')}</div>${F.filter(f => String(f[1]).length > 48).map(([a, b]) => `<div class="wd-long"><small>${esc(a)}</small><p>${esc(b)}</p></div>`).join('')}`;
-  const dk = id + ':d', desc = x.desc ? `<div class="wd-long"><small>Description</small><p class="${S.more[dk] || x.desc.length <= 220 ? '' : 'clamp'}">${esc(x.desc)}</p>${x.desc.length > 220 ? `<button class="sx-more" data-act="more" data-id="${dk}">${S.more[dk] ? 'Show less' : 'Read more'}</button>` : ''}</div>` : '';
-  const msg = ([w, i, t, tm]) => `<div class="wc ${w === 'You' ? 'me' : ''}">${av(w === 'You' ? D.user : { ini: i })}<div><b>${esc(w)}<small>${esc(tm)}</small></b><p>${esc(t)}</p></div></div>`;
-  const foot = !task ? '' : x.todo ? `<div class="wd-foot"><div class="wd-btns"><button class="btn ok" data-act="tododone" data-id="${id}">${ic('check')} ${esc(x.todo)}</button></div></div>` : `<div class="wd-foot">${mode ? `<div class="wd-cf"><label class="lab" for="wdCm">${mode === 'reject' ? 'Reason for rejecting' : `What should ${esc(x.who.split(' ')[0])} change?`}</label><textarea class="fld" id="wdCm" placeholder="${mode === 'reject' ? `Tell ${esc(x.who.split(' ')[0])} why, so they can fix it` : 'Say what to update before sending it again'}">${esc(S.wcm || '')}</textarea><div class="wd-btns"><button class="btn sec" data-act="wdcancel">Cancel</button><button class="btn ${mode === 'reject' ? 'rej' : ''}" data-act="wdsend" data-id="${id}" ${(S.wcm || '').trim() ? '' : 'disabled'}>${mode === 'reject' ? 'Reject request' : 'Return request'}</button></div></div>`
-      : `<div class="wd-btns"><button class="btn sec" data-act="wdmode" data-v="return">${ic('undo')} Return</button><button class="btn danger" data-act="wdmode" data-v="reject">${ic('x')} Reject</button><button class="btn ok" data-act="wdok" data-id="${id}">${ic('check')} Approve</button></div>`}</div>`;
-  return `<div class="wd-h"><div class="grow"><small class="wd-ty">${typeTag(k)}${esc(WT[ty][1])} · ${esc(task ? taskRef(x) : reqRef(x))}</small><h2>${esc(x.t)}</h2><span class="wd-who">${x.todo ? esc(x.hint) : task ? `${esc(x.who)} · sent ${esc(x.ago.toLowerCase())}` : `Sent ${esc(x.d.toLowerCase())}`}</span></div>${status}</div>
-    <div class="wd-body">
-      <div class="wd-main">
-        ${SX(id + ':i', x.todo ? 'Task information' : 'Request information', null, info + desc)}
-        ${SX(id + ':a', 'Attachments', att.length, att.length ? `<div class="att-l">${MORE(id + ':a', att, 3, attRow, 'Show all % files')}</div>` : '<p class="wd-mt">No attachments.</p>')}
-        ${SX(id + ':c', 'Discussion', chat.length, `<div class="wd-chat">${chat.length ? MORE(id + ':c', chat, 3, msg, 'Show # earlier messages', true) : `<p class="wd-mt">No messages yet. Ask a question about this ${x.todo ? 'task' : 'request'}.</p>`}</div>
-          <form class="wd-say" id="wdSay" data-id="${id}"><input class="fld" id="wdIn" placeholder="Write a message" autocomplete="off" maxlength="280" aria-label="Write a message"><button class="btn-s" type="submit">Send</button></form>`)}
-      </div>
-      <aside class="wd-rail">
-        <section><h3>Progress</h3><ol class="wd-steps">${tl.map(([n, c, w]) => `<li class="${c}"><i></i><span><b>${esc(n)}</b><small>${esc(w || STEPW[c])}</small></span></li>`).join('')}</ol></section>
-        <section><h3>Activity</h3><div class="wd-hist">${MORE(id + ':h', hist.slice().reverse(), 4, ([a, b]) => `<div class="wh"><i></i><span><b>${esc(a)}</b><small>${esc(b)}</small></span></div>`, 'Show # older')}</div></section>
-      </aside>
-    </div>
-    ${foot}`;
-}
-function wlPage() {
-  const all = wlAll(), cur = (S.wsel && all.find(([x, k]) => k === S.wsel.k && x.id === S.wsel.id)) || all[0];
-  if (cur) S.wsel = { k: cur[1], id: cur[0].id };
-  return `<div class="wrap wlp">
-    <aside class="card wlp-l" aria-label="Tasks and requests">
-      <div class="ch"><h2>All items <em class="ch-n">${all.length}</em></h2></div>
-      <div class="wlp-list">${all.length ? all.map(([x, k]) => wlRow(x, k, cur[1] === k && cur[0].id === x.id ? x.id : null)).join('') : wlEmpty(1)}</div>
-    </aside>
-    <section class="card wlp-r" aria-live="polite">${cur ? wlDetail(cur[1], cur[0]) : wlDetail()}</section>
-  </div>`;
-}
-function doneTodo(id) {
-  const t = S.todos.find(x => x.id === id); if (!t) return;
-  const at = S.todos.indexOf(t);
-  S.todos = S.todos.filter(x => x !== t); S.wsel = null;
-  toast(t.ok, () => { S.todos.splice(at, 0, t); S.wsel = { k: 'tasks', id }; render(); });
-  render();
-}
-function decideTask(id, how) {
-  const t = S.tasks.find(x => x.id === id); if (!t) return;
-  const at = S.tasks.indexOf(t), rec = { t: t.t, who: t.who, ok: how === 'ok' };
-  (S.handled = S.handled || []).unshift(rec);
-  S.tasks = S.tasks.filter(x => x !== t); S.wmode = null; S.wcm = '';
-  const nx = S.tasks[at] || S.tasks[at - 1]; S.wsel = nx ? { k: 'tasks', id: nx.id } : null;
-  toast(`${how === 'ok' ? 'Approved' : how === 'reject' ? 'Rejected' : 'Returned'} · ${t.who} will be told`, () => { S.tasks.splice(at, 0, t); S.handled = S.handled.filter(x => x !== rec); S.wsel = { k: 'tasks', id: t.id }; render(); toast('Decision undone'); });
-  render();
-}
-function quickCard(wide) {
-  return `<section class="card qa-card ${wide ? 'wide' : ''}" aria-label="Quick actions">
-    <div class="ch"><h2>Quick actions</h2></div>
-    <div class="qa">${quickList().map(k => { const q = D.quick[k]; return `<button class="press" data-act="form" data-id="${q[3]}"><i>${ic(q[1])}</i><b>${esc(q[0])}</b><small>${esc(q[2])}</small></button>`; }).join('')}</div>
-  </section>`;
-}
-const phoneOf = p => (p.rows.find(r => r[0] === 'Phone') || [])[1] || '';
-const TS = [['office', 'In office', '#4F008C'], ['remote', 'Remote', '#A54EE1'], ['leave', 'Annual leave', '#FF375E'], ['trip', 'Business trip', '#FF6A39']];
-const TEAMS = {
-  mixed: ['Mixed day', { office: 10, remote: 2, leave: 1, trip: 1 }],
-  office: ['Everyone in the office', { office: 14 }],
-  remote: ['Everyone remote', { remote: 14 }],
-  hybrid: ['Half office, half remote', { office: 7, remote: 7 }],
-  leave: ['Many on annual leave', { office: 6, remote: 2, leave: 6 }],
-  away: ['Many away', { office: 5, remote: 2, leave: 5, trip: 2 }]
-};
-function roster() {
-  const T = D.team, ppl = [[T.leave.ini, T.leave.n, T.leave.r], [T.onTrip.ini, T.onTrip.n, T.onTrip.r], ...T.remote.map(x => x.slice(0, 3)), ...T.office.map(x => x.slice(0, 3))];
-  const c = TEAMS[S.team][1], pref = { leave: ['MA'], trip: ['KS'], remote: ['NQ', 'OH'] }, used = new Set(), out = [];
-  ['leave', 'trip', 'remote', 'office'].forEach(k => {
-    let n = c[k] || 0; const take = p => { used.add(p[0]); out.push({ ini: p[0], n: p[1], r: p[2], k }); n--; };
-    (pref[k] || []).forEach(i => { const p = ppl.find(x => x[0] === i); if (n > 0 && p && !used.has(i)) take(p); });
-    ppl.forEach(p => { if (n > 0 && !used.has(p[0])) take(p); });
-  });
-  return out;
-}
-const delOf = (p, all) => {
-  if (p.ini === 'MA') return D.team.delegate; if (p.ini === 'KS') return D.team.tripDelegate;
-  const w = all.filter(x => x.k === 'office' || x.k === 'remote'), d = w[p.n.length % Math.max(1, w.length)];
-  return d ? { ini: d.ini, n: d.n, r: d.r, rows: [['Covering for', p.n], ['Period', 'Today'], ['Phone', `+966 55 ${300 + p.n.length * 7} ${1000 + p.n.length * 13}`]] } : null;
-};
-const AWT = { leave: ['Annual leave', 'leave'], trip: ['Business trip', 'warn'] };
-const awayRow = (p, dl) => `<div class="aw-row">
-      <button class="aw-p" data-act="team" data-id="${p.k}">${av(p)}<span class="t"><b>${esc(p.n)}</b><small>${esc(p.r)}</small></span><span class="tag ${AWT[p.k][1]}">${AWT[p.k][0]}</span></button>
-      ${dl ? `<div class="aw-d"><span class="aw-l">Delegate</span><button class="aw-dn" data-act="team" data-id="${p.k}">${av(dl)}<span class="aw-dt"><b>${esc(dl.n)}</b>${phoneOf(dl) ? `<small>${esc(phoneOf(dl))}</small>` : ''}</span></button>
-        <span class="aw-ib"><button class="ib" data-act="contact" data-id="call" data-n="${esc(dl.n)}" data-p="${esc(phoneOf(dl))}" aria-label="Call ${esc(dl.n)}">${ic('phone')}</button><button class="ib" data-act="contact" data-id="msg" data-n="${esc(dl.n)}" aria-label="Message ${esc(dl.n)}">${ic('chat')}</button></span></div>` : `<div class="aw-d"><span class="aw-l">No delegate set</span></div>`}</div>`;
-function teamCard() {
-  const R = roster(), cnt = k => R.filter(p => p.k === k).length, tot = R.length, avail = cnt('office') + cnt('remote');
-  const away = R.filter(p => AWT[p.k]), sorted = TS.flatMap(t => R.filter(p => p.k === t[0]));
-  return `<section class="card team" aria-label="Team today">
-    <div class="ch"><h2>Team today</h2><button class="lnk" data-act="team" data-id="office">${tot} members ${ic('chevR')}</button></div>
-    <div class="team-b">
-      <div class="tt-l">
-        <div class="tt-sum"><b>${avail}</b><span>of ${tot} working today</span><em>${Math.round(avail / tot * 100)}%</em></div>
-        <div class="tt-bar" aria-hidden="true">${TS.map(([k, l, c]) => cnt(k) ? `<i style="flex:${cnt(k)};background:${c}"></i>` : '').join('')}</div>
-        <div class="tt-grid" role="img" aria-label="${TS.map(t => `${cnt(t[0])} ${t[1].toLowerCase()}`).join(', ')}">${sorted.map(p => `<i class="tt-c k-${p.k}" title="${esc(p.n)} · ${esc(TS.find(t => t[0] === p.k)[1])}">${esc(p.ini)}</i>`).join('')}</div>
-        <div class="tt-leg">${TS.map(([k, l, c]) => { const n = cnt(k); return `<button class="${n ? '' : 'zero'}" data-act="team" data-id="${k}" ${n ? '' : 'disabled'}><i style="background:${c}"></i><span>${l}</span><b>${n}</b></button>`; }).join('')}</div>
-      </div>
-      <div class="tt-r"><p class="oh">Away today · ${away.length}</p>
-        ${away.length ? `<div class="aw">${away.slice(0, 3).map(p => awayRow(p, delOf(p, R))).join('')}</div>${away.length > 3 ? `<button class="lnk tt-more" data-act="team" data-id="${away[3].k}">${away.length - 3} more away ${ic('chevR')}</button>` : ''}`
-        : `<div class="tt-none"><b>Everyone is working today</b><small>${cnt('office') === tot ? 'The whole team is in the office.' : cnt('remote') === tot ? 'The whole team is working remotely.' : `${cnt('office')} in the office and ${cnt('remote')} remote.`}</small></div>`}</div>
-    </div>
-  </section>`;
-}
-const contentRow = c => `<button class="crow" data-act="contentItem" data-i="${S.content.indexOf(c)}"><span class="th" style="${c.img ? `background-image:url(${IMG(c.img)})` : ''}">${c.img ? '' : ic('poll')}</span><span><span class="rt">${esc(c.t)}</span><span class="rs">${esc(c.m)}</span></span><span class="badge ${c.st}">${c.st === 'live' ? 'Live' : c.st === 'scheduled' ? 'Scheduled' : 'Draft'}</span></button>`;
-function studioCard() {
-  const f = S.stab || 'live', cnt = k => S.content.filter(c => c.st === k).length, list = S.content.filter(c => c.st === f);
-  const L = { live: 'Live', scheduled: 'Scheduled', draft: 'Drafts' };
-  return `<section class="card studio" aria-label="Comms studio">
-    <div class="ch"><h2>Comms studio</h2><button class="lnk" data-act="insights">Insights ${ic('chevR')}</button></div>
-    <div class="studio-g">
-      <div class="sg-col">
-        <div class="sub-h"><h3>Your content</h3><div class="wlseg sm" role="tablist">${Object.entries(L).map(([k, l]) => `<button role="tab" aria-selected="${f === k}" class="${f === k ? 'on' : ''}" data-act="stab" data-id="${k}">${l}<em>${cnt(k)}</em></button>`).join('')}</div><button class="lnk" data-act="content">See all ${S.content.length}</button></div>
-        <div class="sg-list">${list.slice(0, 4).map(contentRow).join('') || `<div class="tc-empty"><b>No ${L[f].toLowerCase()} content</b><small>${f === 'draft' ? 'Drafts you save show up here.' : f === 'scheduled' ? 'Schedule a story to publish it later.' : 'Publish a story, poll or event to reach your audience.'}</small></div>`}</div>
-        ${list.length > 4 ? `<button class="sx-more" data-act="content">See ${list.length - 4} more ${L[f].toLowerCase()}</button>` : ''}
-      </div>
-      <div class="sg-col">
-        <div class="sub-h"><h3>Create</h3></div>
-        <div class="create">${[['story', 'sparkle', 'Announcement', 'Story for all employees'], ['recog', 'heart', 'Recognition', 'Thank a person or team'], ['poll', 'poll', 'Poll', 'Ask a quick question'], ['event', 'cal', 'Event', 'Add to the calendar']].map(([k, i, l, d]) => `<button data-act="compose" data-id="${k}"><span class="cr-ic">${ic(i)}</span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>
-      </div>
-    </div>
-  </section>`;
+const QS = [['How much leave do I have?','كم رصيد إجازاتي؟'],['Check me in','سجّل دخولي'],['I need a salary certificate','أحتاج شهادة راتب'],['Find a free room','ابحث عن قاعة متاحة']];
+const chat = () => D.chat.length ? D.chat.map(m=>`<p class="${m[0]}">${esc(m[1])}</p>`).join('') : `<img src="img/ai.jpg" alt=""><h2>${t("What's happening today?",'كيف أساعدك اليوم؟')}</h2>${QS.map((q,i)=>`<button class="btn line" data-a="ask:${i}">${T(q)}</button>`).join('')}`;
+function results(q){
+ q = q.trim().toLowerCase(); const hit = a => !q || a.some(s=>s.toLowerCase().includes(q));
+ const p = PEOPLE.filter(p=>hit([...p[1],...p[2]])).map(p=>person(p)).join(''),
+  f = Object.entries(FORMS).filter(([,v])=>hit(v.n)).map(([k,v])=>li(v.i,T(v.n),t('Request','طلب'),'sheet:form:'+k)).join(''),
+  e = EVENTS.map((e,i)=>[e,i]).filter(([e])=>hit(e.n)).map(([e,i])=>li('cal',T(e.n),evDate(e),'event:'+i)).join('');
+ const g = (n,h) => h?`<p class="sub">${n}</p>${h}`:'';
+ if(S.ver!=='23') return p ? `<div class="ponly">${p}</div>` : `<p class="empty">${t('No people found. Try another name.','لا يوجد أشخاص بهذا الاسم. جرّب اسمًا آخر.')}</p>`;
+ return g(t('People','الأشخاص'),p)+g(t('Requests','الطلبات'),f)+g(t('Events','الفعاليات'),e) || `<p class="empty">${t('No results. Try a name or a request.','لا توجد نتائج. جرّب اسمًا أو نوع طلب.')}</p>`;
 }
 
-/* calendar data */
-const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-function monthEvents(y, m) {
-  const f = S.cal.f, out = [];
-  if (f !== 'hol' && y === 2026 && m === 11) D.events.forEach(e => out.push({ ...e, kind: 'co' }));
-  if (f !== 'co') D.holidays.forEach(h => { if (y === 2027 && h.mon === m) out.push({ ...h, kind: 'hol', wd: new Date(2027, m, h.day).toLocaleDateString('en-GB', { weekday: 'short' }) }); });
-  return out.sort((a, b) => a.day - b.day);
-}
-function upcoming() {
-  const f = S.cal.f, all = [];
-  if (f !== 'hol') D.events.forEach(e => all.push({ ...e, kind: 'co', k: 2026 * 400 + 11 * 32 + e.day }));
-  if (f !== 'co') D.holidays.forEach(h => all.push({ ...h, kind: 'hol', k: 2027 * 400 + h.mon * 32 + h.day }));
-  return all.sort((a, b) => a.k - b.k);
-}
-const evCard = e => { const hol = e.kind === 'hol', ol = e.loc === 'Online';
-  const meta = hol ? `<span>${ic('globe')}Nationwide</span>` : e.loc ? `<span>${ic(ol ? 'globe' : 'pin')}${esc(e.loc)}</span>` : '';
-  return `<button class="evc ${hol ? 'hol' : ''}" data-act="${hol ? 'holiday' : 'event'}" data-id="${e.id}"><span class="dt"><b>${e.day}</b><small>${hol ? MON[e.mon].slice(0, 3).toUpperCase() : 'DEC'}</small></span><span class="sep"></span><span class="bd"><b>${esc(e.t)}</b><span class="mt">${meta}</span></span><span class="etag">${hol ? 'Holiday' : 'Event'}</span></button>`; };
-const evBtn = e => `<button class="ev ${e.kind === 'hol' ? 'hol' : ''}" data-act="${e.kind === 'hol' ? 'holiday' : 'event'}" data-id="${e.id}"><span class="n">${e.day}<small>${e.kind === 'hol' ? MON[e.mon].slice(0, 3).toUpperCase() : 'DEC'}</small></span><span class="sep"></span><span><b>${esc(e.t)}</b><span>${e.kind === 'hol' ? esc(e.hijri) : `${esc(e.wd)} · ${esc(e.loc)} · ${esc(e.time)}`}</span></span></button>`;
-const filterChips = () => `<div class="fchips">${[['all', 'All'], ['hol', 'Public Holidays'], ['co', 'Company Events']].map(([k, l]) => `<button class="${S.cal.f === k ? 'on' : ''} ${k}" data-act="calf" data-f="${k}">${k !== 'all' ? '<i></i>' : ''}${l}</button>`).join('')}</div>`;
-function eventsCard() {
-  const co = D.events.map(e => ({ ...e, kind: 'co' })).slice(0, 4), ho = D.holidays.map(h => ({ ...h, kind: 'hol' })).slice(0, 2), list = [...co, ...ho];
-  return `<section class="card evs" id="events" aria-label="Upcoming events">
-    <div class="ch"><h2>Upcoming events</h2><span style="display:flex;gap:10px;align-items:center">${S.persona === 'hr' ? `<button class="lnk" data-act="compose" data-id="event">${ic('plus')} Create event</button>` : ''}<button class="calpill" data-act="calendar">Calendar ${ic('cal')}</button></span></div>
-    <div class="evg">${list.map(evCard).join('')}</div>
-  </section>`;
-}
-function monthGrid() {
-  const { y, m, view, sel, r0, r1 } = S.cal, start = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate(), prevDim = new Date(y, m, 0).getDate();
-  const ev = monthEvents(y, m), cells = [], weeks = Math.ceil((start + dim) / 7);
-  for (let i = 0; i < weeks * 7; i++) {
-    const d = i - start + 1;
-    if (d < 1 || d > dim) { cells.push(`<div class="d out">${d < 1 ? prevDim + d : d - dim}</div>`); continue; }
-    const es = ev.filter(e => e.day === d), today = y === 2026 && m === 11 && d === 8;
-    const inr = view === 'range' && d >= Math.min(r0, r1) && d <= Math.max(r0, r1);
-    cells.push(`<button class="d ${today ? 'today' : ''} ${view === 'month' && sel === d ? 'sel' : ''} ${inr ? 'inr' : ''}" data-act="day" data-d="${d}" aria-label="${d} ${MON[m]}${es.length ? ', ' + es.length + ' events' : ''}">${d}<div class="bars">${es.map(e => `<i class="${e.kind === 'hol' ? 'h' : ''}"></i>`).join('')}</div></button>`);
-  }
-  return `<div class="month">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => `<div class="wd">${w}</div>`).join('')}${cells.join('')}</div>`;
-}
-function yearGrid() {
-  const months = []; for (let i = 0; i < 12; i++) { const m = (11 + i) % 12, y = i ? 2027 : 2026; months.push([y, m]); }
-  return `<div class="year">${months.map(([y, m]) => { const n = monthEvents(y, m).length; return `<button class="${y === 2026 && m === 11 ? 'cur' : ''}" data-act="gomonth" data-y="${y}" data-m="${m}"><b>${MON[m]}</b><small>${y} · ${n ? n + ' event' + (n > 1 ? 's' : '') : 'No events'}</small></button>`; }).join('')}</div>`;
-}
-const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const hijriOf = d => d.toLocaleDateString('en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
-const isTodayD = (y, m, d) => y === 2026 && m === 11 && d === 8;
-const tLabel = t => { const [h, m] = t.split(':').map(Number), f = (h, m) => `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`; return `${f(h, m)} – ${f((h + 1) % 24, m)}`; };
-const dayEvents = (y, m, d) => monthEvents(y, m).filter(e => e.day === d);
-const kindMap = (y, m) => { const o = {}; monthEvents(y, m).forEach(e => { if (!o[e.day]) o[e.day] = e.kind; }); return o; };
-const evCal = (id, act, da) => S.evCal === id
-  ? `<div class="sec ev-cal" id="evcal"><div class="sub-h"><h3>Calendar</h3><button class="sx-more" data-act="evcalx">Hide calendar</button></div>${calendarBody()}</div>`
-  : `<div class="sec"><button class="btn-s sec ev-calb" data-act="evcal" data-k="${act}" data-id="${id}" ${da}>${ic('cal')} View in calendar</button></div>`;
-function calendarBody() {
-  const c = S.cal, v = c.view;
-  const atToday = v === 'day' ? isTodayD(c.y, c.m, c.sel) : v === 'month' ? (c.y === 2026 && c.m === 11) : c.y === 2026;
-  const bar = `<div class="cv-bar"><div class="cv-seg">${[['day', 'Day'], ['month', 'Month'], ['year', 'Year']].map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-act="calview" data-id="${k}">${l}</button>`).join('')}</div>
-    <div class="cv-nav"><button data-act="mstep" data-v="-1" aria-label="Previous">${ic('chevL')}</button><button class="cv-today ${atToday ? 'off' : ''}" data-act="caltoday">Today</button><button data-act="mstep" data-v="1" aria-label="Next">${ic('chevR')}</button></div></div>`;
-  if (v === 'year') {
-    return bar + `<div class="cv-year"><h4>${c.y}</h4><div class="cv-ygrid">${MON.map((mn, m) => {
-      const st = new Date(c.y, m, 1).getDay(), dim = new Date(c.y, m + 1, 0).getDate(), km = kindMap(c.y, m);
-      let g = '<i></i>'.repeat(st);
-      for (let d = 1; d <= dim; d++) g += `<i class="${isTodayD(c.y, m, d) ? 'tdy' : km[d] === 'hol' ? 'h' : km[d] ? 'co' : ''}">${d}</i>`;
-      return `<button class="cv-ym ${c.y === 2026 && m === 11 ? 'cur' : ''}" data-act="gomonth" data-y="${c.y}" data-m="${m}"><b>${mn.slice(0, 3)}</b><span class="cv-ymg">${g}</span></button>`;
-    }).join('')}</div></div>`;
-  }
-  if (v === 'month') {
-    const st = new Date(c.y, c.m, 1).getDay(), dim = new Date(c.y, c.m + 1, 0).getDate(), km = kindMap(c.y, c.m), ev = monthEvents(c.y, c.m);
-    let g = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(w => `<small>${w}</small>`).join('') + '<span></span>'.repeat(st);
-    for (let d = 1; d <= dim; d++) { const wd = (st + d - 1) % 7; g += `<button class="${isTodayD(c.y, c.m, d) ? 'tdy' : ''} ${c.sel === d ? 'sel' : ''} ${wd > 4 ? 'we' : ''}" data-act="calday" data-y="${c.y}" data-m="${c.m}" data-d="${d}" aria-label="${d} ${MON[c.m]}${km[d] ? ', has events' : ''}"><span>${d}</span><i class="${km[d] === 'hol' ? 'h' : km[d] ? '' : 'no'}"></i></button>`; }
-    return bar + `<h4 class="cv-mt">${MON[c.m]} <small>${c.y}</small></h4><div class="cv-mgrid">${g}</div>
-      <h5 class="cv-mh">Events in ${MON[c.m]} ${c.y} · ${ev.length}</h5>
-      <div class="cv-ml">${ev.map(e => { const d = new Date(c.y, c.m, e.day); return `<button data-act="calday" data-y="${c.y}" data-m="${c.m}" data-d="${e.day}" data-ev="${e.id}"><i class="${e.kind === 'hol' ? 'h' : ''}"></i><b>${esc(e.t)}</b><small>${WD[d.getDay()].slice(0, 3)}, ${e.day} ${MON[c.m].slice(0, 3)} ${c.y}</small></button>`; }).join('') || '<p class="cv-empty">No events this month.</p>'}</div>`;
-  }
-  const d = c.sel || 1, dt = new Date(c.y, c.m, d), ws = addD(dt, -dt.getDay());
-  const week = [...Array(7)].map((_, k) => addD(ws, k));
-  const evs = dayEvents(c.y, c.m, d), timed = evs.filter(e => e.kind === 'co'), allday = evs.filter(e => e.kind === 'hol');
-  const hrs = timed.map(e => +e.time.split(':')[0]), h0 = Math.min(7, ...hrs), h1 = Math.max(18, ...hrs.map(h => h + 2)), H = 36;
-  const sel = evs.find(e => e.id === c.ev) || evs[0];
-  const strip = `<button class="cv-back" data-act="calview" data-id="month">${ic('chevL')}${MON[c.m]}</button>
-    <div class="cv-week">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(w => `<small>${w}</small>`).join('')}${week.map(x => { const y = x.getFullYear(), m = x.getMonth(), n = x.getDate(), k = kindMap(y, m)[n];
-      return `<button class="${n === d && m === c.m ? 'on' : ''} ${isTodayD(y, m, n) ? 'tdy' : ''} ${m !== c.m ? 'out' : ''}" data-act="calday" data-y="${y}" data-m="${m}" data-d="${n}"><span>${n}</span><i class="${k === 'hol' ? 'h' : k ? '' : 'no'}"></i></button>`; }).join('')}</div>
-    <div class="cv-dayhead"><b>${WD[dt.getDay()]}, ${d} ${MON[c.m]} ${c.y}</b><small>${hijriOf(dt)}</small></div>`;
-  const tl = allday.map(h => `<button class="cv-allday ${sel && sel.id === h.id ? 'on' : ''}" data-act="calev" data-id="${h.id}"><small>All day</small><b>${esc(h.t)}</b></button>`).join('') +
-    `<div class="cv-tl" style="height:${(h1 - h0) * H + 12}px">${[...Array(h1 - h0 + 1)].map((_, k) => { const h = h0 + k; return `<div class="cv-hr" style="top:${k * H}px"><span>${h === 12 ? '<em>Midday</em>' : `${h % 12 || 12}<small>${h < 12 ? 'am' : 'pm'}</small>`}</span><i></i></div>`; }).join('')}
-      ${isTodayD(c.y, c.m, d) ? `<div class="cv-now" style="top:${(nowMin() / 60 - h0) * H}px"></div>` : ''}
-      ${timed.map(e => { const [h, mm] = e.time.split(':').map(Number); return `<button class="cv-ev ${sel && sel.id === e.id ? 'on' : ''}" data-act="calev" data-id="${e.id}" style="top:${(h + mm / 60 - h0) * H + 1}px;height:${H - 2}px"><b>${esc(e.t)}</b><small>${tLabel(e.time)} · ${esc(e.loc)}</small></button>`; }).join('')}</div>`;
-  const det = sel ? `<div class="cv-det"><div class="cv-box"><div class="cv-r1"><b>${esc(sel.t)}</b><span class="cv-tag ${sel.kind === 'hol' ? 'h' : ''}"><i></i>${sel.kind === 'hol' ? 'Public holiday' : 'Company event'}</span></div><div class="cv-r2">${sel.kind === 'hol' ? esc(sel.hijri) : esc(sel.loc)}</div></div>
-      <div class="cv-box cv-when"><span>${esc(sel.full)}</span><b>${sel.kind === 'hol' ? 'All day' : tLabel(sel.time)}</b></div>
-</div>`
-    : '<p class="cv-empty">No events on this day.</p>';
-  return bar + strip + tl + det;
-}
-function leader() {
-  const l = D.leaders[S.lead];
-  return `<section class="lead" aria-label="Leadership corner"><span class="k">Leadership corner</span><img src="${IMG(l.img)}" alt="${esc(l.n)}">
-      <div class="tx"><q>${esc(l.q)}</q><div class="by"><b>${esc(l.n)}</b>${esc(l.r)}</div></div>
-      <div class="nav2"><button data-act="lead" data-v="-1" aria-label="Previous">${ic('chevL')}</button>${S.lead + 1} / ${D.leaders.length}<button data-act="lead" data-v="1" aria-label="Next">${ic('chevR')}</button></div></section>`;
-}
-function render() {
-  const p = S.persona, pg = S.page;
-  let h = hero();
-  if (pg === 'ai') h += aiPage();
-  else if (pg === 'time') h += timePage();
-  else if (pg === 'worklist') h += wlPage();
-  else if (pg === 'about') h += aboutPage();
-  else {
-    h += '<div class="wrap home">';
-    h += `<div class="row r1">${p === 'exec' ? timeCard() : attCard()}${worklist()}</div>`;
-    h += (p === 'manager' || p === 'exec') && isOn('team') ? teamCard() : p === 'hr' && isOn('studio') ? studioCard() : '';
-    if (isOn('calendar')) h += eventsCard();
-    h += '</div>';
-  }
-  $('#app').innerHTML = h;
-  updBadge(); navOn(pageNav()); renderDemo(); hdrSync(); topSync();
-  document.title = `Jusur | ${pg === 'home' ? 'Home' : PAGE_T[pg]}`;
-}
-const calRefresh = () => { render(); const k = stack.length && stack[stack.length - 1][0]; if (k === 'calendar' || ((k === 'event' || k === 'holiday') && S.evCal)) redraw(1); };
-setInterval(() => { const t = $('#timer'); if (t && S.att.st === 'in') t.textContent = hms(worked()); const c = $('#clock'); if (c) c.textContent = hm(nowMin()); }, 1000);
-
-/* fingerprint: press and hold to check in or out */
-let holdT = null, holdP = 0;
-const holdStart = e => {
-  const b = e.target.closest('#fpb'); if (!b || b.disabled || holdP) return;
-  e.preventDefault(); b.classList.remove('drain'); b.classList.add('hold');
-  const out = S.att.st === 'out', t = $('#fpt'), s0 = $('#fps');
-  if (t) t.textContent = 'Keep holding…'; if (s0) s0.textContent = 'Release to cancel';
-  holdT = setTimeout(() => {
-    holdT = null; holdP = 1; b.classList.add('proc');
-    if (t) t.textContent = out ? 'Checking you in…' : 'Checking you out…'; if (s0) s0.textContent = 'Confirming your location';
-    setTimeout(() => { holdP = 0; S.fpOk = 1; A.punch(); setTimeout(() => { S.fpOk = 0; if (S.page === 'home') render(); }, 1800); }, 800);
-  }, 2000);
+/* ---------- sheets ---------- */
+let filt = 'all', chips = {};
+const noteText = n => { if(n.k!=='task') return [v26()&&n.k==='news'?['New weekly edition','العدد الأسبوعي الجديد']:n.n,n.d,n.p,n.c]; const c = W().tasks[0]; return [c.n, c.who?[0,1].map(i=>c.who[i]+' · '+c.d[i]):c.d, c.st==='rej'?['Rejected','مرفوض']:c.wait?['Approved','معتمد']:c.st?['Done','منجزة']:n.p, c.st==='rej'?'r':c.st?'h':n.c]; };
+/* Line icons for the profile sheet */
+const LN = Object.fromEntries(Object.entries({
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path class="c" d="M12 3.200C7 8.500 7 15.500 12 20.800C17 15.500 17 8.500 12 3.200z"/>',
+ moon:'<path d="M20.500 14.500A9 9 0 0 1 9.500 3.500a9 9 0 1 0 11 11z"/><circle class="c" cx="17" cy="6.500" r="2"/>',
+ sun:'<path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/><circle class="c" cx="12" cy="12" r="4"/>',
+ sliders:'<path d="M3 6h11M18 6h3M3 12h4M11 12h10M3 18h12M19 18h2M16 4v4M9 10v4M17 16v4"/>',
+ file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+ bell:'<path d="M6 16.500V10.500a6 6 0 0 1 12 0v6M3.500 16.500h17M12 4.500V2.500"/><path class="c" d="M9.500 20h5"/>',
+ face:'<path d="M3.500 8V3.500H8M16 3.500h4.500V8M20.500 16v4.500H16M8 20.500H3.500V16"/><path class="c" d="M9 8.500v2M15 8.500v2M12.200 8.500v4.500h-1.200M8.500 15.500c2 1.700 5 1.700 7 0"/>',
+ finger:'<path d="M6.300 4.700C8 3.500 9.900 2.900 12 2.900s4 .6 5.700 1.800M3.400 9.800C5.100 7.100 8.300 5.900 12 5.900s6.900 1.200 8.600 3.900M4.700 18c1.200-1.700 1.700-3.400 1.700-5.200C6.400 10.400 8.900 9 12 9s5.600 1.400 5.600 3.800c0 2.300 0 4.300-.7 6.700"/><path class="c" d="M7.700 20.900c1.400-2.200 2-4.700 2-7.600 0-.8 1-1.300 2.300-1.300s2.300.5 2.300 1.300c0 3-.5 5.600-1.700 8.200"/>',
+ pin:'<path d="M12 21.500C16.800 16.500 19 13 19 9.700a7 7 0 0 0-14 0C5 13 7.200 16.500 12 21.500z"/><circle class="c" cx="12" cy="9.700" r="2.500"/>',
+ head:'<path d="M4 13.500V11.500a8 8 0 0 1 16 0v2M4 13h3.500v6H4zM20 13h-3.500v6H20z"/><path class="c" d="M18.300 19v2.500H13.500"/><circle class="c" cx="12" cy="21.300" r="1.200"/>',
+ lock:'<path d="M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/>'
+}).map(([k,v])=>[k,`<svg class="ln" viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
+/* Sections that can be switched off, by role. Changes wait in draft until Save */
+let draft = {}, outT = 0;
+const onOff = v => v?t('Enabled','مفعّل'):t('Off','متوقف'), onSw = v => v?t('On','مفعّل'):t('Off','متوقف');
+const extras = () => [...(S.role==='mgr'||S.role==='lead'?[['team',t('Team today','الفريق اليوم')]]:[]),...(S.role==='hr'?[['studio',t('Comms studio','استوديو التواصل')]]:[]),['events',t('Upcoming events','الفعاليات القادمة')]];
+/* Light, or one of two dark looks: Purple, and Black with the mystc colours */
+const THEMES = [['light',['Light','فاتح'],['Default','الافتراضي'],'#f8f8f9','#4f008c','#fff','#fff'],['purple',['Purple','بنفسجي'],['Dark','داكن'],'#230846','#4f008c','#2f0c5e','#2f0c5e'],['black',['Black','أسود'],['Dark','داكن'],'#101418','#29005a','#1d252d','#1d252d']];
+const theme = () => S.dark ? S.shade==='black'?'black':'purple' : 'light', themeName = () => T(THEMES.find(x=>x[0]===theme())[S.dark?1:2]);
+const SHEETS = {
+ theme(){ return [t('Theme','المظهر'),`<div class="thm" role="radiogroup" aria-label="${t('Theme','المظهر')}">${THEMES.map(x=>`<button role="radio" aria-checked="${theme()===x[0]}" data-a="theme:${x[0]}"><i style="--a:${x[3]};--b:${x[4]};--d:${x[5]};--e:${x[6]}"><u></u></i><b>${T(x[1])}</b><small>${T(x[2])}</small></button>`).join('')}</div>`]; },
+ notes(){ const list = S.notif==='none'?[]:D.notes.filter(n=>filt==='all'||n.k===filt);
+  return [t('Notifications','الإشعارات'),`${strip([['bell2',t('All','الكل'),'filt:all'],['assessment',t('Tasks','المهام'),'filt:task'],['document',t('Requests','الطلبات'),'filt:req'],['news2',t('News','الأخبار'),'filt:news']],['all','task','req','news'].indexOf(filt),{id:'notes',label:t('Filter','تصفية')})}
+  ${list.length?`<div class="sh" style="margin:0"><span>${unread()} ${t('unread','غير مقروء')}</span><button class="link" data-a="readAll">${t('Mark all as read','تعليم الكل كمقروء')}</button></div>${list.map(n=>`<button class="li ${n.un?'un':''}" data-a="note:${D.notes.indexOf(n)}"><span class="sq">${ic(n.i)}</span><div><b>${T(noteText(n)[0])}</b><span>${T(noteText(n)[1])}</span></div><span class="pill ${noteText(n)[3]}">${T(noteText(n)[2])}</span>${n.un?'<i class="new"></i>':''}</button>`).join('')}`:`<p class="empty">${t("You're all caught up.",'لا توجد إشعارات جديدة.')}</p>`}`]; },
+ profile(){ const armed = sheet[1]==='out';
+  return [t('Faisal Al-Harbi','فيصل الحربي'),`<div class="pf-h"><img src="img/avatar.jpg" alt=""><div><h2>${t('Faisal Al-Harbi','فيصل الحربي')}</h2><p>${t('Senior product specialist · Digital Channels','أخصائي منتجات أول · القنوات الرقمية')}</p></div></div>
+  <div class="pf-t six">${[['globe',t('Language','اللغة'),t('English','العربية'),1,'lang:'+(S.lang==='ar'?'en':'ar')],['bell',t('Notifications','الإشعارات'),onOff(S.nOn),S.nOn,'pref:nOn'],[OFFICIAL?'face':'finger',OFFICIAL?t('Face ID','بصمة الوجه'):t('Biometric','السمات الحيوية'),onSw(S.face),S.face,'pref:face'],['pin',t('Location','الموقع'),onSw(S.located),S.located,'pref:located'],[S.dark?'moon':'sun',t('Theme','المظهر'),themeName(),1,'sheet:theme'],['head',t('Team contact','تواصل مع الفريق'),'',0,'later:contact']].map(x=>`<button data-a="${x[4]}"${x[4].startsWith('pref')?` role="switch" aria-checked="${!!x[3]}"`:''}>${LN[x[0]]}<span>${x[1]}</span>${x[2]?`<em class="${x[3]?/face|located/.test(x[4])?'pfon':'':'pfno'}">${x[2]}</em>`:`<em class="off">${chev}</em>`}</button>`).join('')}</div>
+  <button class="pf-o ${armed?'on':''}" data-a="logout">${armed?t('Tap again to log out','اضغط مرة أخرى لتسجيل الخروج'):t('Log out','تسجيل الخروج')}</button>`]; },
+ custom(){ const role = {emp:t('Daily employee','الموظف اليومي'),mgr:t('Team manager','مدير الفريق'),hr:t('HR & Comms admin','الموارد البشرية والتواصل'),lead:t('Leadership','القيادة')}[S.role];
+  return [t('Customize home','تخصيص الرئيسية'),`<p class="cu-i">${t(`Showing sections for <b>${role}</b>. Switch off what you don't need.`,`الأقسام الظاهرة لـ<b>${role}</b>. أوقف ما لا تحتاجه.`)}</p><p class="sub">${t('Always on','ظاهرة دائمًا')}</p>${[t('Stories','القصص'),S.role==='lead'?t('Business trips','رحلات العمل'):t('Attendance','الحضور'),t('Worklist','قائمة العمل')].map(n=>`<div class="cu">${LN.lock}<b>${n}</b><span>${t('Always on','ظاهرة دائمًا')}</span></div>`).join('')}<p class="sub">${t('More sections','أقسام إضافية')}</p>${extras().map(([k,n])=>`<div class="cu"><b>${n}</b><button class="sw" role="switch" aria-checked="${draft[k]}" data-a="cuFlip:${k}" aria-label="${n}"></button></div>`).join('')}`,`<button class="btn line" data-a="cuReset">${t('Reset','إعادة ضبط')}</button><button class="btn" data-a="cuSave">${t('Save','حفظ')}</button>`]; },
+ event(i){ const e = EVENTS[i]; return [T(e.n),`${li('cal',evDate(e),t('Date','التاريخ'))}${li('bell',e.hol?(e.off>1?daysOff(e):t('All day','طوال اليوم')):`<bdi dir="ltr">${hm(e.h*60)} – ${hm(e.h*60+60)}</bdi>`,t('Time','الوقت'))}${li('home',T(e.w),t('Location','المكان'))}`,layer==='cal'&&S.calView==='day'?'':`<button class="btn" data-a="viewCal:${i}">${t('View in calendar','عرض في التقويم')}</button>`]; },
+ item(kind,id){ const c = W()[kind].find(c=>c.id===id); return [T(c.n),`${card(c,kind,1).replace(/<div class="dec">.*?<\/div>/s,'').replace(/role="button" tabindex="0" data-a="[^"]*"/,'')}<div style="height:12px"></div>${c.who?li('profile',T(c.who),t('Requested by','مقدّم الطلب')):''}${li('cal',esc(T(c.d)),t('Details','التفاصيل'))}${c.when&&!c.st?li('bell',T(c.when),c.ask?t('Received','وصلت'):t('Due','موعد الإنجاز')):''}${c.by&&!c.st?li('profile',T(c.by),t('Now with','حاليًا لدى')):''}`,kind==='tasks'&&!c.st&&!c.ask?`<button class="btn" data-a="approve:${id}">${t('Mark as done','تحديد كمنجزة')}</button>`:c.ask&&!c.st?`<button class="btn line" data-a="reject:${id}" style="color:var(--c)">${t('Reject','رفض')}</button><button class="btn" data-a="approve:${id}">${t('Approve','اعتماد')}</button>`:'']; },
+ form(k){ const f = FORMS[k]; return [T(f.n),`<form id="form">${f.f.map((q,i)=>q[0]==='chips'?`<div class="fld"><span>${T(q[1])}</span><div class="chips">${q[2].map((o,j)=>`<button type="button" aria-pressed="${(chips[i]||0)===j}" data-a="chip:${i}:${j}">${T(o)}</button>`).join('')}</div></div>`:`<label class="fld"><span>${T(q[1])}</span>${q[0]==='area'?`<textarea></textarea>`:`<input type="${q[0]}" value="${q[2]?T(q[2]):''}">`}</label>`).join('')}</form>`,`<button class="btn" data-a="submit:${k}">${t('Submit request','إرسال الطلب')}</button>`]; },
+ content(){ return [`${t('Your content','محتواك')} <b class="cnt">${D.cont.length}</b>`,`<div class="box cs">${D.cont.map(contRow).join('')}</div>`]; },
+ insights(){ const l = STORIES.map((s,i)=>[T(s.by),VIEWS[i],s.rc?counts(i).reduce((a,b)=>a+b,0):0,i]), sum = k => l.reduce((a,x)=>a+x[k],0).toLocaleString('en'), top = Math.max(...VIEWS);
+  return [t('Insights','الإحصائيات'),`<div class="grid2" style="margin-top:0"><div><b>${sum(1)}</b><span>${t('Story views','مشاهدات القصص')}</span></div><div><b>${sum(2)}</b><span>${t('Likes','الإعجابات')}</span></div></div><p class="sub">${t('Views by channel','المشاهدات حسب القناة')}</p><div class="box">${l.sort((a,b)=>b[1]-a[1]).map(x=>`<div class="vw"><div><span>${T(STORIES[x[3]].n)}</span><b>${x[1].toLocaleString('en')}</b></div><i style="--w:${x[1]/top*100}%"></i></div>`).join('')}</div>`]; },
+ comms(k){ return [T(COMMS[k].n),`<label class="fld"><span>${t('Title','العنوان')}</span><input id="ct" placeholder="${t('What is it about?','عن ماذا؟')}"></label><label class="fld"><span>${t('Message','الرسالة')}</span><textarea></textarea></label>`,`<button class="btn" id="pubGo" disabled data-a="publish:${k}">${t('Publish','نشر')}</button>`]; },
+ team(k){ const x = TEAM.find(x=>x[0]===k); return [`${T(x[1])} · ${x[2]}`,`<div class="chips">${TEAM.map(x=>`<button aria-pressed="${x[0]===k}" data-a="sheet:team:${x[0]}">${T(x[1])}</button>`).join('')}</div>${TEAMP[k].slice(0,x[2]).map(p=>person(Array.isArray(p)?p:PEOPLE[p])).join('')}`]; },
+ trip(i){ const r = TRIPS[i]; return [T(r[0]),`${li('cal',T(r[2]),t('Dates','التواريخ'))}${li('menu',T(r[1]),t('Purpose','الغرض'))}${stops(r)?li('plane',stops(r),t('Route','المسار')):''}`]; },
+ over(){ return [t('Attendance overview','نظرة على الحضور'),`<div class="grid2" style="margin-top:0"><div><b>96%</b><span>${t('Attendance rate','نسبة الحضور')}</span></div><div><b dir="ltr">18 / 19</b><span>${t('Days present','أيام الحضور')}</span></div></div>${[[t('On time','في الوقت'),16],[t('Late arrival','تأخر'),2],[t('Absent','غياب'),1],[t('Remote days','عمل عن بُعد'),3]].map(r=>`<div class="li"><div><b>${r[0]}</b></div><b>${r[1]}</b></div>`).join('')}`]; },
+ article(i,k){ const c = STORIES[i], s = c.p[k]; return [T(c.m),`<h2 style="font-size:22px;margin-bottom:10px">${T(s.h).replace(/\|/g,' ')}</h2><p style="font-size:16px;line-height:1.7">${T(s.b)}</p>`]; },
+ offer(i){ const o = OFFERS[i], c = S.codes[i]; return [t('Offer','العرض'),`<div class="of"><span class="av">${o.i}</span><div><h2>${T(o.n)}</h2><span>${T(o.by)}</span></div></div><div class="li"><span class="sq">${ic('cal')}</span><div><span>${t('Expires','ينتهي في')}</span><b>${T(o.e)}</b></div><span class="pill">${T(o.l)}</span></div><p class="sub" style="margin-top:18px">${t('About this offer','عن العرض')}</p><p style="font-size:15px;line-height:1.7">${T(o.b)}</p>${c?`<div class="code"><small>${t('Your promo code','رمز الخصم')}</small><b dir="ltr">${o.c}</b></div>`:''}`,`<button class="btn" data-a="code:${i}">${c?t('Copy code','نسخ الرمز'):t('Reveal promo code','إظهار رمز الخصم')}</button>`]; },
+ reacts(i,f='all'){ const n = counts(i), sum = n.reduce((a,b)=>a+b,0), mine = S.react[i];
+  const all = [...PEOPLE,['YS',['Yousef Al-Shehri','يوسف الشهري']],['HZ',['Hind Al-Zahrani','هند الزهراني']],['MG',['Majed Al-Ghamdi','ماجد الغامدي']]].map((p,j)=>[p,[0,1,3,2,0,1,0,2][j]]); if(mine!=null) all.unshift([['FH',['Faisal Al-Harbi','فيصل الحربي']],mine]);
+  const l = f==='all'?all:all.filter(x=>x[1]===+f), more = (f==='all'?sum:n[f])-l.length;
+  return [t('Reactions','التفاعلات'),`<div class="rx-f" role="tablist"><button role="tab" aria-selected="${f==='all'}" data-a="sheet:reacts:${i}:all">${t('All','الكل')} ${sum}</button>${REACT.map((r,j)=>`<button role="tab" aria-selected="${f==j}" aria-label="${T(r[2])}, ${n[j]}" data-a="sheet:reacts:${i}:${j}">${r[1]} ${n[j]}</button>`).join('')}</div>${l.map(([p,r])=>`<div class="rx-p"><span class="ini">${p[0]}<i>${REACT[r][1]}</i></span><div><b>${T(p[1])}</b><span>${T(REACT[r][2])}</span></div></div>`).join('')}${more>0?`<p class="ch-note" style="text-align:start">${t(`and ${more} more colleagues`,`و${more} من الزملاء`)}</p>`:''}`]; },
+ comments(i){ const l = D.comments[i]; return [`${t('Comments','التعليقات')} <b class="cnt">${l.length}</b>`,l.map(c=>`<div class="cmt"><span class="ini">${c[0]}</span><div><b>${T(c[1])}</b> <small>${T(c[3])}</small><p>${Array.isArray(c[2])?T(c[2]):esc(c[2])}</p></div></div>`).join('')||`<p class="empty">${t('No comments yet. Be the first.','لا توجد تعليقات بعد. كن أول من يعلّق.')}</p>`,`<form id="cform"><img src="img/avatar.jpg" alt=""><input id="cq" autocomplete="off" aria-label="${t('Add a comment','أضف تعليقًا')}" placeholder="${t('Add a comment…','أضف تعليقًا…')}"><button class="btn" id="cGo" disabled aria-label="${t('Send','إرسال')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5L10 14M20.5 3.5L14 20.5 10 14 3.5 10z"/></svg></button></form>`]; }
 };
-const holdEnd = () => {
-  if (!holdT) return; clearTimeout(holdT); holdT = null;
-  const b = $('#fpb'); if (b) { b.classList.remove('hold'); b.classList.add('drain'); }
-  const t = $('#fpt'); if (t) t.textContent = 'Hold a little longer';
-  setTimeout(() => { if (S.page === 'home' && !holdT && !holdP) render(); }, 900);
+/* Approving or rejecting always asks first; a rejection also needs a reason */
+const confirmHtml = (id,no) => { const c = W().tasks.find(c=>c.id===id); return `<div class="tx"><i class="mk ${no?'no':''}">${ic(no?'close':'done')}</i><b id="dlgT">${no?t('Reject this request?','رفض هذا الطلب؟'):t('Approve this request?','اعتماد هذا الطلب؟')}</b><p>${no?t(`${T(c.who)} will be told, with your reason.`,`سيصل إشعار إلى ${T(c.who)} مع السبب.`):t(`${T(c.who)} will be told right away.`,`سيصل إشعار إلى ${T(c.who)} مباشرة.`)}</p>
+ <div class="rq"><strong>${T(c.n)}</strong><span>${T(c.who)} · ${T(c.d)}</span><span dir="ltr">${c.id}</span></div>${no?`<label class="fld"><span>${t('Reason','السبب')}</span><textarea id="why" placeholder="${t('So they can fix it and resubmit','ليتمكن من التعديل وإعادة التقديم')}"></textarea></label>`:''}</div>
+ <div class="two"><button class="btn line" data-a="closeDialog">${t('Cancel','إلغاء')}</button><button class="btn ${no?'coral':''}" ${no?'id="rejGo" disabled':''} data-a="${no?'rejectGo':'approveGo'}:${id}">${no?t('Reject','رفض'):t('Approve','اعتماد')}</button></div>`; };
+const DIALOGS = {
+ approve:id=>confirmHtml(id,false), reject:id=>confirmHtml(id,true),
+ loc:()=>`<div class="art">${ic('finger')}</div><div class="tx"><b>${t('Allow “Jusur” to use your location?','السماح لجسور باستخدام موقعك؟')}</b><p>${t("Used only when you check in or out, to confirm you're at your work location. Never tracked in the background.",'يُستخدم فقط عند تسجيل الدخول أو الخروج للتأكد من وجودك في موقع العمل، ولا يُتتبَّع في الخلفية.')}</p></div><button data-a="loc:1">${t('Allow Once','السماح مرة واحدة')}</button><button class="main" data-a="loc:1">${t('Allow While Using App','السماح أثناء استخدام التطبيق')}</button><button data-a="loc:0">${t("Don't Allow",'عدم السماح')}</button>`,
+ early:()=>{ const l = 480-S.min; return `<div class="tx"><b>${t('Check out early?','تسجيل خروج مبكر؟')}</b><p>${t(`You're ${Math.floor(l/60)}h ${String(l%60).padStart(2,'0')}m short of today's 8 hours. Leaving before the shift ends may need a shortage exception.`,`متبقٍ ${Math.floor(l/60)} س ${l%60} د على إكمال 8 ساعات. قد تحتاج إلى طلب استثناء نقص ساعات.`)}</p></div><button class="main" data-a="out">${t('Check out now','تسجيل الخروج الآن')}</button><button data-a="closeDialog">${t('Keep working','متابعة العمل')}</button>`; }
 };
-document.addEventListener('pointerdown', holdStart);
-document.addEventListener('pointerup', holdEnd);
-document.addEventListener('pointercancel', holdEnd);
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'fpb') { e.preventDefault(); A.punch(); } });
 
-/* ---------- POPOVERS ---------- */
-let popKind = null;
-function openPop(kind, btn) {
-  const el = $('#pop');
-  popKind = kind; if (kind === 'notifs') S.ntOpen = null;
-  el.className = 'pop' + (kind === 'search' ? ' search-pop' : kind === 'persona' ? ' pmenu' : kind === 'saved' ? ' saved-pop' : kind === 'notifs' ? ' notifs-pop' : kind === 'quick' ? ' quick-pop' : '');
-  el.innerHTML = POP[kind]();
-  el.style.left = el.style.right = el.style.marginLeft = '';
-  if (kind !== 'search') {
-    const r = btn.getBoundingClientRect(), w = kind === 'persona' ? 300 : kind === 'saved' ? 500 : kind === 'notifs' ? 440 : kind === 'quick' ? 320 : 380, lft = r.left < innerWidth / 2;
-    el.style.top = (r.bottom + 10) + 'px';
-    el.style.left = Math.max(12, Math.min(innerWidth - w - 12, lft ? r.left : kind === 'persona' ? r.right - w : r.right - w + 8)) + 'px';
-  } else el.style.top = '';
-  requestAnimationFrame(() => el.classList.add('on'));
-  $$('[data-pop]').forEach(b => b.classList.toggle('on', b.dataset.pop === kind));
-  if (kind === 'search') setTimeout(() => $('#q')?.focus(), 60);
+/* ---------- story viewer ----------
+   Grows out of the tapped card and shrinks back into it. Tap = slide, side swipe = channel, swipe down = close,
+   swipe up = open the call to action, press and hold = pause. */
+let sv = null, raf = 0, g = null, rxT = 0;
+const SLIDE = 7000, GO = 420, P1 = 'M4.13 9.62h2.75v8.71H4.13zM6.88 9.62l3.2-6.14c.24-.33.57-.56.96-.66.38-.1.79-.07 1.16.08.36.16.66.45.84.8.19.35.24.76.16 1.15l-.82 3.39h4.58c.26 0 .53.05.77.16.24.11.46.27.63.47.18.2.31.44.38.7.07.25.09.52.05.78l-1.1 6.42c-.06.44-.29.83-.62 1.12-.34.29-.77.44-1.21.44H6.88z';
+const thumb = `<svg viewBox="0 0 22 22" aria-hidden="true"><path d="${P1}"/></svg>`;
+const mark = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5.96 3.21h10.08v16.04L11 15.58l-5.04 3.67z"/></svg>';
+const linkIc = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 11.7a3.2 3.2 0 0 0 4.5 0l2.7-2.7a3.2 3.2 0 1 0-4.5-4.5l-.9.9M11.7 8.3a3.2 3.2 0 0 0-4.5 0l-2.7 2.7a3.2 3.2 0 1 0 4.5 4.5l.9-.9"/></svg>';
+const counts = i => STORIES[i].rc.map((n,j)=>n+(S.react[i]===j?1:0));
+const inCal = () => EVENTS.includes(AWARD);
+const ctaText = s => s.cal ? (inCal()?t('Added to calendar','أُضيفت للتقويم'):t('Add to calendar','أضف للتقويم')) : T(s.cta);
+const barHtml = (i,k) => { const c = STORIES[i], m = S.react[i], sv_ = S.saved[i+'-'+k];
+ return `${c.rc?`<button class="add-c" data-a="sheet:comments:${i}" aria-label="${t('Comments','التعليقات')}, ${D.comments[i].length}">${t('Add a comment…','أضف تعليقًا…')}<b>${D.comments[i].length}</b></button><span class="rxw"><button class="vc ${m!=null?'on':''}" data-like data-a="like" aria-pressed="${m!=null}" aria-haspopup="true" aria-label="${m!=null?T(REACT[m][2]):t('Like. Hold for more reactions','إعجاب. اضغط مطولًا لتفاعلات أكثر')}">${m?`<i>${REACT[m][1]}</i>`:thumb}</button></span>`:'<span style="flex:1"></span>'}<button class="vc sv-b ${sv_?'on':''}" data-a="save" aria-pressed="${!!sv_}" aria-label="${t('Save','حفظ')}">${mark}</button>`; };
+const VIEWS = [2418,1906,3052,1287,964];
+const eye = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1.8 11S5 4.8 11 4.8 20.2 11 20.2 11 17 17.2 11 17.2 1.8 11 1.8 11z"/><circle cx="11" cy="11" r="2.8"/></svg>';
+const rxHtml = i => { const n = STORIES[i].rc ? counts(i).reduce((a,b)=>a+b,0) : 0, v = VIEWS[i].toLocaleString('en');
+ return `<div class="rx"><span role="img" aria-label="${v} ${t('views','مشاهدة')}">${eye}<b>${v}</b></span>${n?`<button data-a="sheet:reacts:${i}" aria-label="${n} ${t('likes','إعجاب')}">${thumb}<b>${n}</b></button>`:''}</div>`; };
+const slideHtml = (i,k,anim) => { const c = STORIES[i], s = c.p[k], b = s.cal&&inCal();
+ return `<div class="ph ${s.pos||''}"><img src="img/${s.img||c.img}.jpg" alt=""></div><div class="tx ${anim?'in':''}"><span class="tag">${T(c.n)}</span><h2>${T(s.h).split('|').map((l,j)=>`<span><i style="animation-delay:${80+j*70}ms">${l}</i></span>`).join('')}</h2><p>${T(s.s)}</p><button class="btn ${b?'ok':''}" data-a="cta">${b?ic('done'):linkIc}${ctaText(s)}</button></div>`; };
+const svHtml = (i,k,anim) => { const c = STORIES[i];
+ return `<div class="sv" data-i="${i}" role="dialog" aria-label="${T(c.n)}"><div class="md">${slideHtml(i,k,anim)}</div><div class="bars">${c.p.map((_,j)=>`<i class="${j<k?'was':j===k?'now':''}"></i>`).join('')}</div>
+ <div class="tapz"><button data-a="step:-1" aria-label="${t('Previous','السابق')}"></button><button data-a="step:1" aria-label="${t('Next','التالي')}"></button></div>
+ <div class="who"><button class="pf" data-a="prof" aria-label="${t('View channel profile','عرض ملف القناة')}">${chIc(c.img,'ini',c.ini)}<b>${T(v26()?c.n:c.by)}</b><small>${T(c.m)}</small></button><button class="cl" data-a="svClose" aria-label="${t('Close story','إغلاق القصة')}">${ic('close')}</button></div>
+ <div class="rxs">${rxHtml(i)}</div><div class="cm">${barHtml(i,k)}</div></div>`; };
+const cur = () => $('.svw>.sv:not(.old)');
+const el = h => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
+/* Channels sit on the sides of a shallow box: p is the distance from the centre, in screens */
+const place = (e,p) => { e.style.transformOrigin = p<0?'100% 50%':'0 50%'; e.style.transform = p?`translateX(${p*100}%) rotateY(${p*26}deg)`:''; };
+const fwd = () => S.lang==='ar' ? -1 : 1;
+
+/* Where the story should shrink to: its card on the page underneath */
+function spot(e){ if(!e||!e.isConnected) return null; const s = $('#screen').getBoundingClientRect(), r = e.getBoundingClientRect(); if(!r.width||r.right<s.left+8||r.left>s.right-8||r.bottom<s.top||r.top>s.bottom) return null; const w = r.width/scale, h = r.height/scale, k = w/(s.width/scale); return {x:(r.left-s.left)/scale, y:(r.top-s.top)/scale, k, cut:Math.max(0,(s.height/scale-h/k)/2)}; }
+const small = o => ({transform:`translate(${o.x}px,${o.y-o.cut*o.k}px) scale(${o.k})`,clipPath:`inset(${o.cut}px 0)`});
+const full = {transform:'none',clipPath:'inset(0)'};
+
+/* Version 26: a story keeps its outline until every slide has been watched to its end or tapped past (user, 26 Dec, 22:28). Earlier versions: once it has been opened */
+const watched = i => { (D.seen ||= {})[i] = 1; if(S.ver!=='23') $(`#view .story[data-a="story:${i}"]`)?.classList.add('seen'); };
+const opened = i => { if(!v26()) watched(i); };
+const slideDone = (i,k) => { if(!v26()) return; const p = ((D.slides ||= {})[i] ||= {}); p[k] = 1; if(STORIES[i].p.every((_,j)=>p[j])) watched(i); };
+function openStory(i,k=0,from=null){
+ const o = spot(from&&from.matches('.story')?from:null);
+ sv = {i,k,v:0,hold:false}; g = null; drawStory(true); opened(i);
+ if(o && !calmNow()){ const e = cur(); e.style.transformOrigin = '0 0'; e.animate([small(o),full],{duration:380,easing:'cubic-bezier(.22,.8,.3,1)'}); $('.svbg').animate([{opacity:0},{opacity:1}],{duration:380}); }
+ else if(!calmNow()) cur().animate([{transform:'scale(.94)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'});
+ cancelAnimationFrame(raf); let last = performance.now();
+ const tick = n => { if(!sv) return; const dt = Math.min(100,n-last); last = n;
+  if(!sv.hold && !sv.busy && !sv.prof && !sv.rx && !sheet && !$('.past') && !document.hidden){ sv.v += dt/SLIDE*100; if(sv.v>=100) stepStory(1); }
+  if(!sv) return; const b = cur()?.querySelector('.bars .now'); if(b) b.style.setProperty('--v',Math.min(100,sv.v)+'%'); raf = requestAnimationFrame(tick); };
+ raf = requestAnimationFrame(tick);
 }
-function closePop() { $('#pop').classList.remove('on'); popKind = null; S.lo = 0; $$('[data-pop]').forEach(b => b.classList.remove('on')); }
-const refreshPop = () => { if (popKind) { const sc = $('#pop').scrollTop; $('#pop').innerHTML = POP[popKind](); $('#pop').scrollTop = sc; } };
+function drawStory(anim){ layer = 'story'; $('#layer').innerHTML = `<div class="svw"><i class="svbg"></i>${svHtml(sv.i,sv.k,anim)}</div>${sv.prof?channels(true):''}`; if(!anim&&sv.prof) $('#layer .chp').style.animation = 'none'; chrome(); }
+function drawBar(){ const e = cur(); sv.rx = false; e.querySelector('.cm').innerHTML = barHtml(sv.i,sv.k); e.querySelector('.rxs').innerHTML = rxHtml(sv.i); }
+function settle(){ document.querySelectorAll('.svw>.old').forEach(e=>e.remove()); const e = cur(); if(e){ e.style.transition = ''; place(e,0); } clearTimeout(sv.bt); sv.busy = false; }
+/* Next or previous slide; past the ends it moves to the neighbouring channel */
+function stepStory(d){
+ if(!sv||sv.closing) return; settle(); if(d>0) slideDone(sv.i,sv.k); const k = sv.k+d;
+ if(k<0) return sv.i ? goChannel(-1) : (sv.v = 0);
+ if(k>=STORIES[sv.i].p.length) return goChannel(1);
+ sv.k = k; sv.v = 0; const e = cur(); e.querySelector('.md').innerHTML = slideHtml(sv.i,k,true); e.querySelectorAll('.bars i').forEach((b,j)=>{ b.className = j<k?'was':j===k?'now':''; b.style.removeProperty('--v'); }); drawBar();
+}
+function goChannel(d,nb=null,p=0){
+ const i = sv.i+d; if(i<0) return back(); if(i>=STORIES.length) return closeStory();
+ const old = cur(), s = d*fwd(); if(!nb){ nb = el(svHtml(i,0,true)); place(nb,s); } else nb.querySelector('.tx').classList.add('in'); nb.classList.remove('old');
+ old.classList.add('old'); if(!nb.isConnected) $('.svw').append(nb);
+ Object.assign(sv,{i,k:0,v:0,rx:false,busy:true}); opened(i);
+ if(calmNow()) return settle();
+ void nb.offsetWidth; for(const e of [old,nb]) e.style.transition = `transform ${GO}ms cubic-bezier(.25,.8,.3,1)`;
+ old.style.transformOrigin = s>0?'100% 50%':'0 50%'; old.style.transform = `translateX(${-s*100}%) rotateY(${-s*26}deg)`; nb.style.transform = 'translateX(0) rotateY(0)';
+ sv.bt = setTimeout(()=>{ if(sv) settle(); },GO);
+}
+function back(){ const e = cur(); if(!e) return; document.querySelectorAll('.svw>.old').forEach(n=>n.remove()); e.style.transition = 'transform .28s cubic-bezier(.22,.8,.3,1)'; e.style.transform = ''; $('.svbg').style.opacity = ''; }
+function closeStory(){
+ if(!sv||sv.closing) return; if(sheet) closeSheet(); const e = cur(), me = sv; settle0(e); sv.closing = sv.busy = true;
+ let c = S.nav==='my' ? null : $(`#view .story[data-a="story:${sv.i}"]`); const row = c&&c.closest('.row-scroll');
+ if(row){ const a = row.getBoundingClientRect(), b = c.getBoundingClientRect(); if(b.left<a.left||b.right>a.right) row.scrollLeft += (b.left+b.width/2-a.left-a.width/2)/scale; }
+ const o = spot(c), end = () => { if(sv===me) closeLayer(); };
+ if(calmNow()) return end();
+ const now = e.style.transform||'none', bg = $('.svbg'); bg.animate([{opacity:bg.style.opacity||1},{opacity:0}],{duration:320,fill:'forwards'});
+ e.style.transformOrigin = '0 0';
+ const an = e.animate(o ? [{transform:now==='none'?'translate(0,0) scale(1)':now,clipPath:'inset(0)',opacity:1},{opacity:1,offset:.75},{...small(o),opacity:0}] : [{transform:now,opacity:1},{transform:'translateY(60%) scale(.9)',opacity:0}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+ an.onfinish = end; setTimeout(end,500);
+}
+function settle0(e){ document.querySelectorAll('.svw>.old').forEach(n=>n.remove()); clearTimeout(sv.bt); e.style.transition = ''; e.querySelectorAll('.tapz button').forEach(b=>b.blur()); }
+function storyCta(){ const s = STORIES[sv.i].p[sv.k];
+ if(s.offer!=null) return A.sheet('offer',s.offer); if(s.cm) return A.sheet('comments',sv.i), $('#cq').focus({preventScroll:true});
+ if(s.cal){ if(inCal()) return toast(t('Already in your calendar','موجودة في تقويمك')); EVENTS.splice(3,0,AWARD); cur().querySelector('.md').innerHTML = slideHtml(sv.i,sv.k,false); return toast(t('Added to your calendar · 10 Dec, 14:00','أُضيفت إلى تقويمك · 10 ديسمبر، 14:00')); }
+ A.sheet('article',sv.i,sv.k); }
 
-const updBadge = () => { const n = unread(), b = $('#ndot'); b.textContent = n; b.style.display = n ? '' : 'none'; };
-const NT_ALL = [
-  { id: 1, k: 'task', g: 'Today', t: 'Approve annual leave', what: 'Lama Saad · 22–24 Dec', ref: 'TSK-2291', tm: '09:20', tid: 't1' },
-  { id: 2, k: 'task', g: 'Today', t: 'Review business trip', what: 'Omar Haddad · Dubai', ref: 'TSK-2287', tm: '08:40', tid: 't5' },
-  { id: 3, k: 'req', g: 'Today', t: 'Your request is in progress', what: 'Salary certificate', ref: 'AM-11470289', tm: '08:25', st: 'progress', rid: 'r1' },
-  { id: 9, k: 'news', g: 'Yesterday', t: 'Ramadan working hours start Sunday', what: 'Office hours 09:00–15:00 from 13 Dec', tm: '16:10', story: 1 },
-  { id: 10, k: 'task', g: 'Yesterday', t: 'Approve remote work', what: 'Omar Haddad · 10 Dec', ref: 'TSK-2293', tm: '11:05', tid: 't2' },
-  { id: 4, k: 'news', g: 'This week', t: 'Five things that moved us this week', what: 'Jusur News', tm: 'Mon', story: 0 },
-  { id: 5, k: 'req', g: 'This week', t: 'Your request is completed', what: 'Annual leave', ref: 'LV-30215', tm: 'Sun', st: 'done', rid: 'r2' },
-  { id: 12, k: 'offer', g: 'This week', t: 'Car financing support is open', what: 'Up to SAR 2,000 a month', tm: 'Sun', offer: 'car' },
-  { id: 6, k: 'offer', g: 'Last week', t: '25% off Hajj 1448 packages', what: 'Ends 31 Jan', tm: '2 Dec', offer: 'gym' },
-  { id: 7, k: 'req', g: 'Last week', t: 'Your request was rejected', what: 'Overtime · budget closed', ref: 'OT-88412', tm: '2 Dec', st: 'rej', rid: 'r3' },
-  { id: 13, k: 'task', g: 'Last week', t: 'Approve overtime', what: 'Sara Al-Mutairi · 6 hours', ref: 'TSK-2289', tm: '1 Dec', tid: 't3' },
-  { id: 14, k: 'news', g: 'Last week', t: 'Year-end evaluations close on Friday', what: 'Submit your self-review', tm: '1 Dec', story: 2 },
-  { id: 8, k: 'req', g: 'Earlier this month', t: 'Your request was auto rejected', what: 'Remote work · no action in 48h', ref: 'RW-55120', tm: '30 Nov', st: 'auto', rid: 'r4' },
-  { id: 15, k: 'news', g: 'Earlier this month', t: 'Network team wins Network Excellence Award', what: 'Corporate Comms', tm: '29 Nov', story: 2 },
-  { id: 16, k: 'task', g: 'Earlier this month', t: 'Approve attendance adjustment', what: 'Yousef Al-Shehri · 7 Dec', ref: 'TSK-2295', tm: '28 Nov', tid: 't4' },
-  { id: 17, k: 'news', g: 'Older', t: 'Family gaming and VR day', what: 'Register by 15 Dec', tm: '20 Nov', story: 0 },
-  { id: 18, k: 'offer', g: 'Older', t: 'Gym membership 40% off', what: 'Partner gyms', tm: '18 Nov', offer: 'gym' },
-  { id: 19, k: 'req', g: 'Older', t: 'Your request is completed', what: 'Experience letter', ref: 'LT-40871', tm: '12 Nov', st: 'done', rid: 'r2' },
-  { id: 20, k: 'news', g: 'Older', t: 'Q3 town hall highlights', what: 'Recording available', tm: '5 Nov', story: 0 }
-];
-const NT_FEW = [1, 2, 3, 4, 5, 6, 7, 8];
-const ntBuild = k => (k === 'none' ? [] : k === 'few' ? NT_ALL.filter(n => NT_FEW.includes(n.id)) : NT_ALL).map((x, i) => ({ ...x, read: i > 4 }));
-const NT = ntBuild('many');
-S.nt = NT; S.ntOpen = null; S.ntShow = 10; S.ntData = 'many';
-const NTY = { task: ['Task', 'clip'], req: ['Request', 'file'], news: ['News', 'mega'], offer: ['Offer', 'gift'] };
-const NTS = { done: 'Completed', progress: 'Ongoing', rej: 'Rejected', auto: 'Auto rejected', info: 'Received' };
-const ntVis = () => S.nt.filter(n => n.k !== 'task' || S.persona === 'manager');
-const unread = () => ntVis().filter(x => !x.read).length;
-const POP = {
-  persona: () => `<div class="ph"><h3>View the homepage as</h3></div>${D.personas.map(p => `<button class="p ${p.id === S.persona ? 'on' : ''}" data-act="persona" data-id="${p.id}"><b>${esc(p.n)}</b><small>${esc(p.d)}</small></button>`).join('')}`,
-  notifs: () => {
-    const V0 = ntVis(), F = S.ntF || 'all', VF = F === 'all' ? V0 : V0.filter(n => n.k === F), V = VF.slice(0, S.ntShow), un = unread(), groups = [];
-    V.forEach(n => { const g = groups.find(z => z[0] === n.g); g ? g[1].push(n) : groups.push([n.g, [n]]); });
-    const kinds = ['task', 'req', 'news', 'offer'].filter(k => V0.some(n => n.k === k));
-    const tabs = `<div class="ttabs nt-f" role="tablist" aria-label="Filter notifications">${[['all', 'All', V0.length], ...kinds.map(k => [k, { task: 'Tasks', req: 'Requests', news: 'News', offer: 'Offers' }[k], V0.filter(n => n.k === k).length])].map(([k, l, n]) => `<button role="tab" aria-selected="${F === k}" class="chip ${F === k ? 'on' : ''}" data-act="ntf" data-v="${k}">${l} <em>${n}</em></button>`).join('')}</div>`;
-    const tail = n => {
-      if (n.k === 'task') {
-        const t = S.tasks.find(x => x.id === n.tid);
-        if (!t) return `<span class="st done">Done</span>`;
-        return isQuick(t) ? `<span class="st progress">Waiting for you</span>` : `<span class="st info">Needs review</span>`;
-      }
-      return n.k === 'req' ? `<span class="st ${n.st}">${NTS[n.st]}</span>` : '';
-    };
-    return `<div class="ph"><h3>Notifications</h3><button class="link" data-act="readall" ${un ? '' : 'disabled'}>Mark all as read</button></div>${V0.length ? tabs : ''}
-      ${groups.length ? groups.map(([g, xs]) => `<div class="ngrp"><div class="ng"><span>${g}</span><em>${xs.length}</em></div>${xs.map(n => { const tl = tail(n); return `<article class="ntc2 ${n.read ? 'read' : ''}" data-act="ngo" data-id="${n.id}" role="button" tabindex="0">
-        <span class="ntc-ic t-${n.k}">${ic(NTY[n.k][1])}</span>
-        <div class="n2-tx"><div class="n2-l1"><b>${esc(n.t)}</b>${tl}</div>
-          <div class="n2-l2"><span class="n2-m">${esc(n.what)}</span><small>${esc(n.tm)}</small></div></div>${n.read ? '' : '<i class="ntr-dot" aria-label="Unread"></i>'}</article>`; }).join('')}</div>`).join('')
-      : `<div class="empty"><b>${F === 'all' ? 'You’re all caught up' : `No ${NTY[F][0].toLowerCase()} notifications`}</b>New notifications will appear here.</div>`}${VF.length > V.length ? `<button class="sx-more nt-more" data-act="ntmore">Show older notifications · ${VF.length - V.length}</button>` : ''}`;
-  },
-  quick: () => `<div class="ph"><h3>Quick actions</h3><button class="link" data-act="editqa">Edit</button></div><div role="menu" aria-label="Quick actions">${quickList().map(k => { const q = D.quick[k]; return `<button class="srow qk" role="menuitem" data-act="qago" data-id="${q[3]}"><span class="qk-ic">${ic(q[1])}</span><span class="t">${esc(q[0])}<small>${esc(q[2])}</small></span>${ic('chevR')}</button>`; }).join('')}</div>`,
-  saved: () => {
-    const tab = S.stab || 'news', tabs = [['news', 'News'], ['offers', 'Offers'], ['services', 'Services'], ['docs', 'Documents']];
-    let body;
-    if (tab === 'news') body = `<div class="saved-grid">${D.saved.news.map(([im, t, exp]) => `<button class="${exp ? 'exp' : ''}" style="background-image:url(${IMG(im)})" data-act="savedNews" data-img="${im}"><span>${esc(t)}</span></button>`).join('')}</div>`;
-    else if (tab === 'offers') body = `<div class="saved-grid">${D.saved.offers.map(([im, t, k]) => `<button style="background-image:url(${IMG(im)})" data-act="toast" data-msg="${esc(t)} · opens in Benefits"><span>${esc(k)}<br><b>${esc(t)}</b></span></button>`).join('')}</div>`;
-    else if (tab === 'services') body = D.saved.services.map(([i, t, d, f]) => `<button class="srow" data-act="form" data-id="${f}">${ic(i)}<span class="t">${esc(t)}<small>${esc(d)}</small></span>${ic('chevR')}</button>`).join('');
-    else body = D.saved.docs.map(([t, d]) => `<button class="srow" data-act="toast" data-msg="${esc(t)} opens in My Space">${ic('file')}<span class="t">${esc(t)}<small>${esc(d)}</small></span></button>`).join('');
-    return `<div class="ph"><h3>Your bookmarks</h3></div><div class="ptabs">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-act="stab" data-id="${k}"><i class="sq"></i>${l} ${D.saved[k].length}</button>`).join('')}</div>${body}`;
-  },
-  profile: () => {
-    const s = S.set;
-    return `<div class="prof"><span class="ph2" style="background-image:url(${IMG('me')})"></span><span><b>${esc(D.user.name)}</b><small>${esc(D.user.role)}</small></span></div>
-      <div class="pf-tiles">
-        <button class="pf-t" data-act="lang" data-id="${s.lang === 'en' ? 'ar' : 'en'}">${ic('globe')}<b>Language</b><small>${s.lang === 'en' ? 'English' : 'عربي'}</small></button>
-        <button class="pf-t" data-act="customize">${ic('sliders')}<b>Customize</b><small>Home sections</small></button>
-        <button class="pf-t" data-act="requests" data-id="req">${ic('file')}<b>Requests</b><small>${S.requests.length} ongoing</small></button>
-        <button class="pf-t" data-act="teamContact">${ic('users')}<b>Team contact</b><small>Manager and team</small></button>
-      </div>
-      <button class="pf-qa" data-act="pfqa">${ic('sparkle')}Quick access${ic('chevR')}</button>
-      <button class="pf-out ${S.lo ? 'arm' : ''}" data-act="logout">${ic('logout')}${S.lo ? 'Click again to log out' : 'Log out'}</button>`;
-  },
-  search: () => `<div class="sbox">${ic('search')}<input id="q" placeholder="Search people, services and events" autocomplete="off" value="${esc(S.q || '')}"><button class="link" data-act="closepop">Cancel</button></div><div class="sres" id="sres">${searchResults()}</div>`
-};
-function searchResults() {
-  const q = (S.q || '').trim().toLowerCase();
-  if (!q) {
-    return `<div class="ng"><span>Recent</span></div>${D.recent.map(r => `<button class="srow" data-act="srecent" data-q="${esc(r)}">${ic('clock')}<span class="t">${esc(r)}</span>${ic('arrowR')}</button>`).join('')}
-      <div class="ng"><span>People · your team</span></div>${D.people.map(p => `<button class="srow ${p.sub ? 'sub' : ''}" data-act="person" data-id="${p.id}">${av(p, 'l')}<span class="t">${esc(p.n)} ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}<small>${esc(p.r)}</small></span>${p.id === 'me' ? '' : ic('chevR')}</button>`).join('')}`;
-  }
-  const m = s => s.toLowerCase().includes(q);
-  const ppl = D.people.filter(p => m(p.n) || m(p.r));
-  const svc = Object.values(D.quick).filter(x => m(x[0]) || m(x[2]) || m(D.forms[x[3]]?.t || ''));
-  const evs = D.events.filter(e => m(e.t) || m(e.loc)), hol = D.holidays.filter(h => m(h.t));
-  const req = S.requests.filter(r => m(r.t));
-  const extra = m('annual leave balance') || m('leave balance') ? `<button class="srow" data-act="form" data-id="leave">${ic('sun')}<span class="t">Annual leave balance<small>${D.leaveBal.annual} days available</small></span></button>` : '';
-  const out = [
-    ppl.length && `<div class="ng"><span>People</span></div>` + ppl.map(p => `<button class="srow" data-act="person" data-id="${p.id}">${av(p, 'l')}<span class="t">${esc(p.n)}<small>${esc(p.r)}</small></span></button>`).join(''),
-    (svc.length || extra) && `<div class="ng"><span>Services</span></div>` + extra + svc.map(x => `<button class="srow" data-act="form" data-id="${x[3]}">${ic(x[1])}<span class="t">${esc(D.forms[x[3]]?.t || x[0])}<small>${esc(x[2])}</small></span></button>`).join(''),
-    req.length && `<div class="ng"><span>Your requests</span></div>` + req.map(r => `<button class="srow" data-act="requests" data-id="req">${ic('file')}<span class="t">${esc(r.t)}<small>${esc(r.lab)} · ${esc(r.d)}</small></span></button>`).join(''),
-    (evs.length || hol.length) && `<div class="ng"><span>Events</span></div>` + evs.map(e => `<button class="srow" data-act="event" data-id="${e.id}">${ic('cal')}<span class="t">${esc(e.t)}<small>${esc(e.wd)} ${e.day} Dec · ${esc(e.loc)}</small></span></button>`).join('') + hol.map(h => `<button class="srow" data-act="holiday" data-id="${h.id}">${ic('cal')}<span class="t">${esc(h.t)}<small>${esc(h.date)} · Public holiday</small></span></button>`).join('')
-  ].filter(Boolean).join('');
-  return out || `<p class="muted" style="padding:20px 6px;font-size:13px">No results for “${esc(S.q)}”.</p>`;
+/* Reactions: tap for a like, hold for the four choices */
+function picker(){ sv.rx = true; const w = cur().querySelector('.rxw'); navigator.vibrate?.(10); w.insertAdjacentHTML('beforeend',`<div class="rx-pick" role="menu" aria-label="${t('Choose a reaction','اختر تفاعلًا')}">${REACT.map((r,j)=>`<button role="menuitemradio" aria-checked="${S.react[sv.i]===j}" aria-label="${T(r[2])}" data-a="react:${j}" style="animation-delay:${j*40}ms">${r[1]}</button>`).join('')}</div>`); }
+function pick(j){ S.react[sv.i] = j; drawBar(); if(calmNow()) return; const w = cur().querySelector('.rxw'); for(let n=0;n<5;n++){ const e = document.createElement('i'); e.className = 'fly'; e.textContent = REACT[j][1]; w.append(e); e.animate([{transform:'translate(0,0) scale(.5)',opacity:1},{transform:`translate(${(Math.random()-.5)*70}px,${-120-Math.random()*130}px) scale(${1+Math.random()*.5})`,opacity:0}],{duration:900+Math.random()*400,delay:n*60,easing:'ease-out',fill:'both'}).onfinish = () => e.remove(); } }
+
+/* Gestures */
+function storyDown(e){
+ if(!sv||sv.closing||sheet||sv.prof||e.button) return; const z = e.target.closest('.svw .sv'); if(!z) return;
+ if(sv.rx && !e.target.closest('.rx-pick')){ drawBar(); sv.eat = true; return; }
+ if(e.target.closest('[data-like]')){ clearTimeout(rxT); rxT = setTimeout(()=>{ rxT = 0; if(sv){ picker(); sv.held = true; } },380); return; }
+ if(e.target.closest('.cm,.who,.rxs,.btn')) return;
+ if(sv.busy) settle();
+ g = {x:e.clientX,y:e.clientY,t:performance.now(),ax:'',d:0}; sv.hold = true; g.q = setTimeout(()=>{ if(g&&!g.ax){ g.long = true; cur().classList.add('quiet'); } },260);
+}
+function storyMove(e){
+ if(!g||!sv) return; const dx = (e.clientX-g.x)/scale, dy = (e.clientY-g.y)/scale, c = cur();
+ if(!g.ax){ if(Math.hypot(dx,dy)<9) return; clearTimeout(g.q); c.classList.remove('quiet'); g.ax = Math.abs(dx)>Math.abs(dy)?'x':'y'; c.style.transition = ''; }
+ dragged = true;
+ if(g.ax==='x'){ const W = 430, d = dx*fwd()<0?1:-1, i = sv.i+d, has = i>=0&&i<STORIES.length;
+  if(g.d!==d){ g.nb?.remove(); g.nb = null; g.d = d; if(has){ g.nb = el(svHtml(i,0,false)); g.nb.classList.add('old'); $('.svw').append(g.nb); } }
+  const p = dx/W*(has?.85:.25); place(c,p); if(g.nb) place(g.nb,p+d*fwd()); g.p = p; }
+ else { const y = dy>0?dy*.75:dy*.2; c.style.transformOrigin = '50% 40%'; c.style.transform = `translateY(${y}px) scale(${1-Math.max(0,y)*.0006})`; $('.svbg').style.opacity = 1-Math.min(.55,Math.max(0,y)/400); g.y1 = dy; }
+}
+function storyUp(e){
+ if(rxT){ clearTimeout(rxT); rxT = 0; }
+ if(sv&&sv.held){ sv.held = false; dragged = true; setTimeout(()=>dragged=false,0); const b = document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-a^="react:"]'); if(b) pick(+b.dataset.a.split(':')[1]); }
+ if(sv&&sv.eat){ sv.eat = false; dragged = true; setTimeout(()=>dragged=false,0); }
+ if(!g) return; const q = g, ms = performance.now()-q.t; clearTimeout(q.q); g = null; if(!sv) return; sv.hold = false; cur()?.classList.remove('quiet');
+ if(q.long) dragged = true; if(q.long||q.ax) setTimeout(()=>dragged=false,0);
+ if(e.type==='pointercancel') return q.ax && back();
+ if(q.ax==='x'){ const far = Math.abs(q.p||0), quick = ms<280&&far>.04; if(far>.2||quick||(!q.nb&&q.d>0&&far>.07)){ if(q.nb||q.d>0) return goChannel(q.d,q.nb); } back(); }
+ else if(q.ax==='y'){ if(q.y1>110||(q.y1>40&&ms<280)) return closeStory(); back(); if(q.y1<-60) storyCta(); }
 }
 
-/* ---------- DRAWER ---------- */
-const stack = [];
-const NAVK = { myspace: 'myjusur', channels: 'channels', channel: 'channels' };
-function drawer(kind, arg, push = true, keep = 0) {
-  const d = $('#drawer'), v = DR[kind](arg), wasOn = d.classList.contains('on');
-  if (push) stack.push([kind, arg]);
-  const back = stack.length > 1 ? `<button class="x back" data-act="dback" aria-label="Back">${ic('arrowL')}</button>` : '';
-  d.innerHTML = `${v.raw ? '' : `<div class="dh">${back}<div class="tt"><h2>${v.t}</h2>${v.s ? `<p>${v.s}</p>` : ''}</div><button class="x" data-act="dclose" aria-label="Close">${ic('x')}</button></div>`}<div class="db">${v.b}</div>${v.f ? `<div class="df">${v.f}</div>` : ''}`;
-  d.classList.add('on'); $('#scrim').classList.add('on'); closePop();
-  d.querySelector('.db').scrollTop = keep;
-  navOn(NAVK[kind] || pageNav());
-  if (!keep) setTimeout(() => { const f = d.querySelector('[data-auto]') || (wasOn ? null : d.querySelector('[data-act=dclose]')); f && f.focus({ preventScroll: true }); }, 350);
-}
-const redraw = () => { const [k, a] = stack[stack.length - 1], db = $('#drawer .db'); drawer(k, a, false, db ? db.scrollTop : 0); };
-function closeDrawer() { const d = $('#drawer'); if (!d.classList.contains('on')) return; d.classList.remove('on'); $('#scrim').classList.remove('on'); stack.length = 0; navOn(pageNav()); }
-const kv = rows => `<div class="kv">${rows.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`;
+/* Channel profile and past stories */
+const leave = (e,to) => { if(!e) return; if(calmNow()) return e.remove(); e.style.animation = 'none'; e.animate([{transform:'none'},{transform:to}],{duration:260,easing:'ease-in',fill:'forwards'}).onfinish = () => e.remove(); };
+/* My jusur and My channels are outside this phase: a simple page that says so (user, 24 Dec) */
+const soon = n => { const p = n==='my' ? ['navMe',t('My jusur','جسوري'),t('Profile, payroll, benefits and documents.','الملف الشخصي والرواتب والمزايا والمستندات.')] : ['navTeam',t('My channels','قنواتي'),t('News, leadership posts, communities and events.','الأخبار ومنشورات القيادة والمجتمعات والفعاليات.')];
+ return `<div class="page soon"><span class="sq">${ic(p[0])}</span><h1>${p[1]}</h1><p>${p[2]}</p><p class="nt">${t("Outside this phase's scope. Shown only to demonstrate navigation.",'خارج نطاق هذه المرحلة. تظهر هنا لتوضيح التنقل فقط.')}</p><button class="btn line" data-a="nav:home">${t('Back to home','العودة للرئيسية')}</button></div>`; };
+function reChan(){ const o = $('#layer .chp'); if(o){ const n = el(channels(true)); n.style.animation = 'none'; o.replaceWith(n); } else if(S.nav==='ch') draw(); }
+function openPast(i,from){ const p = CHAN[chI].past[i], o = spot(from), e = el(`<div class="past" role="dialog" aria-label="${T(p[1])}"><img src="img/${p[0]}.jpg" alt=""><div class="who">${chMark(chI,'av')}<div><b>${chName(chI)}</b><small>${t('Highlight','مختارات')} · ${T(p[2])}</small></div><button class="cl" data-a="pastClose" aria-label="${t('Close','إغلاق')}">${ic('close')}</button></div><h2>${T(p[1])}</h2></div>`);
+ if(!layer) layer = 'past'; $('#layer').append(e); chrome(); e.from = from; if(o&&!calmNow()){ e.style.transformOrigin = '0 0'; e.animate([small(o),full],{duration:340,easing:'cubic-bezier(.22,.8,.3,1)'}); } }
+function closePast(){ const e = $('.past'); if(!e||e.off) return; e.off = true; const o = spot(e.from), end = () => { e.remove(); if(layer==='past') layer = null; chrome(); };
+ if(!o||calmNow()) return end(); e.style.transformOrigin = '0 0'; e.animate([{...full,opacity:1},{opacity:1,offset:.75},{...small(o),opacity:0}],{duration:300,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).onfinish = end; }
 
-const F = {}; // form state
-const workDays = (from, n) => { const out = []; const d = new Date(2026, 11, from); while (out.length < n) { if (d.getDay() !== 5 && d.getDay() !== 6) out.push(new Date(d)); d.setDate(d.getDate() + 1); } return out; };
-function fieldHtml(f, v) {
-  const val = v[f.k];
-  const lab = `<div class="lab">${esc(f.l)}${f.opt ? '<em>Optional</em>' : ''}</div>`;
-  if (f.type === 'seg') return lab + `<div class="segc">${f.opts.map(o => `<button class="${val === o ? 'on' : ''}" data-act="fset" data-k="${f.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
-  if (f.type === 'chips') return lab + `<div class="chips">${f.opts.map(o => `<button class="chip ${val === o ? 'on' : ''}" data-act="fset" data-k="${f.k}" data-v="${esc(o)}">${val === o ? ic('check') : ''}${esc(o)}</button>`).join('')}</div>`;
-  if (f.type === 'text') return lab + `<input class="fld" data-k="${f.k}" placeholder="${esc(f.ph || '')}" value="${esc(val || '')}">`;
-  if (f.type === 'area') return lab + `<textarea class="fld" data-k="${f.k}" placeholder="${esc(f.ph || '')}">${esc(val || '')}</textarea>`;
-  if (f.type === 'file') return lab + `<label class="file">${ic('upload')}<span>${val ? esc(val) : 'Add a file'}</span><input type="file" class="sr" data-k="${f.k}"></label>`;
-  if (f.type === 'times') return lab + `<div style="display:flex;gap:10px"><input class="fld" type="time" data-k="tin" value="${esc(v.tin || '08:00')}"><input class="fld" type="time" data-k="tout" value="${esc(v.tout || '16:00')}"></div>`;
-  if (f.type === 'rooms') return lab + `<div class="rooms">${D.rooms.map(([n, s]) => `<button class="${val === n ? 'on' : ''}" data-act="fset" data-k="room" data-v="${esc(n)}"><span><b>${esc(n)}</b><small>${esc(s)}</small></span>${val === n ? ic('check') : ''}</button>`).join('')}</div>`;
-  if (f.type === 'days') {
-    const days = f.past ? workDays(25, 8).filter(d => d.getMonth() === 10 || d.getDate() < 8) : workDays(f.future ? 9 : 8, 8);
-    const sel = val || [];
-    return lab + `<div class="days">${days.map(d => { const n = d.getDate(), mo = d.getMonth(), key = mo * 100 + n; return `<button class="${sel.includes(key) ? 'on' : ''} ${mo === 11 && n === 8 ? 'td' : ''}" data-act="fday" data-k="${f.k}" data-v="${key}" data-single="${f.single ? 1 : ''}">${d.toLocaleDateString('en-GB', { weekday: 'short' })}<b>${n}</b>${mo === 11 && n === 8 ? 'today' : mo === 10 ? 'Nov' : ''}</button>`; }).join('')}</div>`;
-  }
-  return '';
+/* ---------- My jusur and My channels, from Figma "jusur 26" (trial link). Sample people and numbers only ---------- */
+const duo = (n,c='') => `<svg class="duo ${c}" viewBox="${DUO[n][0]}" aria-hidden="true">${DUO[n][1]}</svg>`;
+const sq2 = n => `<span class="t2">${duo(n)}</span>`;
+const down = '<svg class="dwn" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+const num = n => n.toLocaleString('en');
+const isTab = () => S.ver!=='23' && S.nav!=='home';
+/* Six months of pay: [month index, earning, deduction] */
+const DOTS = '••••••';
+/* Sixty months, January 2022 to December 2026. Per service: first figure (purple) and third figure (coral); the middle one is their sum. All sample numbers */
+const PY0 = 2022, PN = 60, pYear = i => PY0+Math.floor(i/12);
+const LAST6 = [[[14200,2600],[19600,3400],[15800,2600],[24300,3900],[16700,3100],[18400,2600]],[[52000,46000],[56500,41500],[38000,34000],[44500,45500],[49000,41000],[54000,36000]],[[600,300],[900,700],[500,350],[1000,900],[800,250],[1000,600]]];
+const PAYS = [Array.from({length:PN},(_,i)=>{ const y = Math.floor(i/12), m = i%12; return i>53 ? LAST6[0][i-54] : [Math.round((10200+1150*y)*[1,1.12,1.62,.94,1.2,1.04,.9,1.3,1.02,1.5,.96,1.24][m]/100)*100, 1500+[0,300,900,0,500,200,0,700,100,1100,0,400][m]+(y>2?600:0)]; }),
+ Array.from({length:PN},(_,i)=>{ if(i>53) return LAST6[1][i-54]; const c = i%9, total = [48000,62000,54000,76000,90000,84000][Math.floor(i/9)%6], p = Math.round(total*(.16+c*.085)/500)*500; return [p,total-p]; }),
+ Array.from({length:PN},(_,i)=>i>53?LAST6[2][i-54]:[[700,350],[1000,650],[550,250],[900,800],[650,500],[1000,300],[450,350]][i%7])];
+const PMAX = PAYS.map(l=>Math.max(...l.map(x=>x[0]+x[1])));
+const figs = () => { const k = S.finTab||0, f = FIN[k], [x,y] = PAYS[k][S.finM], v = n => S.finHide?DOTS:num(n); return [['p',v(x),T(f.a)],['g',v(x+y),T(f.x)],['c',v(y),T(f.b)]].map(x=>`<div class="${x[0]}"><b dir="ltr">${x[1]}</b><span>${x[2]} · ${t('SAR','ريال')}</span></div>`).join(''); };
+/* Bar heights at page position q, so they move with the finger between two services */
+const barAt = (q,i) => { const k = Math.min(1,Math.floor(q)), r = q-k, h = j => [0,1].map(n=>PAYS[j][i][n]/PMAX[j]*90), A = h(k), B = h(k+1); return `--n:${(A[0]+(B[0]-A[0])*r).toFixed(1)}px;--d:${Math.max(6,A[1]+(B[1]-A[1])*r).toFixed(1)}px;--w:${[52,70,44,82,58,66,48,76][i%8]}px;--k:${i%6}`; };
+/* The label over the chosen month: the whole bar. With amounts hidden there is no label and the bars are a fixed pattern, not the real values */
+const barTip = i => { const [x,y] = PAYS[S.finTab||0][i], v = x+y; return v<10000 ? num(v) : `${+(v/1000).toFixed(1)}${t('K',' ألف')}`; };
+const payName = () => `${T(MONTHS[S.finM%12])} ${pYear(S.finM)}`;
+/* The Financial card is a pager: drag anywhere on it and the pill, the labels and the page follow the finger */
+const finV = n => S.finHide?DOTS:num(n);
+const finRing = f => { const [a,b] = f.v, sum = a+b, C = 2*Math.PI*84, g = 5, x = b/sum*C;
+ return `<div class="don"><div class="ring"><svg viewBox="0 0 190 190" aria-hidden="true"><g transform="rotate(-90 95 95)"><circle class="r1" cx="95" cy="95" r="84" stroke-dasharray="${C-x-g*2} ${C}" stroke-dashoffset="${-g}"/><circle class="r2" cx="95" cy="95" r="84" stroke-dasharray="${x-g} ${C}" stroke-dashoffset="${-(C-x)}"/></g></svg><div><b dir="ltr">${finV(sum)}</b><span>${T(f.x)} · ${t('SAR','ريال')}</span></div></div><div class="figs two"><div class="p"><b dir="ltr">${finV(a)}</b><span>${T(f.a)} · ${t('SAR','ريال')}</span></div><div class="c"><b dir="ltr">${finV(b)}</b><span>${T(f.b)} · ${t('SAR','ريال')}</span></div></div></div>`; };
+const finTable = () => { const f = FIN[S.finTab||0]; return `<div class="gp"><table class="${f.h.length===4?'t4':''}"><tr>${f.h.map(h=>`<th>${T(h)}</th>`).join('')}</tr>${f.r.map(r=>`<tr><td>${T(r[0])}</td>${r.slice(1).map((n,i)=>`<td class="${n?(f.h.length===4?['p','c','g']:['c','g'])[i]:''}" dir="ltr">${n?finV(n):'–'}</td>`).join('')}</tr>`).join('')}</table></div>${f.n?`<p class="nte">${duo('emergency')}<span>${T(f.n)}</span></p>`:''}`; };
+/* The one tab style: a strip where the open tab is wide with its name and the others are icons. items = [icon, label, action, extra attributes] */
+const strip = (items, on, {id='',cls='st',label=''}={}) => { const was = id&&document.querySelector(`.ptabs[data-tabs="${id}"]`), from = was?Math.min(items.length-1,[...was.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-selected')==='true')):on;
+ if(id&&from!==on) requestAnimationFrame(()=>{ const e = document.querySelector(`.ptabs[data-tabs="${id}"]`); if(e){ e.getBoundingClientRect(); stripSet(e,on,!calmNow()); } });
+ return `<div class="ptabs ${cls}" role="tablist" ${id?`data-tabs="${id}"`:''} ${label?`aria-label="${label}"`:''} style="--n:${items.length};--pp:${from}"><i class="pind"></i>${items.map((x,k)=>`<button role="tab" ${x[3]||''} aria-selected="${on===k}" tabindex="${on===k?0:-1}" data-a="${x[2]}" aria-label="${x[1]}" style="--p:${from===k?1:0}">${duo(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`; };
+function stripSet(e, p, anim){ e.classList.toggle('mv',!anim); e.style.setProperty('--pp',p.toFixed(4)); const on = Math.round(p); e.querySelectorAll('button').forEach((b,i)=>{ b.style.setProperty('--p',Math.max(0,1-Math.abs(p-i)).toFixed(4)); b.setAttribute('aria-selected',on===i); b.tabIndex = on===i?0:-1; }); }
+/* Dragging a strip: the white tab follows the finger, then opens the nearest tab */
+let stripD = null;
+function stripDown(e){ const el = e.target.closest?.('.ptabs[data-tabs]'); if(!el||e.button) return; const n = el.querySelectorAll('button').length; stripD = {el,n,x:e.clientX,p:+el.style.getPropertyValue('--pp'),id:e.pointerId,w:(el.offsetWidth-6)/(n+2.4)}; stripD.s = stripD.p; }
+function stripMove(e){ const d = stripD; if(!d||e.pointerId!==d.id) return; const dx = (e.clientX-d.x)/scale; if(!d.on){ if(Math.abs(dx)<8) return; d.on = true; dragged = true; try{ d.el.setPointerCapture(e.pointerId); }catch(_){} }
+ d.p = Math.min(d.n-1,Math.max(0,d.s+dx/d.w*(S.lang==='ar'?-1:1))); stripSet(d.el,d.p,false); }
+function stripUp(){ const d = stripD; stripD = null; if(!d||!d.on) return; const to = Math.round(d.p); stripSet(d.el,to,!calmNow()); setTimeout(()=>{ dragged = false; if(to!==d.s){ buzz(8); d.el.querySelectorAll('button')[to]?.click(); } },0); }
+const payTabs = x => strip((v11()?['j-t-card','j-t-bank','j-t-mobile']:['card','bank','mobile']).map((i,k)=>[i,T(FINT[k]),'payTab:'+k,`id="pt${x}${k}" aria-controls="${x?`ppf${k}`:'ppc'}"`]),S.finTab||0,{cls:'',label:t('Financial','المالية')});
+const finCard = () => `<div class="gp pay one ${S.finHide?'hid':''}"><div class="pbd" role="tabpanel" id="ppc" aria-labelledby="pt${S.finTab||0}"><div class="yrh"><button data-a="payYear:-1" aria-label="${t('Previous year','السنة السابقة')}">${chev}</button><b id="payY" aria-live="polite"></b><button data-a="payYear:1" aria-label="${t('Next year','السنة التالية')}">${chev}</button><button id="payM" data-a="paySel">${payName()}</button></div><div class="pbars row-scroll" role="group" aria-label="${t('Choose a month','اختر الشهر')}">${PAYS[0].map((_,i)=>`<button data-a="payMonth:${i}" aria-pressed="${i===S.finM}" aria-label="${T(MONTHS[i%12])} ${pYear(i)}"><span class="col"><em>${barTip(i)}</em><i style="${barAt(S.finTab||0,i)}"><u></u><s></s></i></span><span>${S.lang==='ar'?T(MONTHS[i%12]):MONTHS[i%12][0].slice(0,3)}</span></button>`).join('')}</div><div class="figs" id="payF" aria-live="polite">${figs()}</div></div>
+ ${payTabs('')}<div class="pbd ftr"><button data-a="later:bank">${t('Bank accounts','الحسابات البنكية')}</button><button data-a="payOpen">${t('Details','التفاصيل')}${chev2}</button></div></div>`;
+/* Months scroll sideways; the year above is the one that fills most of the view. barX is the first month in view */
+let barX = PN-6;
+const barCell = e => e.firstElementChild.offsetWidth;
+function barsInit(){ const e = $('.pbars'); if(!e) return; e.scrollLeft = barX*barCell(e)*(S.lang==='ar'?-1:1); e.onscroll = barsYear; barsYear(); }
+function barsYear(){ const e = $('.pbars'), w = barCell(e); if(!w) return; barX = Math.min(PN-6,Math.max(0,Math.abs(e.scrollLeft)/w)); const y = pYear(Math.min(PN-1,Math.floor(barX+3)));
+ const h = $('#payY'); if(h.textContent!==String(y)){ h.textContent = y; if(!calmNow()) h.animate([{opacity:.2},{opacity:1}],{duration:220}); }
+ const [a,b] = document.querySelectorAll('.yrh [data-a^=payYear]'); a.disabled = barX<.5; b.disabled = barX>PN-6.5; }
+const barsTo = i => { const e = $('.pbars'); e.scrollTo({left:Math.min(PN-6,Math.max(0,i))*barCell(e)*(S.lang==='ar'?-1:1),behavior:glide()}); };
+/* Employee cards: one badge at real size (54 x 85.6 mm). It turns with the finger; the ID card is the front, the Access card the back */
+let cardA = 0, cardD = null;
+function cardAt(a, anim){ const c = $('.idc'); if(!c) return; cardA = a; const on = Math.abs(Math.round(a/180))%2, p = (1-Math.cos(a*Math.PI/180))/2;
+ c.classList.toggle('mv',!anim); c.style.setProperty('--a',a+'deg'); stripSet($('.ids'),p,anim);
+ [0,1].forEach(j=>{ $('#idc'+j).inert = on!==j; }); $('.idx').classList.toggle('ac',!!on); if(sheet&&sheet[0]==='cards') sheet[1] = on; }
+function cardFit(){ const w = $('.idw'); if(!w) return; const h = $('#screen').offsetHeight; w.style.zoom = Math.min(1,Math.max(.6,(h*.86-238)/473)).toFixed(3); cardAt((+sheet[1]||0)*180,false); }
+function cardTo(i){ const n = Math.round(cardA/180); if(Math.abs(n)%2!==+i) cardAt((n+(+i?1:-1))*180,!calmNow()); else cardAt(n*180,!calmNow()); }
+function cardDown(e){ if(e.button||!e.target.closest?.('.idc')) return; cardD = {x:e.clientX,y:e.clientY,a:cardA,id:e.pointerId,v:0}; }
+function cardMove(e){ const d = cardD; if(!d||e.pointerId!==d.id) return; const dx = (e.clientX-d.x)/scale, dy = (e.clientY-d.y)/scale, now = performance.now();
+ if(!d.on){ if(Math.hypot(dx,dy)<8) return; if(Math.abs(dy)>=Math.abs(dx)){ cardD = null; return; } d.on = true; d.o = dx; dragged = true; try{ $('.idc').setPointerCapture(e.pointerId); }catch(_){} }
+ const a = d.a+(dx-d.o)*.62; if(d.t) d.v = (a-d.l)/Math.max(1,now-d.t); d.l = a; d.t = now; cardAt(a,false); }
+function cardUp(){ const d = cardD; cardD = null; if(!d||!d.on) return; setTimeout(()=>dragged=false,0); const v = performance.now()-d.t>80?0:d.v, st = Math.round(d.a/180), m = cardA/180-st; let to = st; if(Math.abs(m)>.33||Math.abs(v)>.25) to = st+Math.sign(Math.abs(v)>.25?v:m); if(to!==st) buzz(8); cardAt(to*180,!calmNow()); }
+/* p is the page position: 0, 1, 2 or anything between while dragging */
+let pager = null, payP = 0, payOn = 0;
+const clamp2 = n => Math.min(2,Math.max(0,n)), buzz = ms => { try{ navigator.vibrate?.(ms); }catch(e){} };
+function payPos(p, anim){
+ payP = p; const q = clamp2(p), on = Math.round(q);
+ document.querySelectorAll('.pay').forEach(c=>{ c.classList.toggle('mv',!anim); c.style.setProperty('--pos',p.toFixed(4)); c.style.setProperty('--pp',q.toFixed(4));
+ stripSet(c.querySelector('.ptabs'),q,anim);
+ c.querySelectorAll('.pg').forEach((e,i)=>e.inert = i!==on);
+  c.querySelectorAll('.pbars i').forEach((e,i)=>e.style.cssText = barAt(q,i)); });
+ if(on!==payOn){ payOn = on; const f = $('#payF'); if(f){ const keep = S.finTab; S.finTab = on; f.innerHTML = figs(); document.querySelectorAll('.pbars em').forEach((e,i)=>e.textContent = barTip(i)); S.finTab = keep; $('#ppc').setAttribute('aria-labelledby','pt'+on); } }
 }
-function formCheck(id) {
-  const f = D.forms[id], v = F[id];
-  for (const x of f.fields) { if (x.opt || x.type === 'times') continue; const val = v[x.k]; if (!val || (Array.isArray(val) && !val.length) || (typeof val === 'string' && !val.trim())) return `Add ${x.l.toLowerCase()} to continue`; }
-  if (id === 'leave' && (v.dates || []).length > 18) return 'Only 18.5 days available';
-  if (id === 'remote' && (v.dates || []).length > 5) return 'You have 5 remote days left this month';
-  return null;
+function payGo(i, focus){ i = clamp2(i); if(i!==S.finTab){ S.finTab = i; buzz(8); if($('#finTb')) $('#finTb').innerHTML = finTable(); } payPos(i,true); if(focus) $((layer==='fin'?'#ptf':'#pt')+i)?.focus({preventScroll:true}); }
+function payDown(e){ if(e.button||!e.target.closest?.('.pay')||e.target.closest('.ftr,.pbars,.yrh')) return; pager = {x:e.clientX,y:e.clientY,p:payP,ax:'',bar:!!e.target.closest('.ptabs'),id:e.pointerId,v:0,el:e.target.closest('.pay')}; }
+function payMove(e){
+ if(!pager||e.pointerId!==pager.id) return; const dx = (e.clientX-pager.x)/scale, dy = (e.clientY-pager.y)/scale, now = performance.now();
+ if(!pager.ax){ if(Math.hypot(dx,dy)<8) return; if(Math.abs(dy)>=Math.abs(dx)){ pager = null; return; } pager.ax = 'x'; pager.off = dx; dragged = true; try{ pager.el.setPointerCapture(e.pointerId); }catch(_){} }
+ const d = (dx-pager.off)*(S.lang==='ar'?-1:1); let p = pager.p+(pager.bar?d/73:-d/(pager.el.matches('.one')?220:364)); if(p<0) p *= .3; if(p>2) p = 2+(p-2)*.3;
+ const was = Math.round(clamp2(payP)); payPos(p,false); if(was!==Math.round(clamp2(p))) buzz(5);
+ if(pager.lt) pager.v = (p-pager.lp)/Math.max(1,now-pager.lt); pager.lp = p; pager.lt = now;
 }
-function formTitle(id, v) {
-  const n = (v.dates || []).length;
-  if (id === 'leave') return `${v.type === 'Overtime leave' ? 'Overtime leave' : v.type === 'Half day' ? 'Half-day leave' : 'Annual leave'} · ${n} day${n > 1 ? 's' : ''}`;
-  if (id === 'remote') return `Remote work · ${n} day(s)`;
-  if (id === 'adjust') return 'Attendance adjustment';
-  if (id === 'letter') return v.kind;
-  if (id === 'trip') return `Business trip · ${v.city}`;
-  return D.forms[id].t;
+function payUp(){ if(!pager) return; const q = pager; pager = null; if(!q.ax) return; dragged = true; setTimeout(()=>dragged=false,0);
+ const v = performance.now()-q.lt>80?0:q.v, st = Math.round(q.p); let to = Math.round(payP); if(!q.bar){ if(Math.abs(v)>.0009) to = st+Math.sign(v); else if(Math.abs(payP-st)>.3) to = st+Math.sign(payP-st); to = Math.min(st+1,Math.max(st-1,to)); } payGo(to); }
+const FINT = [['Payments','المدفوعات'],['Installment','الأقساط'],['Etisalaty Flex','اتصالاتي فلكس']];
+const eyeBtn = (k,off) => `<button class="eye" data-a="eye:${k}" aria-pressed="${!off}" aria-label="${off?t('Show','إظهار'):t('Hide','إخفاء')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12s3.500-6 9.500-6 9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.800"/>${off?'<path d="M4.500 19.500l15-15"/>':''}</svg></button>`;
+const LOANS = [['car',['Car loan','قرض السيارة'],['The amount is paid from the program’s budget, in the order requests are submitted.','يُصرف المبلغ من ميزانية البرنامج حسب أولوية تقديم الطلبات.'],['Employees can receive 48 times their transportation allowance, interest free, to buy a car.','يحصل الموظف على ما يعادل 48 ضعف بدل النقل بدون فوائد لشراء سيارة.']],['education',['Education allowance','بدل التعليم']],['loan',['Interest-free loan','قرض بدون فوائد']],['calls',['Sharekaty','شركتي']],['house',['Advance housing','بدل سكن مقدم']]];
+const POLS = [['Code of Ethics and Business Conduct','مدونة الأخلاق وقواعد السلوك المهني'],['Anti-fraud, Corruption and Bribery','مكافحة الاحتيال والفساد والرشوة'],['Conflict of Interest and Related Parties Transactions','تعارض المصالح وتعاملات الأطراف ذات العلاقة'],['Cybersecurity Acceptable Usage','الاستخدام المقبول للأمن السيبراني'],['Whistle Blowing','الإبلاغ عن المخالفات'],['Data Privacy','خصوصية البيانات']];
+const row = (i,a,b,act,end) => `<${act?`button data-a="${act}"`:'div'} class="rw">${sq2(i)}<div><b>${a}</b>${b?`<span>${b}</span>`:''}</div>${end==null?(act?chev:''):end}</${act?'button':'div'}>`;
+const tiles = l => `<div class="tl">${l.map(x=>`<button data-a="${x[2]}">${sq2(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
+const NAME = () => t('Faisal Al-Harbi','فيصل الحربي');
+const perf = () => { const h = S.perfHide, ok = h?DOTS:`<em class="ok">${t('Completed','مكتمل')}</em>`; return `<div class="gp pf"><div class="yr">${ic('cal')}<b>2026</b></div>${row('target',t('Objective setting','تحديد الأهداف'),ok,'',`<bdi>${h?DOTS:'PA-10234'}</bdi>`)}${row('assessment',t('Mid-year evaluation','تقييم منتصف العام'),ok,'',`<bdi>${h?DOTS:'PAR-10561'}</bdi>`)}${row('assessment',t('End-year evaluation','تقييم نهاية العام'),`<em>${t('Not submitted','لم يُقدّم')}</em>`,'',`<button class="btn line" disabled>${t('Start','ابدأ')}</button>`)}</div>`; };
+const sec2 = (n,b,e='') => `<section><h2 class="st">${n}${e}</h2>${b}</section>`;
+const myPage = () => `<div class="hero tabh"><div class="head-space"></div><div class="me"><button class="ph" data-a="later:photo" aria-label="${t('Change photo','تغيير الصورة')}"><img src="img/avatar.jpg" alt=""><i>${duo('edit')}</i></button><h1>${NAME()}</h1><p>${t('Senior product specialist · L5','أخصائي منتجات أول · L5')}</p><small>${t('Digital Channels · Manager: Faisal Al-Qahtani','القنوات الرقمية · المدير: فيصل القحطاني')}</small><button class="mp" data-a="page:me">${t('My profile','ملفي الشخصي')}${chev}</button></div></div>
+ <div class="ecs"><button data-a="sheet:cards:0"><span>${duo('logo-channels','lg-c')}${chev}</span><b>${t('ID card','بطاقة الموظف')}</b><small>${t('Employee number 10234','الرقم الوظيفي 10234')}</small></button><button class="ac" data-a="sheet:cards:1"><span><i class="qr">${duo('qr')}</i>${chev}</span><b>${t('Access card','بطاقة الدخول')}</b><small>${t('Valid until 31 Dec 2027','صالحة حتى 31 ديسمبر 2027')}</small></button></div>
+ <div class="secs"><div class="sc3">${[['sc-Business card',t('Business card','بطاقة العمل'),'sheet:bcard'],['sc-Organization',t('Organization','الهيكل التنظيمي'),'page:org'],['sc-Resignation',t('Resignation','الاستقالة'),'later:resign']].map(x=>`<button data-a="${x[2]}"><span>${duo(x[0])}</span><b>${x[1]}</b></button>`).join('')}</div>
+ ${sec2(t('Financial','المالية'),`<div id="finc">${finCard()}</div>`,eyeBtn('fin',S.finHide))}${sec2(t('Performance','الأداء'),`<div id="perfc">${perf()}</div>`,eyeBtn('perf',S.perfHide))}
+ ${sec2(t('Loans and benefits','القروض والمزايا'),tiles(LOANS.map((l,i)=>[l[0],T(l[1]),'sheet:loan:'+i])))}
+ ${sec2(t('Policies','السياسات'),`<div class="gp rows">${POLS.map((n,i)=>`<button class="rw pol" data-a="sheet:policy:${i}"><span class="t2">${ic('done')}</span><div><b>${T(n)}</b></div>${chev}</button>`).join('')}</div>`)}</div>`;
+const VOICE = [['authority',['Contact CEO','تواصل مع الرئيس'],''],['chat',['Let’s keep in touch','خلك قريب'],'sheet:touch'],['idea',['My suggestions','اقتراحاتي'],'later:ideas'],['inquiry',['Inquiry','استفسار'],'later:inquiry']];
+const SUP = [['computer',['IT services','خدمات التقنية'],[['apps',['Applications access','صلاحيات التطبيقات']],['remote',['Remote services','الخدمات عن بُعد']],['shield',['Security services','خدمات الأمن']]]],['facility',['Facility management','إدارة المرافق'],[['car',['Car request','طلب سيارة']],['email',['Mailing request','طلب إرسال بريد']]]],['sales',['Sales support','دعم المبيعات'],[['policies',['Discount approval','اعتماد خصم']],['assessment',['Quantity approval','اعتماد كمية']]]]];
+const chPage = () => `<div class="hero tabh"><div class="head-space"></div><h2 class="vt">${t('Employee voice','صوت الموظف')}</h2><div class="vo">${VOICE.map(v=>`<button ${v[2]?`data-a="${v[2]}"`:'disabled'}>${duo(v[0])}<span>${T(v[1])}</span></button>`).join('')}</div></div>
+ <div class="secs">${sec2(t('Maak committee','لجنة معك'),`<div class="gp mk">${duo('logo-maak','lg-m')}<div><button data-a="sheet:maak">${duo('team')}<b>${t('Members','الأعضاء')}</b>${chev}</button><button data-a="later:maak">${duo('edit')}<b>${t('Apply','قدّم طلب')}</b>${chev}</button></div></div>`)}
+ ${sec2(t('Support services','خدمات الدعم'),tiles(SUP.map((s,i)=>[s[0],T(s[1]),'sheet:support:'+i])))}
+ <div class="bigs">${[['document',t('Document center','مركز المستندات'),t('Policies, processes and forms','السياسات والإجراءات والنماذج'),'page:docs'],['apps',t('Applications','التطبيقات'),t('Company systems in one place','أنظمة الشركة في مكان واحد'),'page:apps']].map(b=>`<button class="gp" data-a="${b[3]}"><i>${duo(b[0])}</i><div><b>${b[1]}</b><span>${b[2]}</span></div>${chev}</button>`).join('')}</div></div>`;
+/* inner pages */
+const PROF = [['person',['Personal information','المعلومات الشخصية'],1,[[['Date of birth','تاريخ الميلاد'],['14 May 1991','14 مايو 1991']],[['Place of birth','مكان الميلاد'],['Riyadh','الرياض']],[['Nationality','الجنسية'],['Saudi','سعودي']],[['Marital status','الحالة الاجتماعية'],['Married','متزوج']],[['Mobile number','رقم الجوال'],['05X XXX XXXX','05X XXX XXXX']],[['Email','البريد'],['faisal@example.com','faisal@example.com']]]],
+ ['briefcase',['Employment information','المعلومات الوظيفية'],0,[[['Position','المسمى'],['Senior product specialist','أخصائي منتجات أول']],[['Level','المستوى'],['L5','L5']],[['Sector','القطاع'],['Digital Channels','القنوات الرقمية']],[['Manager','المدير'],['Faisal Al-Qahtani','فيصل القحطاني']]]],
+ ['id-card',['Identification','الهوية'],1,[[['ID type','نوع الهوية'],['National ID','هوية وطنية']],[['ID number','رقم الهوية'],['1XXXXXXXXX','1XXXXXXXXX']],[['Place of issue','مكان الإصدار'],['Riyadh','الرياض']],[['Expiry date','تاريخ الانتهاء'],['20 Aug 2030','20 أغسطس 2030']]]],
+ ['location',['National address','العنوان الوطني'],1,[[['City','المدينة'],['Riyadh','الرياض']],[['District','الحي'],['Sample district','حي تجريبي']],[['Building number','رقم المبنى'],['0000','0000']],[['Postal code','الرمز البريدي'],['00000','00000']]]],
+ ['family',['Parents','الوالدان'],0,[[['Father','الأب'],['Khalid Al-Harbi','خالد الحربي']],[['Mother','الأم'],['Nora Al-Otaibi','نورة العتيبي']]]],
+ ['relatives',['Dependents','المعالون'],0,[[['Wife','الزوجة'],['Reem Al-Harbi','ريم الحربي']],[['Son','الابن'],['Salman, 4 years','سلمان، 4 سنوات']]]],
+ ['team',['Relatives','الأقارب'],1,[[['Relatives in the company','أقارب يعملون في الشركة'],['None','لا يوجد']]]],
+ ['education',['Education','التعليم'],1,[[['Degree','الدرجة'],['Bachelor','بكالوريوس']],[['Major','التخصص'],['Information systems','نظم المعلومات']],[['University','الجامعة'],['Sample University','جامعة تجريبية']],[['Graduation year','سنة التخرج'],['2013','2013']]]],
+ ['diploma',['Certificates and training courses','الشهادات والدورات'],1,[[['Product management','إدارة المنتجات'],['Mar 2025','مارس 2025']],[['Data analysis','تحليل البيانات'],['Oct 2023','أكتوبر 2023']]]],
+ ['language',['Language','اللغة'],0,[[['Arabic','العربية'],['Native','اللغة الأم']],[['English','الإنجليزية'],['Excellent','ممتاز']]]],
+ ['briefcase',['Work experience','الخبرات العملية'],1,[[['Sample Company','شركة تجريبية'],['Product specialist','أخصائي منتجات']],[['Period','المدة'],['2014 to 2019','2014 إلى 2019']]]],
+ ['emergency',['Emergency contact','جهة اتصال الطوارئ'],1,[[['Name','الاسم'],['Khalid Al-Harbi','خالد الحربي']],[['Mobile number','رقم الجوال'],['05X XXX XXXX','05X XXX XXXX']]]]];
+/* Profile sections open by scrolling. Each stays open for about 190 px of scroll; the change to the next takes the 108 px between (PMOVE of a step) */
+const PSTEP = 300, PLEAD = 100, PMOVE = .36; let profH = [], profT = 0, profY0 = 0, profDir = 1, profHeld = false;
+const profQ = y => Math.min(PROF.length-1,Math.max(0,(y-PLEAD)/PSTEP)), profY = i => i?PLEAD+i*PSTEP:0;
+function profAt(p){
+ const st = $('.pst'); if(!st) return; const n = PROF.length, q = Math.min(n-1,Math.max(0,p)), i = Math.floor(q), r = q-i, m = calmNow()?+(r>=.5):Math.min(1,Math.max(0,(r-.5+PMOVE/2)/PMOVE)), e = m*m*(3-2*m), on = Math.round(q); let h = 0;
+ st.querySelectorAll('.acc').forEach((c,k)=>{ const o = k===i?1-e:k===i+1?e:0; h += o*profH[k]; c.style.setProperty('--o',o.toFixed(4)); c.style.setProperty('--h',(o*profH[k]).toFixed(1)+'px'); c.classList.toggle('on',o>.5); c.querySelector('.ah button').setAttribute('aria-expanded',k===on); c.querySelector('.kw').inert = k!==on; const d = c.querySelector('.ed'); if(d) d.inert = k!==on; });
+ const box = st.querySelector('.pcl').clientHeight, full = st.querySelector('.pin').dataset.base*1+h; st.querySelector('.pin').style.transform = `translateY(${(-Math.max(0,full-box)*(calmNow()?on:q)/(n-1)).toFixed(1)}px)`;
+ if(on!==accOpen){ accOpen = on; try{ navigator.vibrate?.(5); }catch(x){} }
 }
-const daysLabel = arr => (arr || []).slice().sort((a, b) => a - b).map(k => `${k % 100} ${k >= 1100 ? 'Dec' : 'Nov'}`).join(', ');
+function profInit(){
+ const pg = $('.page.prof'); if(!pg) return; const pin = pg.querySelector('.pin'); profH = [...pg.querySelectorAll('.kw>div')].map(d=>d.offsetHeight);
+ pg.querySelectorAll('.acc').forEach(c=>c.style.setProperty('--h','0px')); pin.dataset.base = pin.offsetHeight;
+ pg.onscroll = () => { const y = pg.scrollTop; if(y!==profY0){ profDir = y>profY0?1:-1; profY0 = y; } profAt(profQ(pg.scrollTop)); clearTimeout(profT); profT = setTimeout(profRest,160); }; pg.scrollTop = profY0 = profY(accOpen); profAt(accOpen);
+ pg.addEventListener('touchstart',()=>{ profHeld = true; },{passive:true}); for(const n of ['touchend','touchcancel']) pg.addEventListener(n,()=>{ profHeld = false; clearTimeout(profT); profT = setTimeout(profRest,160); },{passive:true});
+ pg.addEventListener('focusin',e=>{ const c = e.target.closest('.acc'); if(c&&e.target.matches(':focus-visible')&&!c.classList.contains('on')) profGo(+c.dataset.i); const cl = pg.querySelector('.pcl'); if(cl) cl.scrollTop = 0; });
+}
+const profGo = i => $('.page.prof')?.scrollTo({top:profY(i),behavior:glide()});
+/* Never rest half open: finish the change in the direction of the last scroll */
+function profRest(){ const pg = $('.page.prof'); if(!pg||profHeld) return; const q = profQ(pg.scrollTop), r = q%1, d = PMOVE/2; if(r>.5-d+.01&&r<.5+d-.01) pg.scrollTo({top:PLEAD+(Math.floor(q)+(profDir<0?.5-d:.5+d))*PSTEP,behavior:glide()}); }
+let accOpen = 0, docF = 0, mate = 0, bm = {0:1}, touchTo = 0, ack = {};
+const FIN = [{a:['Net','الصافي'],b:['Deduction','الخصم'],x:['Earning','الدخل'],v:[18400,2600],h:[['Payroll','الراتب'],['Deduction','الخصم'],['Earning','الدخل']],r:[[['Basic salary','الراتب الأساسي'],0,14000],[['Housing allowance','بدل السكن'],0,3500],[['Transportation allowance','بدل النقل'],0,1400],[['Others','أخرى'],0,2100],[['GOSI','التأمينات'],1500,0],[['Car loan','قرض السيارة'],1100,0]]},
+ {a:['Paid','المدفوع'],b:['Remaining','المتبقي'],x:['Total','الإجمالي'],v:[54000,36000],h:[['Loans and devices','القروض والأجهزة'],['Paid','المدفوع'],['Remaining','المتبقي'],['Total','الإجمالي']],r:[[['Car loan','قرض السيارة'],40000,20000,60000],[['Interest-free loan','قرض بدون فوائد'],12000,12000,24000],[['Laptop','حاسب محمول'],2000,4000,6000]]},
+ {a:['Compensation','التعويض'],b:['Invoices','الفواتير'],x:['Total','الإجمالي'],v:[1000,600],h:[['Summary','الملخص'],['Comp.','التعويض'],['Invoices','الفواتير'],['Total','الإجمالي']],r:[[['Bill details','تفاصيل الفاتورة'],1000,600,1600]],n:['Etisalaty Flex pays employee bills up to the limit for each level in the HR policy.','يغطي اتصالاتي فلكس فواتير الموظف حتى الحد المحدد لكل مستوى في سياسة الموارد البشرية.']}];
+const ORG = [['MA',['Majed Al-Harbi','ماجد الحربي'],['Chief Executive Officer','الرئيس التنفيذي']],['LS',['Lama Saad','لمى سعد'],['Vice President, Digital','نائب الرئيس للقطاع الرقمي']],['OH',['Omar Haddad','عمر حداد'],['General Manager, Products','المدير العام للمنتجات']],['FQ',['Faisal Al-Qahtani','فيصل القحطاني'],['Product Director · Your manager','مدير المنتجات · مديرك']],['FA',['Faisal Al-Harbi','فيصل الحربي'],['Senior product specialist · You','أخصائي منتجات أول · أنت']]];
+const DOCS = [[['Customer classification guide','دليل تصنيف العملاء'],3,'10'],[['Onboarding procedures','إجراءات الاندماج الوظيفي'],2,'10'],[['Employee medical insurance','التأمين الطبي للموظفين'],1,'9'],[['Outsource recruitment process','إجراء توظيف الإسناد'],2,'9'],[['Change management processes','إجراءات إدارة التغيير'],2,'9'],[['Metadata population process','إجراء تعبئة البيانات الوصفية'],2,'8']];
+const DCAT = [['All','الكل'],['Information bank','بنك المعلومات'],['Processes','الإجراءات'],['Policies','السياسات']];
+const APPS = [['Thakya Knowledge Bank',['Residential and Jawal products, terms and packages','منتجات السكني والجوال وشروطها وباقاتها']],['OF Knowledge Bank',['Residential products, terms and packages','المنتجات السكنية وشروطها وباقاتها']],['myStore',['Smart devices, accessories and digital products','أجهزة ذكية وملحقات ومنتجات رقمية']],['Masar',['Internal job openings and career growth','الوظائف الداخلية والنمو المهني']],['Knowledge Bank for Salesman',['Knowledge bank for field sales','بنك معرفة للمبيعات الميدانية']],['IoT Information Bank',['Internet of Things products and packages','منتجات وباقات إنترنت الأشياء']],['iLegal',['Register legal cases and track their status','تسجيل القضايا القانونية ومتابعتها']],['HR Dashboard',['Overview of key HR metrics','نظرة على أهم مؤشرات الموارد البشرية']]];
+const srch = (id,p) => `<label class="sr">${ic('search')}<input id="${id}" type="search" autocomplete="off" aria-label="${p}" placeholder="${p}"></label>`;
+const match = (q,a) => !q || a.some(s=>s.toLowerCase().includes(q));
+const docRows = q => { const l = DOCS.filter(d=>(!docF||d[1]===docF)&&match(q,d[0])); return l.length?`<div class="gp rows">${l.map(d=>`<div class="rw"><span class="t2 pdf">${duo('document')}<em>PDF</em></span><div><b>${T(d[0])}</b><span>${T(DCAT[d[1]])} · ${t(d[2]+' Dec 2026',d[2]+' ديسمبر 2026')}</span></div><button data-a="demo:open" aria-label="${t('Open','فتح')}">${eyeIc}</button><button data-a="demo:load" aria-label="${t('Download','تنزيل')}">${duo('download')}</button></div>`).join('')}</div>`:`<p class="empty">${t('No documents found.','لا توجد مستندات.')}</p>`; };
+const eyeIc = '<svg class="ey" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12s3.500-6 9.500-6 9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.800"/></svg>';
+const appRows = q => { const l = APPS.map((a,i)=>[a,i]).filter(([a])=>match(q,[a[0],...a[1]])); return l.length?`<div class="gp rows">${l.map(([a,i])=>`<div class="rw">${sq2('apps')}<div><b dir="ltr">${a[0]}</b><span class="wrap">${T(a[1])}</span></div><button class="bk ${bm[i]?'on':''}" data-a="bookmark:${i}" aria-pressed="${!!bm[i]}" aria-label="${t('Bookmark','حفظ')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button></div>`).join('')}</div>`:`<p class="empty">${t('No applications found.','لا توجد تطبيقات.')}</p>`; };
+const backTo = (n,p) => head(n).replace('data-a="closeLayer"',`data-a="page:${p}"`);
+Object.assign(PAGES,{
+ me(){ return `<div class="page lb prof"><div class="pst">${head(t('My profile','ملفي الشخصي'))}<div class="pcl"><div class="pin"><div class="who2"><button class="ph" data-a="later:photo" aria-label="${t('Change photo','تغيير الصورة')}"><img src="img/avatar.jpg" alt=""><i>${duo('edit')}</i></button><h2>${NAME()}</h2></div>${PROF.map((p,i)=>`<div class="gp acc" data-i="${i}"><div class="ah"><button data-a="acc:${i}" aria-expanded="${accOpen===i}">${sq2(p[0])}<b>${T(p[1])}</b></button>${p[2]?`<button class="ed" data-a="later:edit" aria-label="${t('Edit','تعديل')} ${T(p[1])}">${duo('edit')}<span>${t('Edit','تعديل')}</span></button>`:''}</div><div class="kw"><div class="kv">${p[3].map(k=>`<div><span>${T(k[0])}</span><b>${k[1][0].includes('@')||/^\d[\dX ]+$/.test(k[1][0])?`<bdi dir="ltr">${T(k[1])}</bdi>`:T(k[1])}</b></div>`).join('')}</div></div></div>`).join('')}</div></div></div><div aria-hidden="true" style="height:${PLEAD*2+(PROF.length-1)*PSTEP}px"></div></div>`; },
+ fin(){ return `<div class="page lb">${head(t('Financial','المالية'))}<div class="gp pay"><div class="pbd"><div class="pgv"><div class="pgt">${FIN.map((f,i)=>`<div class="pg" role="tabpanel" id="ppf${i}" aria-labelledby="ptf${i}">${finRing(f)}</div>`).join('')}</div></div></div>
+ ${payTabs('f')}</div><div id="finTb">${finTable()}</div></div>`; },
+ org(){ return `<div class="page lb">${head(t('Organization','الهيكل التنظيمي'))}<div class="org">${ORG.map((p,i)=>`<${i<4?`button data-a="mate:${i}"`:'div'} class="gp ${i===4?'you':''}" style="--i:${i}"><i>${p[0]}</i><div><b>${T(p[1])}</b><span>${T(p[2])}</span></div>${i<4?chev:''}</${i<4?'button':'div'}>`).join('')}</div></div>`; },
+ mate(){ const p = ORG[mate]; return `<div class="page lb">${backTo(t('Profile','الملف'),'org')}<div class="gp who2"><i class="ini2">${p[0]}</i><h2>${T(p[1])}</h2><p>${T(p[2]).split(' · ')[0]}</p></div><div class="gp rows">${row('calls','<bdi dir="ltr">05X XXX XXXX</bdi>',t('Mobile','الجوال'),'demo:copy',duo('copy'))}${row('email','<bdi dir="ltr">name@example.com</bdi>',t('Email','البريد'),'demo:copy',duo('copy'))}${row('briefcase',t('Digital Channels','القنوات الرقمية'),t('Sector','القطاع'))}${row('facility',t('Headquarters','المقر الرئيسي'),t('Office','المكتب'))}${row('organization',t('Organization','الهيكل التنظيمي'),t('Reporting line','خط الارتباط'),'page:org')}</div><button class="btn line wide" data-a="demo:share">${t('Share contact','مشاركة جهة الاتصال')}</button></div>`; },
+ docs(){ return `<div class="page lb">${head(t('Document center','مركز المستندات'))}${srch('dq',t('Search documents','ابحث في المستندات'))}${strip(DCAT.map((c,i)=>[['apps','idea','assessment','policies'][i],T(c),'docF:'+i]),docF,{id:'docs',label:t('Document type','نوع المستند')})}<div id="dr">${docRows('')}</div></div>`; },
+ apps(){ return `<div class="page lb">${head(t('Applications','التطبيقات'))}${srch('aq',t('Search applications','ابحث في التطبيقات'))}<div id="ar">${appRows('')}</div></div>`; }
+});
+const para = (h,...p) => `<div class="gp par"><h3>${h}</h3>${p.map(x=>`<p>${x}</p>`).join('')}</div>`;
+Object.assign(SHEETS,{
+ cards(i){ i=+i; return [t('Employee cards','بطاقات الموظف'),`<div class="idw"><div class="idc" style="--a:${i*180}deg">
+ <div class="idf" id="idc0" role="tabpanel" aria-labelledby="idt0"><i class="hole"></i>${duo('logo-channels','lg-c')}<img src="img/avatar.jpg" alt=""><h2><bdi lang="ar">فيصل الحربي</bdi></h2><h2 class="b"><bdi>Faisal Al-Harbi</bdi></h2><p>${t('Senior product specialist','أخصائي منتجات أول')}</p><div class="idb"><div><span>${t('Employee number','الرقم الوظيفي')}</span><b>10234</b></div><div><span>${t('Nationality','الجنسية')}</span><b>${t('Saudi','سعودي')}</b></div></div></div>
+ <div class="idf bk2" id="idc1" role="tabpanel" aria-labelledby="idt1"><i class="hole"></i>${duo('logo-channels','lg-c')}<div class="qrb" role="img" aria-label="${t('Sample QR code','رمز QR تجريبي')}">${duo('qr')}</div><h2 class="b">${t('Access card','بطاقة الدخول')}</h2><p>${t('Hold the code up to the reader','قرّب الرمز من القارئ')}</p><div class="idb"><div><span>${t('Valid until','صالحة حتى')}</span><b>${t('31 Dec 2027','31 ديسمبر 2027')}</b></div><div><span>${t('Employee number','الرقم الوظيفي')}</span><b>10234</b></div></div></div>
+ </div></div>${strip([['id-card',t('ID card','بطاقة الموظف'),'cardTo:0','id="idt0" aria-controls="idc0"'],['qrm',t('Access card','بطاقة الدخول'),'cardTo:1','id="idt1" aria-controls="idc1"']],i,{cls:'st ids'})}<div class="idx"><p>${t('Swipe the card to turn it over','اسحب البطاقة لتقلبها')}</p><button class="wal" data-a="demo:wallet"><img src="img/apple-wallet-${S.lang==='ar'?'ar':'en'}.svg" alt="${t('Add to Apple Wallet','إضافة إلى محفظة Apple')}"></button></div>`]; },
+ bcard(){ return [t('Business card','بطاقة العمل'),`<div class="gp emt">${duo('sc-Business card')}<b>${t('You don’t have a business card','ليس لديك بطاقة عمل')}</b><p>${t('Request one and it will show here.','اطلب واحدة وستظهر هنا.')}</p></div>`,`<button class="btn line" data-a="close">${t('Back','رجوع')}</button><button class="btn" data-a="askCard">${t('Request new card','طلب بطاقة جديدة')}</button>`]; },
+ loan(i){ const l = LOANS[i]; return [T(l[1]),l[2]?`${para(t('Description','الوصف'),T(l[2]))}${para(t('Policy','السياسة'),T(l[3]))}<p class="nel">${duo('emergency')}${t('You are not eligible yet','غير مؤهل حاليًا')}</p>`:para(t('Description','الوصف'),t('This service is not designed yet. It will follow the same layout as Car loan.','لم تُصمم هذه الخدمة بعد، وستتبع نفس شكل قرض السيارة.')),`<button class="btn" disabled>${t('Apply now','قدّم الآن')}</button>`]; },
+ policy(i){ return [t('Corporate policies','سياسات الشركة'),`<div class="gp rows"><div class="rw">${sq2('policies')}<div><b>${T(POLS[i])}</b></div><button data-a="demo:open" aria-label="${t('Open','فتح')}">${eyeIc}</button><button data-a="demo:load" aria-label="${t('Download','تنزيل')}">${duo('download')}</button></div></div>${para(t('Acknowledgement','الإقرار'),t('I have read the policy and agree to follow it, to ask when I am unsure, and to report any concern through the approved channels.','اطلعت على السياسة وأوافق على الالتزام بها، والسؤال عند عدم التأكد، والإبلاغ عن أي ملاحظة عبر القنوات المعتمدة.'))}<label class="ckb"><input type="checkbox" data-ack="${i}" ${ack[i]?'checked':''}><span>${t('I acknowledge the above and understand that not following the policy may lead to disciplinary action.','أقر بما سبق وأفهم أن عدم الالتزام بالسياسة قد يؤدي إلى إجراء تأديبي.')}</span></label>`,`<button class="btn" id="ackGo" data-a="ackSend" ${ack[i]?'':'disabled'}>${t('Submit','إرسال')}</button>`]; },
+ touch(){ return [t('Let’s keep in touch','خلك قريب'),`<p class="sub" style="margin:0 0 8px">${t('Request for','موجّه إلى')}</p><div role="radiogroup">${[[t('CEO','الرئيس التنفيذي'),t('Your message goes to the CEO office','تصل رسالتك إلى مكتب الرئيس')],[t('Sector','القطاع'),t('Your message goes to your sector','تصل رسالتك إلى قطاعك')]].map((o,i)=>`<button class="gp opt" role="radio" aria-checked="${touchTo===i}" data-a="touch:${i}"><i></i><div><b>${o[0]}</b><span>${o[1]}</span></div></button>`).join('')}</div>`,`<button class="btn" data-a="touchGo">${t('Submit','إرسال')}</button>`]; },
+ maak(){ return [t('Maak committee','لجنة معك'),`${para(t('Description','الوصف'),t('Raise a problem that affects many employees and suggest a solution for it.','ارفع مشكلة تؤثر على عدد كبير من الموظفين واقترح لها حلًا.'))}<p class="sub">${t('Members','الأعضاء')}</p><div class="mem">${[['OH',['Omar Haddad','عمر حداد'],['Committee chairman','رئيس اللجنة'],['Central seat','مقعد الوسطى']],['RD',['Reem Al-Dosari','ريم الدوسري'],['Vice chairman','نائب الرئيس'],['Female seat','المقعد النسائي']],['YS',['Yousef Al-Shehri','يوسف الشهري'],['Member','عضو'],['Western seat','مقعد الغربية']],['LS',['Lama Saad','لمى سعد'],['Member','عضو'],['Eastern seat','مقعد الشرقية']]].map(m=>`<div class="gp"><i class="ini2">${m[0]}</i><b>${T(m[1])}</b><span>${T(m[2])}</span><span>${T(m[3])}</span></div>`).join('')}</div>`,`<button class="btn" data-a="later:maak">${t('Apply','قدّم طلب')}</button>`]; },
+ support(i){ const s = SUP[i]; return [T(s[1]),`<div class="gp rows">${s[2].map(r=>row(r[0],T(r[1]),t('New request','طلب جديد'),'later:request')).join('')}</div>`]; }
+});
 
-const DR = {
-  form: id => {
-    if (id === 'payslip') return DR.myspace('Payslip · December ready');
-    const f = D.forms[id];
-    if (!F[id]) { F[id] = {}; f.fields.forEach(x => { if (x.def) F[id][x.k] = x.def; }); }
-    if (F[id].__done) {
-      const v = F[id];
-      return { t: f.instant ? 'Booked' : 'Request sent', b: `<div class="okv"><div class="ring">${ic('check')}</div><h3>${f.instant ? 'Meeting room booked' : 'Request sent'}</h3><p>${f.instant ? `${esc(v.room)} · ${esc(v.slot)} · ${esc(v.len)}` : `${esc(formTitle(id, v))} is with ${esc(f.to)}.`}</p></div>${f.instant ? '' : kv([['Status', 'Ongoing'], ['Sent to', f.to], ['Submitted', 'Just now']])}`,
-        f: `<button class="btn sec" data-act="formAgain" data-id="${id}">New request</button><button class="btn" data-act="dclose">Done</button>` };
-    }
-    const err = F[id].__err ? `<div class="err">${esc(F[id].__err)}</div>` : '';
-    return { t: esc(f.t), s: f.to ? `Goes to ${esc(f.to)}` : 'Confirms right away',
-      b: (id === 'leave' ? `<div class="k3" style="grid-template-columns:1fr 1fr;margin-bottom:4px"><div><small>Annual days</small><b>${D.leaveBal.annual}</b></div><div><small>Overtime days</small><b>${D.leaveBal.ot}</b></div></div>` : '') + f.fields.map(x => `<div class="sec">${fieldHtml(x, F[id])}</div>`).join('') + err,
-      f: `<button class="btn sec" data-act="dclose">Cancel</button><button class="btn" data-act="fsubmit" data-id="${id}">${f.instant ? 'Book' : 'Send request'}</button>` };
-  },
-  myspace: msg => ({ t: 'Opens in My Space', b: `<div class="ins"><div class="ring">${ic('laptop')}</div><h3 style="font-weight:400;margin:0">${esc(msg || 'This service lives in My Space')}</h3><p class="muted">This module lives outside the homepage scope, so it’s not designed yet.</p></div>`, f: `<button class="btn" data-act="dclose">Got it</button>` }),
-  channels: () => ({ t: 'Channels', s: 'Channels you follow',
-    b: `<div class="ins"><div class="ring">${ic('chat')}</div><h3 style="font-weight:700;font-size:20px;color:var(--ink);margin:0">No channels yet</h3><p class="muted" style="max-width:340px;margin:8px auto 0">When you follow a channel, its stories and posts will show up here.</p></div>`,
-    f: `<button class="btn" data-act="dclose">Got it</button>` }),
-  insights: () => ({ t: 'Engagement insights', b: `<div class="ins"><div class="ring">${ic('chart')}</div><h3 style="font-weight:400;margin:0">Opens in My Space</h3><p class="muted">This module lives outside the homepage scope, so it’s not designed yet.</p></div>` }),
-  requests: tab => {
-    const M = S.persona === 'manager', t = M ? (tab || 'tasks') : 'req', hd = S.handled || [];
-    const hdHtml = M && hd.length ? `<div class="vm-hd"><h5>Handled today <em>${hd.length}</em></h5>${hd.map(x => `<div class="vm-row"><span class="vm-ic ${x.ok ? 'ok' : 'no'}">${ic(x.ok ? 'check' : 'x')}</span><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.who)} · Today</small></span><span class="st ${x.ok ? 'done' : 'rej'}">${x.ok ? 'Approved' : 'Rejected'}</span></div>`).join('')}</div>` : '';
-    const list = t === 'req' ? (S.requests.length ? reqRows(S.requests, S.openReq) : '<p class="muted">No requests yet</p>') : taskRows(S.tasks);
-    return { t: M ? 'Worklist' : 'My requests',
-      b: `${M ? `<div class="ptab" role="tablist"><button role="tab" aria-selected="${t === 'req'}" class="${t === 'req' ? 'on' : ''}" data-act="dswap" data-id="req">Ongoing Requests<em>${S.requests.length}</em></button><button role="tab" aria-selected="${t === 'tasks'}" class="${t === 'tasks' ? 'on' : ''}" data-act="dswap" data-id="tasks">Pending Tasks<em>${S.tasks.length}</em></button></div>` : ''}
-        <div class="wl-list">${list}</div>${t === 'tasks' ? hdHtml : ''}` };
-  },
-  newreq: () => ({ t: 'New request', b: `<div class="svc">${Object.entries(D.forms).map(([k, f]) => `<button data-act="form" data-id="${k}">${esc(f.t)}${ic('chevR')}</button>`).join('')}</div>` }),
-  task: id => {
-    const t = S.tasks.find(x => x.id === id); if (!t) return { t: 'Task', b: '<p class="muted">This task is done.</p>' };
-    return { t: esc(t.t), s: 'Waiting for your approval',
-      b: `<div class="pr" style="margin-bottom:10px">${av(t, 'l')}<span class="t"><b>${esc(t.who)}</b><small>Submitted ${esc(t.ago)}</small></span><span class="tag warn">Pending</span></div>
-        ${kv([['Request', t.t], ['Details', t.s], ...(t.note ? [['Note', t.note]] : []), ['Submitted', t.ago]])}
-`,
-      f: `<button class="btn danger" data-act="rejask" data-id="${id}">${ic('x')} Reject</button><button class="btn ok" data-act="decide" data-id="${id}" data-v="1">${ic('check')} Approve</button>` };
-  },
-  cmtask: id => {
-    const t = S.tasks.find(x => x.id === id); if (!t) return { t: 'Reject request', b: '<p class="muted">This task is done.</p>' };
-    const v = S.cmt || '';
-    return { t: 'Reject request', s: `${esc(t.t)} · ${esc(t.who)}`,
-      b: `<div class="lab">Reason for rejecting</div><textarea class="fld cmt-in" id="cmtIn" data-auto placeholder="Tell ${esc(t.who.split(' ')[0])} why, so they can fix it and send it again">${esc(v)}</textarea><p class="muted" style="font-size:12.5px;margin:8px 0 0">${esc(t.who)} will see this comment.</p>`,
-      f: `<button class="btn sec" data-act="cmcancel">Cancel</button><button class="btn rej" data-act="cmsend" data-id="${id}" ${v.trim() ? '' : 'disabled'}>Reject</button>` };
-  },
-  time: () => {
-    const a = S.att, n = nowMin();
-    const status = a.st === 'out' ? 'Not checked in yet' : a.st === 'in' ? 'Working' : 'Checked out';
-    const worked = a.st === 'out' ? 0 : (a.st === 'in' ? n : a.outAt) - a.inAt;
-    return { t: 'Time management', s: 'Today · Tue 8 Dec',
-      b: `<div style="background:var(--paper);padding:16px;border-radius:var(--r)"><div class="muted" style="font-size:12px">${status}</div><div style="font-size:40px;font-weight:300;color:var(--brand)">${Math.floor(worked / 60)}h ${String(worked % 60).padStart(2, '0')}m</div>
-          <div class="bar" style="height:6px"><i style="width:${a.st === 'out' ? 0 : Math.min(100, worked / 480 * 100)}%"></i></div><div class="muted" style="font-size:11px;display:flex;justify-content:space-between"><span>08:00</span><span>16:00</span></div></div>
-        <div class="k3" style="margin-top:10px"><div><small>Check-in</small><b>${a.inAt ? hm(a.inAt) : '—'}</b></div><div><small>Check-out</small><b>${a.outAt ? hm(a.outAt) : '—'}</b></div><div><small>Remaining</small><b>${a.st === 'out' ? '—' : hm(Math.max(0, 480 - worked))}</b></div></div>
-        <div class="sec"><div class="lab">Weekly working hours <em>${D.attendance.week} / 40h</em></div><div class="wk">${D.week.map(([d, h]) => `<div class="${d === 'Tue' ? 'td' : ''}"><i><em style="height:${h / 9 * 100}%"></em></i>${d}</div>`).join('')}</div></div>
-        ${D.services.map(([g, items]) => `<div class="sec"><div class="lab">${g}</div><div class="svc">${items.map(x => `<button data-act="svc" data-id="${esc(x)}">${esc(x)}${ic('chevR')}</button>`).join('')}</div></div>`).join('')}`,
-      f: S.persona === 'exec' ? '' : `<button class="btn" data-act="punch" ${a.st === 'done' ? 'disabled' : ''}>${a.st === 'out' ? 'Check in' : a.st === 'in' ? 'Check out' : 'Done for today'}</button>` };
-  },
-  event: id => {
-    const e = D.events.find(x => x.id === id), on = S.added[id];
-    return { t: esc(e.t), s: '<span class="tag">Company Event</span>',
-      b: kv([['Date', e.full], ['Hijri date', e.hijri], ['Time', e.time], ['Location', e.loc]]) + `<div class="sec"><div class="lab">About</div><p style="margin:0;color:var(--muted)">${esc(D.eventAbout)}</p></div>${evCal(id, 'gocal', `data-d="${e.day}" data-id="${e.id}"`)}` };
-  },
-  holiday: id => {
-    const h = D.holidays.find(x => x.id === id), on = S.added[id];
-    return { t: esc(h.t), s: '<span class="tag ok">Public Holiday</span>',
-      b: kv([['Date', h.full], ['Hijri date', h.hijri], ['Time', 'All day']]) + `<div class="sec"><div class="lab">About</div><p style="margin:0;color:var(--muted)">${esc(D.holidayAbout)}</p></div>${evCal(id, 'gomonth', `data-y="2027" data-m="${h.mon}"`)}` };
-  },
-  person: id => {
-    const p = D.people.find(x => x.id === id);
-    const mobile = p.mobile || '+966 55 0' + (id.charCodeAt(0) * 7 % 90 + 10) + ' 4' + (id.charCodeAt(1) % 9) + '18';
-    const email = p.email || (p.n.split(' ')[0][0] + p.n.split(' ').slice(-1)[0].replace('Al-', '')).toLowerCase() + '@jusur.com.sa';
-    const oc = S.persona === 'hr' ? D.orgChainHr : D.orgChain, chain = id === 'fq' ? oc : [...oc, ['FQ', 'Faisal Al-Qahtani', 'Product Manager']];
-    const reports = chain[chain.length - 1][1];
-    const open = S.orgOpen;
-    return { t: esc(p.n), s: `${esc(p.r)} · ${esc(p.sector || 'Digital Channels')}`,
-      b: `<div class="pr" style="margin-bottom:14px">${av(p, 'xl')}<span class="t"><b style="font-size:17px">${esc(p.n)}</b><small>${esc(p.r)}</small></span></div>
-        <button class="btn" style="width:100%" data-act="toast" data-msg="Contact card ready to share">${ic('send')} Share contact</button>
-        <div class="pa-g"><div class="pa-f"><span class="grow"><small>Mobile</small><b class="pa-v">${esc(mobile)}</b></span><span class="pa-ra"><button class="pc-ib act" data-act="toast" data-msg="Calling ${esc(mobile)}" aria-label="Call">${ic('phone')}</button><button class="pc-ib cp" data-act="copy" data-v="${esc(mobile)}" aria-label="Copy mobile">${ic('copy')}</button></span></div>
-          <div class="pa-f"><span class="grow"><small>Email</small><b class="pa-v">${esc(email)}</b></span><span class="pa-ra"><button class="pc-ib act" data-act="toast" data-msg="Opening mail to ${esc(email)}" aria-label="Send mail">${ic('mail')}</button><button class="pc-ib cp" data-act="copy" data-v="${esc(email)}" aria-label="Copy email">${ic('copy')}</button></span></div></div>
-        <div class="pa-g"><div class="pa-f"><span class="grow"><small>Sector</small><b>${esc(p.sector || 'Digital Channels')}</b></span></div>
-          <div class="pa-f"><span class="grow"><small>Office</small><b>${esc(p.office || 'Jusur Headquarters · Riyadh')}</b></span></div></div>
-        <div class="pa-g ${open ? 'op' : ''}"><button class="pa-f pa-org" data-act="org" aria-expanded="${open}"><span class="pc-orgic">${ic('sitemap')}</span><span class="grow"><b>Organization</b><small>Reports to ${esc(reports)} · ${chain.length} levels to CEO</small></span>${ic('chevD', 'pa-orgchev')}</button>
-          ${open ? `<div class="pc-tree fade-in">${chain.map(([i, n, r, tag, img]) => `<div class="pc-node">${av({ ini: i, img })}<span class="grow"><b>${esc(n)}</b><small>${esc(r)}</small></span>${tag ? `<em class="pc-lv">${tag}</em>` : ''}</div>`).join('')}<div class="pc-node me">${av(p)}<span class="grow"><b>${esc(p.n)}</b><small>${esc(p.r)}</small></span></div></div>` : ''}</div>` };
-  },
-  teamContact: () => ({ t: 'Team contact', s: 'Your manager and team', b: D.people.filter(p => p.id !== 'me').map(p => `<button class="srow" data-act="person" data-id="${p.id}">${av(p, 'l')}<span class="t">${esc(p.n)}<small>${esc(p.r)}</small></span>${ic('chevR')}</button>`).join('') }),
-  team: arg => {
-    const T = D.team, tab = (arg && arg.tab) || 'office', tabs = [['office', 'In office', 10], ['remote', 'Remote', 2], ['leave', 'On leave', 1], ['trip', 'On trip', 1]];
-    let body;
-    if (tab === 'leave' || tab === 'trip') {
-      const op = S.delOpen, L = tab === 'leave', p = L ? T.leave : T.onTrip, dl = L ? T.delegate : T.tripDelegate;
-      body = `<button class="pr" style="border-bottom:1px solid var(--line)">${av(p, 'l')}<span class="t"><b>${esc(p.n)}</b><small>${esc(p.back)}</small></span><span class="tag ${L ? 'leave' : 'warn'}">${L ? 'On leave' : 'Business trip'}</span></button>
-        <div class="deleg" style="margin-top:10px"><div class="ov">Delegate</div><button class="pr" data-act="deleg" aria-expanded="${!!op}" style="padding-top:4px">${av(dl)}<span class="t"><b>${esc(dl.n)}</b><small>${esc(dl.r)}</small></span>${ic('chevD')}</button>
-        ${op ? `<div class="fade-in">${kv(dl.rows)}<div style="display:flex;gap:8px;margin-top:12px"><button class="btn sec" style="flex:1" data-act="contact" data-id="call" data-n="${esc(dl.n)}" data-p="${esc(phoneOf(dl))}">${ic('phone')} Call</button><button class="btn" style="flex:1" data-act="contact" data-id="msg" data-n="${esc(dl.n)}">${ic('chat')} Message ${esc(dl.n.split(' ')[0])}</button></div></div>` : ''}</div>`;
-    } else {
-      const list = T[tab];
-      body = list.map(([i, n, r, x]) => `<div class="pr" style="border-bottom:1px solid var(--line)">${av({ ini: i }, 'l')}<span class="t"><b>${esc(n)}</b><small>${esc(r)}</small></span>${tab === 'office' ? `<span style="text-align:right;font-size:11px;color:var(--muted)">In at<br><b style="color:var(--brand);font-size:13px">${x}</b></span>` : `<span class="tag ${tab === 'trip' ? 'warn' : ''}">${esc(x)}</span>`}</div>`).join('');
-    }
-    return { t: 'Team today', s: `${T.total} members · Digital Channels`, b: `<div class="ttabs">${tabs.map(([k, l, n]) => `<button class="chip ${k === tab ? 'on' : ''}" data-act="ttab" data-id="${k}">${l} <em>${n}</em></button>`).join('')}</div>${body}` };
-  },
-  trip: id => {
-    const t0 = S.trips.find(x => x.id === id);
-    if (!t0) return { t: 'Business trip', b: '<p class="muted">This trip was cancelled.</p>' };
-    const t = tripV(t0), cf = S.tripCf === id;
-    return { t: 'Business trip',
-      b: `<div class="tpd-hd"><span class="code">${t.multi ? `${ic('plane')}<sup>${t.legs.length}</sup>` : t.code}</span><span class="grow"><b>${esc(t.t)}</b><small>${esc(t.p)}</small></span><span class="tag ok">Approved</span></div>
-        <div class="tpd-card"><div class="lab">${t.multi ? `Multi-city · ${t.legs.length} stops` : 'One destination'}</div><div class="route">${t.stops.map(([k, c, code, d]) => `<div class="stop"><span class="mk ${/\d/.test(k) ? '' : 's'}">${/\d/.test(k) ? (t.multi ? k : ic('pin')) : ic('plane')}</span><span class="t" style="color:${/\d/.test(k) ? 'var(--ink)' : 'var(--muted)'}">${esc(c)}${code ? `<small>${code}</small>` : ''}</span><span>${esc(d)}</span></div>`).join('')}</div>
-          ${t.multi ? `<div class="tpd-route">${['RUH', ...t.legs.map(l => l[1]), 'RUH'].join(' → ')}</div>` : ''}</div>
-        <div class="sec">${kv([['Dates', t.d], ['Reference', t.ref]])}</div>`,
-      f: `<button class="btn danger ${cf ? 'cf' : ''}" data-act="tripCancel" data-id="${id}">${cf ? 'Click again to cancel' : 'Cancel trip'}</button><button class="btn" data-act="tripUpd" data-id="${id}">Update trip</button>` };
-  },
-  tripedit: id => {
-    const t0 = S.trips.find(x => x.id === id), e = S.te, tv = tripV(t0);
-    const S0 = tv.S, Sd = addD(S0, e.sh), tot = e.L.reduce((a, l) => a + l.n, 0), E = addD(Sd, tot - 1);
-    let c = Sd; const starts = e.L.map(l => { const x = c; c = addD(c, l.n); return x; });
-    const diff = teDiff(t0, e);
-    const avail = D.tripStops.filter(st => !e.L.some(l => l.code === st[1]));
-    const legs = e.L.map((l, k) => { const o = l.o != null ? t0.legs[l.o] : null, chg = !o || o[2] !== l.n || (o && tv.starts[l.o].getTime() !== starts[k].getTime());
-      return `<li class="tpe-row ${o ? '' : 'new'}"><i class="tpe-dot">${k + 1}</i><span class="tpe-tx"><b>${esc(l.c)}${o ? '' : '<em class="tpe-new">New</em>'}</b><small class="${chg ? 'chg' : ''}">${rngS(starts[k], l.n)}</small></span>
-        <span class="tpe-step"><button data-act="teN" data-k="${k}" data-v="-1" aria-label="Fewer days in ${esc(l.c)}" ${l.n <= 1 ? 'disabled' : ''}>−</button><output>${l.n} day${l.n > 1 ? 's' : ''}</output><button data-act="teN" data-k="${k}" data-v="1" aria-label="More days in ${esc(l.c)}" ${l.n >= 14 ? 'disabled' : ''}>+</button></span>
-        ${e.L.length > 1 ? `<button class="tpe-x" data-act="teRm" data-k="${k}" aria-label="Remove ${esc(l.c)}">${ic('x')}</button>` : ''}</li>`; }).join('');
-    return { t: 'Update trip', s: `${esc(tv.t)} · ${t0.ref}`,
-      b: `<section class="tpe-sec"><h5>Departure</h5><div class="tpe-row"><i class="tpe-dot end"></i><span class="tpe-tx"><b>From Riyadh</b></span><input type="date" class="fld tpe-date ${e.sh ? 'chg' : ''}" data-te="dep" min="2026-12-16" value="${isoD(Sd)}" aria-label="Departure date"></div></section>
-        <section class="tpe-sec"><h5>Stops <em>${e.L.length}</em></h5><ol class="tpe-legs">${legs}</ol>
-          ${e.add ? `<div class="tpe-add"><small>Add a stop after ${esc(e.L[e.L.length - 1].c)}</small><form class="tpe-city" id="teCity"><input class="fld" id="teCityIn" placeholder="Type a city" aria-label="City" maxlength="40" autocomplete="off" data-auto><button class="btn" type="submit">Add</button></form>
-            ${avail.length ? `<small class="tpe-or">Or pick a suggestion</small><div class="chips">${avail.map(st => `<button class="chip" data-act="teAdd" data-c="${esc(st[0])}" data-code="${st[1]}">${esc(st[0])}</button>`).join('')}</div>` : ''}
-            <button class="tpe-link" data-act="teAddT">Close</button></div>` : `<button class="tpe-link" data-act="teAddT">${ic('plus')} Add a stop</button>`}
-          <div class="tpe-row ret"><i class="tpe-dot end"></i><span class="tpe-tx"><b>Return to Riyadh</b></span><input type="date" class="fld tpe-date ${E.getTime() !== tv.E.getTime() ? 'chg' : ''}" data-te="ret" min="${isoD(starts[starts.length - 1])}" value="${isoD(E)}" aria-label="Return date"></div></section>`,
-      f: `<div class="tpe-foot"><small>${diff.length ? `${diff.length} change${diff.length > 1 ? 's' : ''}` : 'No changes yet'}</small><button class="btn" data-act="teSave" ${diff.length && e.L.length ? '' : 'disabled'}>Save changes</button></div>` };
-  },
-  customize: () => {
-    const mods = D.modules[S.persona], hid = S.hidden[S.persona] || [], draft = S.custDraft || hid;
-    return { t: 'Customise home', s: `Showing sections for ${esc(D.personaLabel[S.persona])}. Switch off what you don’t need.`,
-      b: `<div class="lab">Always on</div>${mods.filter(m => m[2]).map(([k, n]) => `<div class="set">${ic('lock')}${esc(n)}<span class="v" style="color:var(--grey)">Always on <span class="tg on lock"></span></span></div>`).join('')}
-        <div class="sec"><div class="lab">More sections</div>${mods.filter(m => !m[2]).map(([k, n]) => `<div class="set">${ic('list')}${esc(n)}<span class="v"><button class="tg ${draft.includes(k) ? '' : 'on'}" data-act="custTg" data-id="${k}" aria-label="Show ${esc(n)}"></button></span></div>`).join('')}</div>`,
-      f: `<button class="btn sec" data-act="custReset">Reset</button><button class="btn" data-act="custSave">Save</button>` };
-  },
-  editqa: () => {
-    const cur = S.qaDraft || quickList();
-    return { t: 'Quick actions', s: 'Pick up to 6 shortcuts for your homepage.',
-      b: Object.entries(D.quick).map(([k, q]) => `<button class="set" data-act="qaTg" data-id="${k}">${ic(q[1])}${esc(q[0])}<span class="v"><span class="check ${cur.includes(k) ? 'on' : ''}"><i>${ic('check')}</i></span></span></button>`).join('') + `<p class="muted" style="font-size:12px">${cur.length} of 6 selected</p>`,
-      f: `<button class="btn sec" data-act="qaReset">Reset</button><button class="btn" data-act="qaSave">Save</button>` };
-  },
-  channel: key => {
-    const c = CH[key] || CH.news, tab = S.chTab || 'pinned', mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const ds = d => { if (!d) return 'Today'; const x = new Date(2026, 11, 8 - d); return `${x.getDate()} ${mon[x.getMonth()]}`; };
-    const si = D.stories.findIndex(x => x.id === c.story), cur = si < 0 ? [] : D.stories[si].slides.map((sl, k) => ({ cur: 1, k, img: sl.img, big: sl.big, d: 0 }));
-    const items = [...cur, ...c.past.map(([img, big, d]) => ({ img, big, d }))], list = tab === 'pinned' ? items : items.filter(x => !x.cur);
-    const nt = S.chNotify && S.chNotify[key];
-    return { raw: 1, b: `<div class="ph-hero" style="background:linear-gradient(135deg,${c.col[1]},${c.col[0]})"><div style="display:flex;justify-content:flex-end;gap:6px"><button class="x ${nt ? 'on' : ''}" style="color:#fff" data-act="chnotify" data-id="${key}" aria-pressed="${!!nt}" aria-label="Notify me">${ic('bell')}</button><button class="x" style="color:#fff" data-act="dclose" aria-label="Close">${ic('x')}</button></div>
-        <div class="chi"><span class="av xl">${c.n.split(' ').map(w => w[0]).slice(0, 2).join('')}</span><span><b>${esc(c.n)}</b> <span class="tag" style="background:var(--coral);color:#fff">✓</span><br><small style="opacity:.8">${esc(c.k)}</small></span></div>
-        <p>${esc(c.bio)}</p>
-        <div class="tb"><button class="${tab === 'pinned' ? 'on' : ''}" data-act="chtab" data-id="pinned">Pinned <em>${items.length}</em></button><button class="${tab === 'highlights' ? 'on' : ''}" data-act="chtab" data-id="highlights">Highlights <em>${items.filter(x => !x.cur).length}</em></button></div></div>
-        <div class="cgrid">${list.map(x => `<button style="background-image:url(${IMG(x.img)})" ${x.cur ? `data-act="chstory" data-i="${si}" data-s="${x.k}"` : `data-act="toast" data-msg="This story has expired · ${ds(x.d)}"`}>${x.cur ? '<em class="chnew">New</em>' : ''}<span><small>${ds(x.d)}</small>${esc(x.big)}</span></button>`).join('')}</div>
-        <p class="muted" style="text-align:center;font-size:12px;margin-top:16px">Stories move to Highlights after 24 hours.</p>` };
-  },
-  content: () => {
-    const f = S.cf || 'all', counts = { all: S.content.length, live: S.content.filter(c => c.st === 'live').length, scheduled: S.content.filter(c => c.st === 'scheduled').length, draft: S.content.filter(c => c.st === 'draft').length };
-    const list = S.content.filter(c => f === 'all' || c.st === f);
-    return { t: 'Your content', s: 'Everything you’ve made for your audience',
-      b: `<div class="create" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">${[['story', 'sparkle', 'Story'], ['recog', 'heart', 'Recognise'], ['poll', 'poll', 'Poll'], ['event', 'cal', 'Event']].map(([k, i, l]) => `<button data-act="compose" data-id="${k}">${ic(i)}${l}</button>`).join('')}</div>
-        <div class="ttabs">${[['all', 'All'], ['live', 'Live'], ['scheduled', 'Scheduled'], ['draft', 'Drafts']].map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="cfilter" data-id="${k}">${l} <em>${counts[k]}</em></button>`).join('')}<button class="chip">Past <em>0</em></button></div>
-        ${list.map(contentRow).join('') || '<p class="muted">Nothing here yet.</p>'}` };
-  },
-  contentItem: i => {
-    const c = S.content[i];
-    return { t: esc(c.t), s: esc(c.m),
-      b: (c.img ? `<div style="height:180px;border-radius:var(--r);background:url(${IMG(c.img)}) center/cover;margin-bottom:14px"></div>` : '') + `<span class="badge ${c.st}">${c.st === 'live' ? 'Live' : c.st === 'scheduled' ? 'Scheduled' : 'Draft'}</span>` +
-        (c.stats ? `<div class="k3" style="margin-top:14px">${c.stats.map(([v, l]) => `<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>` : '') +
-        `<div class="sec">${kv([['Audience', 'All employees'], ['Type', c.m.split(' · ')[0]], ['When', c.m.split(' · ').slice(1).join(' · ')]])}</div>`,
-      f: c.st === 'draft' ? `<button class="btn sec" data-act="delContent" data-i="${i}">Delete draft</button><button class="btn" data-act="compose" data-id="poll">Continue editing</button>` : `<button class="btn sec" data-act="insights">View insights</button>` };
-  },
-  compose: kind => composeView(kind),
-  calendar: () => ({ t: 'Calendar', s: 'Company events and public holidays', b: calendarBody() }),
-  agent: () => {
-    const welcome = S.chat.length < 2 && !S.typing;
-    const ACT = { leave: 'Book overtime leave', checkin: 'Check me in', letter: 'Request letter', room: 'Book a room' };
-    return { t: 'MusaedAi', s: 'Your virtual colleague',
-      b: welcome ? `<div class="m-wel"><img src="${IMG('agent')}" alt=""><h2>What’s happening today?</h2><p>I’m MusaedAi, your virtual colleague. I can help with HR policy questions, show your personal information and submit service requests.</p>
-          <div class="m-cards">${['How much leave do I have?', 'Check me in', 'I need a salary certificate', 'Find a free room'].map(q => `<button class="m-card" data-act="agentSay" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`
-        : `<div id="chat">${S.chat.map(([w, t, g]) => `<div class="bub ${w}">${esc(t)}${g ? `<button class="bub-act" data-act="agentGo" data-id="${g}">${ACT[g]} ${ic('arrowR')}</button>` : ''}</div>`).join('')}${S.typing ? '<div class="bub them typing"><i></i><i></i><i></i></div>' : ''}</div>`,
-      f: `<div class="m-foot"><form class="ask" id="askf"><input class="fld" id="askq" placeholder="Ask me anything…" aria-label="Message Musaed" autocomplete="off" data-auto><button type="button" class="m-mic" aria-label="Voice input"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="btn m-send">Send</button></form><p class="m-disc">MusaedAi can make mistakes. Check important details with HR.</p></div>` };
-  }
-};
-function agentSay(q) {
-  S.chat.push(['me', q]); S.typing = true; aiRefresh();
-  const scroll = () => { const db = $('#drawer .db'); if (db) db.scrollTop = db.scrollHeight; }; scroll();
-  const r = q.toLowerCase(), M = S.persona === 'manager';
-  const a = /leave|balance/.test(r) ? [`You have ${D.leaveBal.annual} annual days and ${D.leaveBal.ot} overtime days (those expire in 9 days). Want me to start a booking?`, 'leave']
-    : /check/.test(r) ? (S.att.st === 'out' ? ['You haven’t checked in yet today. I can do it now with your location.', 'checkin'] : [`You’re checked in since ${hm(S.att.inAt)}.`, ''])
-    : /letter|salary|certif/.test(r) ? ['A salary certificate usually takes 1 working day. Shall I open the request?', 'letter']
-    : /room|meeting/.test(r) ? ['Tuwaiq on floor 9 is free now and seats 12.', 'room']
-    : /approv/.test(r) ? [M && S.tasks.length ? `You have ${S.tasks.length} approvals waiting. The oldest is from Lama.` : 'Nothing is waiting for your approval.', '']
-    : ['I’m a prototype, so I only know a few things: leave balance, check-in, letters, rooms and approvals. Try one of those.', ''];
-  setTimeout(() => { S.typing = false; S.chat.push(['them', a[0], a[1]]); aiRefresh(); }, 900);
+/* ---------- Version 25 Dec V1.1 ----------
+   My jusur and My channels keep the structure of the current app in Figma, in the look of Home */
+const v27 = () => S.ver==='27', v26 = () => v27()||S.ver==='26', v11 = () => v26()||S.ver==='25'; /* 27 = 26 plus the recap changes */
+const lk = (n,act,extra='') => `<h2 class="st lk"><button data-a="${act}">${n}${chev}</button>${extra}</h2>`;
+const sec3 = (h,b) => `<section>${h}${b}</section>`;
+const q4 = l => `<div class="q4">${l.map(x=>`<button data-a="${x[2]}">${sq2(x[0])}<span>${x[1]}</span></button>`).join('')}</div>`;
+const finCard11 = () => `<div class="gp pay one f11 ${S.finHide?'hid':''}"><div class="pbd" role="tabpanel" id="ppc" aria-labelledby="pt${S.finTab||0}"><div class="mo"><button data-a="mo11:-1" aria-label="${t('Previous month','الشهر السابق')}">${chev}</button><span>${ic('cal')}<b id="payM" aria-live="polite">${payName()}</b></span><button data-a="mo11:1" ${S.finM>=PN-1?'disabled':''} aria-label="${t('Next month','الشهر التالي')}">${chev}</button></div><div class="figs" id="payF" aria-live="polite">${figs()}</div></div>
+ ${payTabs('')}<div class="pbd">${q4([['j-cert',t('Salary certificate','شهادة راتب'),'sheet:svc:cert'],['j-conf',t('Salary confirmation','تثبيت راتب'),'sheet:svc:conf'],['j-bankset',t('Manage bank accounts','إدارة الحسابات البنكية'),'sheet:bank11']])}</div></div>`;
+const perf11 = () => { const h = S.perfHide; return `<div class="gp pf11"><div class="mo"><span>${ic('cal')}<b>2026</b></span></div><ol>${[['j-target',t('Objective setting','تحديد الأهداف'),1],['j-mid',t('Mid-year evaluation','تقييم منتصف العام'),0],['j-end',t('End-year evaluation','تقييم نهاية العام'),0]].map(x=>`<li class="${x[2]?'on':''}">${sq2(x[0])}<div><b>${x[1]}</b><span>${h?DOTS:x[2]?t('Not submitted','لم يُقدّم'):t('Not started yet','لم يبدأ بعد')}</span></div><button class="btn line" ${x[2]?'data-a="sheet:svc:obj"':'disabled'}>${t('Add','إضافة')}</button></li>`).join('')}</ol></div>`; };
+const card11 = () => `<div class="gp ov11"><dl><div><dt>${t('Sector','القطاع')}</dt><dd>${t('Digital Channels','القنوات الرقمية')}</dd></div><div><dt>${t('Manager','المدير')}</dt><dd>${t('Faisal Al-Qahtani','فيصل القحطاني')}</dd></div></dl>${q4([['j-id-card',t('Employee cards','بطاقات الموظف'),'sheet:cards:0'],['j-id-card',t('Business card','بطاقة العمل'),'sheet:bcard'],['j-org',t('Organization','الهيكل التنظيمي'),'page:org'],['j-exit',t('Resignation','الاستقالة'),'sheet:svc:resign']])}${v26()?`<button class="more" data-a="page:me">${t('My profile','ملفي الشخصي')}${chev2}</button>`:''}</div>`;
+const my11 = () => `<div class="hero tabh h11">${v26()?'':`<div class="head-space"></div><button class="hl" data-a="page:me">${t('My profile','ملفي الشخصي')}${chev}</button>`}<div class="me m11"><button class="ph" data-a="later:photo" aria-label="${t('Change photo','تغيير الصورة')}"><img src="img/avatar.jpg" alt=""></button><h1>${NAME()} <em>L5</em></h1><p>${t('Senior product specialist','أخصائي منتجات أول')}</p></div>
+ ${card11()}</div>
+ <div class="secs s11">${sec3(lk(t('Financial','المالية'),'payOpen',eyeBtn('fin',S.finHide)),`<div id="finc">${finCard11()}</div>`)}
+ ${sec3(`<h2 class="st">${t('Performance','الأداء')}${eyeBtn('perf',S.perfHide)}${S.role==='mgr'||S.role==='lead'?`<button class="tp" data-a="later:tperf">${t('Team performance','أداء الفريق')}${chev}</button>`:''}</h2>`,`<div id="perfc">${perf11()}</div>`)}
+ ${sec2(t('Loan and benefit','القروض والمزايا'),tiles([['j-house',t('Home loan','القرض السكني'),'sheet:home:0'],['j-car',t('Car loan','قرض السيارة'),'sheet:loan:0'],['j-loan',t('Interest free','بدون فوائد'),'sheet:svc:free'],['j-education',t('Education allowance','بدل التعليم'),'sheet:svc:edu'],['j-calls',t('Sharekaty','شركتي'),'sheet:svc:share'],['j-mobile',t('Etisalaty Flex','اتصالاتي فلكس'),'fin:2']]).replace('class="tl"','class="row-scroll tl sup"'))}
+ ${sec2(t('Policies','السياسات'),`<div class="gp rows">${[3,0,2,1,4,5].map(i=>{ const no = i===3&&!S.pol3; return `<button class="rw pol ${no?'no':''}" data-a="sheet:policy:${i}"><span class="t2">${no?duo('j-alert'):ic('done')}</span><div><b>${T(POLS[i])}</b>${no?`<span>${t('Needs your acknowledgement','تحتاج إقرارك')}</span>`:''}</div>${chev}</button>`; }).join('')}</div>`)}</div>`;
+const VOICE11 = [['j-ceo',['Contact CEO','تواصل مع الرئيس'],'ceo'],['j-touch',['Keep in touch','خلك قريب'],'kit'],['j-idea',['My suggestions','اقتراحاتي'],'idea'],['j-griev',['Grievance','تظلّم'],'griev'],['j-inq',['Inquiry','استفسار'],'inq'],['j-comm',['Commission objection','اعتراض على العمولة'],'comm']];
+const SUP11 = [['j-it',['IT support','الدعم التقني'],[['apps',['Applications access','صلاحيات التطبيقات'],'gen'],['remote',['Remote services','الخدمات عن بُعد'],'vpn'],['shield',['Security services','خدمات الأمن'],'gen'],['enterprise',['Office automation','أتمتة المكاتب'],'gen'],['email',['Email services','خدمات البريد'],'gen']]],['j-sales',['Sales support','دعم المبيعات'],[['policies',['EBU discount','خصم قطاع الأعمال'],'ebu'],['card',['Credit limit','الحد الائتماني'],'gen'],['assessment',['COMIS','COMIS'],'gen']]],['j-admin',['Administrative services','الخدمات الإدارية'],[]],['j-facility',['Facility management','إدارة المرافق'],[['car',['Car request','طلب سيارة'],'car'],['email',['Mailing request','طلب إرسال بريد'],'gen']]]];
+const maak11 = () => `<div class="gp mk">${duo('logo-maak','lg-m')}<div><button data-a="sheet:maak">${duo('j-members')}<b>${t('Members','الأعضاء')}</b>${chev}</button><button data-a="sheet:svc:maak">${duo('j-apply')}<b>${t('Apply','قدّم طلب')}</b>${chev}</button></div></div>`;
+const ch11 = () => `<div class="hero tabh h11"><div class="head-space"></div><h2 class="vt">${t('Employee voice','صوت الموظف')}</h2><div class="row-scroll vo vo3">${VOICE11.map(v=>`<button data-a="sheet:svc:${v[2]}">${duo(v[0])}<span>${T(v[1])}</span></button>`).join('')}</div>${v26()?`<h2 class="st mkh">${t('Maak committee','لجنة معك')}</h2>${maak11()}`:''}</div>
+ <div class="secs s11">${v26()?'':sec2(t('Maak committee','لجنة معك'),maak11())}
+ ${sec2(t('Support services','خدمات الدعم'),`<div class="row-scroll tl sup">${SUP11.map((s,i)=>`<button data-a="${s[2].length?'sheet:sup11:'+i:'sheet:svc:gen:'+i+':'}">${sq2(s[0])}<span>${T(s[1])}</span></button>`).join('')}</div>`)}
+ <div class="bigs">${[['j-docs',t('Document center','مركز المستندات'),'page:docs'],['j-apps',t('Applications','التطبيقات'),'page:apps']].map(b=>`<button class="gp" data-a="${b[2]}">${sq2(b[0])}<div><b>${b[1]}</b></div>${chev}</button>`).join('')}</div></div>`;
+/* Request forms from the current app. Fields: s select, t text, d date, a long text, f file, c checkbox, r one choice, m several choices, n note, p paragraph */
+const CMT = ['a',['Comment (optional)','تعليق (اختياري)']], ATT = ['f',['Attachment','المرفقات']], JUST = ['a',['Business justification','مبرر العمل']], MSG = ['a',['Message','الرسالة']], YN = [['Yes','نعم'],['No','لا']];
+const SVC = {
+ cert:[['Salary certificate','شهادة راتب'],[['s',['Certificate language','لغة الشهادة'],[['Arabic','العربية'],['English','الإنجليزية']]],CMT,['c',['Include salary details','تضمين تفاصيل الراتب']],['c',['Add Chamber of Commerce stamp (fee 35 SAR)','إضافة ختم الغرفة التجارية (الرسوم 35 ريال)']],['c',['I agree to deduct the fee from my next payroll','أوافق على خصم الرسوم من راتبي القادم']]]],
+ conf:[['Salary confirmation','تثبيت راتب'],[['s',['Bank','البنك'],[['Sample Bank','بنك تجريبي'],['Another Bank','بنك آخر']]],CMT]],
+ iban:[['IBAN update','تحديث الآيبان'],[['s',['Bank','البنك'],[['Sample Bank','بنك تجريبي'],['Another Bank','بنك آخر']]],['t',['IBAN','رقم الآيبان'],'SA00 0000 0000 0000 0000 0000'],ATT,['c',['I acknowledge that all data entered above is correct','أقر بأن جميع البيانات أعلاه صحيحة']]]],
+ pay:[['stc pay account registration','تسجيل حساب stc pay'],[['n',['Because of the payroll run, you cannot register or update your stc pay account from the 9th to the 15th of each month.','بسبب إجراءات الرواتب، لا يمكن تسجيل حساب stc pay أو تحديثه من يوم 9 إلى يوم 15 من كل شهر.']],['t',['Account number','رقم الحساب'],'05X XXX XXXX'],CMT,['c',['I acknowledge that all data entered above is correct','أقر بأن جميع البيانات أعلاه صحيحة']]]],
+ obj:[['Objective setting','تحديد الأهداف'],[['t',['Objective name','اسم الهدف'],''],['s',['Period','الفترة'],[['Full year','السنة كاملة'],['First half','النصف الأول'],['Second half','النصف الثاني'],['First quarter','الربع الأول']]],['s',['Target weight','وزن الهدف'],['5%','10%','15%','20%','25%','30%'].map(x=>[x,x])],['t',['KPI','مؤشر الأداء'],'']]],
+ share:[['Sharekaty','شركتي'],[['p',['Registered numbers','الأرقام المسجلة'],['Up to 3 mobile numbers and 2 landline or Baity numbers.','حتى 3 أرقام جوال ورقمي هاتف ثابت أو بيتي.']],['t',['Mobile 1','جوال 1'],'05X XXX XXXX'],['t',['Mobile 2','جوال 2'],''],['t',['Landline or Baity','هاتف ثابت أو بيتي'],'']]],
+ edu:[['Education allowance','بدل التعليم'],[['s',['Dependent','المعال'],[['Salman, 4 years','سلمان، 4 سنوات']]],ATT,CMT]],
+ free:[['Interest-free loan','قرض بدون فوائد'],[['t',['Amount (SAR)','المبلغ (ريال)'],''],['s',['Number of installments','عدد الأقساط'],['6','12','24'].map(x=>[x,x])],CMT]],
+ resign:[['Resignation','الاستقالة'],[['d',['Last working day','آخر يوم عمل']],['a',['Reason','السبب']],ATT]],
+ ceo:[['Contact CEO','تواصل مع الرئيس'],[['p',['Description','الوصف'],['This service lets employees write directly to the CEO.','تتيح هذه الخدمة للموظف الكتابة مباشرة إلى الرئيس التنفيذي.']],MSG,ATT]],
+ kit:[['Let’s keep in touch','خلك قريب'],[['r',['What does this request concern?','ما موضوع الطلب؟'],[['Personal matter','أمر شخصي'],['Business matter','أمر عمل']]],['r',['Did you share your case with your sector?','هل شاركت حالتك مع قطاعك؟'],YN],['r',['Did you share your case with the employee care team?','هل شاركت حالتك مع فريق رعاية الموظف؟'],YN],['r',['Did you share your case with the GM or VP?','هل شاركت حالتك مع المدير العام أو نائب الرئيس؟'],YN],['m',['How would you like us to reach you?','كيف تفضّل أن نتواصل معك؟'],[['In-person meeting','اجتماع حضوري'],['Chat in the request','محادثة في الطلب'],['Phone','اتصال']]],['a',['Details','التفاصيل']]]],
+ idea:[['My suggestions','اقتراحاتي'],[MSG,ATT]], griev:[['Grievance','تظلّم'],[MSG,ATT]], inq:[['Inquiry','استفسار'],[MSG,ATT]], comm:[['Commission objection','اعتراض على العمولة'],[['s',['Month','الشهر'],[['November 2026','نوفمبر 2026'],['October 2026','أكتوبر 2026']]],MSG,ATT]],
+ maak:[['Maak committee request','طلب لجنة معك'],[['a',['The problem','المشكلة']],['a',['Your suggested solution','الحل المقترح']],ATT]],
+ gen:[['Request','طلب'],[JUST,CMT,ATT]],
+ vpn:[['Remote services','الخدمات عن بُعد'],[['r',['Service','الخدمة'],[['VPN','VPN'],['PAM','PAM']]],['r',['Request for','الطلب لـ'],[['Myself','لي'],['Someone else','شخص آخر']]],['s',['VPN type','نوع VPN'],[['Standard','عادي'],['Extended','موسّع']]],['t',['Email','البريد'],''],JUST,CMT,ATT]],
+ ebu:[['EBU discount approval','اعتماد خصم قطاع الأعمال'],[['r',['Type','النوع'],[['Discount approval','اعتماد خصم'],['Quantity approval','اعتماد كمية']]],['s',['Sector','القطاع'],[['Government','حكومي'],['Private','خاص']]],['s',['Region','المنطقة'],[['Central','الوسطى'],['Western','الغربية'],['Eastern','الشرقية']]],ATT,['c',['I confirm that all data is correct','أؤكد أن جميع البيانات صحيحة']]]],
+ car:[['Car request','طلب سيارة'],[['t',['Mobile number','رقم الجوال'],'05X XXX XXXX'],['s',['Region','المنطقة'],[['Central','الوسطى'],['Western','الغربية'],['Eastern','الشرقية']]],['s',['Type of transportation','نوع النقل'],[['Inside the city','داخل المدينة'],['Airport','المطار']]],['d',['Date','التاريخ']],JUST,CMT]]};
+/* Home loan: eligibility, then the four steps of the current app */
+const HL = [['Property details','بيانات العقار'],['Loan details','بيانات القرض'],['Support','الدعم'],['Review','المراجعة']];
+const HF = [[['s',['Property type','نوع العقار'],[['Apartment','شقة'],['Villa','فيلا'],['Land','أرض']]],['t',['Total loan (SAR)','إجمالي القرض (ريال)'],'1,350,000'],ATT,CMT],[['t',['Loan amount per year (SAR)','مبلغ القرض السنوي (ريال)'],'100,000'],['t',['Number of installments','عدد الأقساط'],'200'],['t',['Benefit percentage','نسبة الفائدة'],'2.5%'],['t',['Finance institute','جهة التمويل'],t2('Sample Bank','بنك تجريبي')],['d',['Finance start date','تاريخ بدء التمويل']]],[['t',['Annual support (SAR)','الدعم السنوي (ريال)'],'60,000'],['t',['Support months','أشهر الدعم'],'180'],['t',['Monthly support (SAR)','الدعم الشهري (ريال)'],'5,000'],['t',['Support percentage','نسبة الدعم'],'12%']]];
+function t2(a,b){ return [a,b]; }
+let svcV = {};
+const svcF = (k,l) => l.map((f,i)=>{ const id = `${k}-${i}`, v = svcV[id], n = T(f[1]);
+ if(f[0]==='n') return `<p class="nel nb">${duo('emergency')}<span>${n}</span></p>`;
+ if(f[0]==='p') return para(n,T(f[2]));
+ if(f[0]==='c') return `<label class="ckb"><input type="checkbox" data-sv="${id}" ${v?'checked':''}><span>${n}</span></label>`;
+ if(f[0]==='r'||f[0]==='m') return `<fieldset class="fld ch"><legend>${n}</legend><div>${f[2].map((o,j)=>`<label><input type="${f[0]==='r'?'radio':'checkbox'}" name="${id}" data-sv="${id}:${j}" ${v===j||svcV[id+':'+j]?'checked':''}><span>${T(o)}</span></label>`).join('')}</div></fieldset>`;
+ if(f[0]==='f') return `<button type="button" class="att11" data-a="svcFile:${id}">${duo('document')}<div><b>${v||n}</b><span>${v?t('Tap to remove','اضغط للحذف'):t('PNG or JPEG, up to 200 MB','PNG أو JPEG، بحد أقصى 200 ميجابايت')}</span></div>${v?ic('done'):''}</button>`;
+ const val = v??(f[0]==='s'||f[2]==null?'':Array.isArray(f[2])?T(f[2]):f[2]);
+ return `<label class="fld"><span>${n}</span>${f[0]==='s'?`<select data-sv="${id}">${f[2].map((o,j)=>`<option value="${j}" ${+v===j?'selected':''}>${T(o)}</option>`).join('')}</select>`:f[0]==='a'?`<textarea data-sv="${id}">${esc(v||'')}</textarea>`:`<input type="${f[0]==='d'?'date':'text'}" data-sv="${id}" value="${esc(val)}">`}</label>`; }).join('');
+const svcVal = (id,f) => { const v = svcV[id]; return f[0]==='s'?T(f[2][+v||0]):esc(v||(Array.isArray(f[2])?T(f[2]):f[2])||'–'); };
+Object.assign(SHEETS,{
+ svc(k,i,j){ const g = SUP11[i], n = k==='gen'&&g ? T((g[2][j]||g)[1]) : T(SVC[k][0]); return [n,`<div class="svc">${svcF(k,SVC[k][1])}</div>`,`<button class="btn line" data-a="close">${t('Cancel','إلغاء')}</button><button class="btn" data-a="svcGo:${k}:${i??''}:${j??''}">${t('Submit','إرسال')}</button>`]; },
+ bank11(){ return [t('Manage bank accounts','إدارة الحسابات البنكية'),`<div class="gp rows">${row('j-t-bank',t('IBAN update','تحديث الآيبان'),'','sheet:svc:iban')}${row('j-t-mobile',t('stc pay account','حساب stc pay'),'','sheet:svc:pay')}</div>`]; },
+ sup11(i){ const s = SUP11[i]; return [T(s[1]),`<div class="gp rows">${s[2].map((r,j)=>row(r[0],T(r[1]),'','sheet:svc:'+r[2]+':'+i+':'+j)).join('')}</div>`]; },
+ home(n){ n = +n; if(!n) return [t('Home loan support','دعم القرض السكني'),`${para(t('Description','الوصف'),t('Support for employees who buy a home through a finance institute, based on the home loan policy.','دعم للموظف الذي يشتري منزلًا عبر جهة تمويل، حسب سياسة القرض السكني.'))}<div class="gp pts"><h3>${t('Points calculator','حاسبة النقاط')}</h3><p>${t('You need 60 points or more.','تحتاج 60 نقطة أو أكثر.')}</p>${[[t('Age','العمر'),'35','10'],[t('Level','المستوى'),'L5','20'],[t('Experience','الخبرة'),t('7 years','7 سنوات'),'10'],[t('Qualification','المؤهل'),t('Bachelor','بكالوريوس'),'15'],[t('Appraisal','التقييم'),'100%','10']].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b><em>${r[2]}</em></div>`).join('')}<div class="tot"><span>${t('Total points','مجموع النقاط')}</span><b></b><em>65</em></div></div><p class="yes">${ic('done')}${t('You are eligible','أنت مؤهل')}</p>`,`<button class="btn" data-a="sheet:home:1">${t('Apply now','قدّم الآن')}</button>`];
+  const st = `<ol class="stp">${HL.map((x,i)=>`<li class="${i+1===n?'on':i+1<n?'ok':''}" ${i+1===n?'aria-current="step"':''}><i>${i+1<n?ic('done'):i+1}</i><span>${T(x)}</span></li>`).join('')}</ol>`;
+  return [t('Home loan support','دعم القرض السكني'),st+`<div class="svc">${n<4?svcF('hl'+n,HF[n-1]):HF.map((l,a)=>`<div class="gp rev"><h3>${T(HL[a])}</h3>${l.filter(f=>f[0]!=='a'&&f[0]!=='f').map(f=>`<div><span>${T(f[1])}</span><b>${svcVal(`hl${a+1}-${l.indexOf(f)}`,f)}</b></div>`).join('')}</div>`).join('')}</div>`,`<button class="btn line" data-a="sheet:home:${n-1}">${t('Back','رجوع')}</button><button class="btn" data-a="${n<4?'sheet:home:'+(n+1):'svcGo:home::'}">${n<4?t('Next','التالي'):t('Submit','إرسال')}</button>`]; }
+});
+/* The bar shrinks to the open tab while scrolling down, and opens again on the way up, at the top, or with a tap */
+let navMini = false, navY = 0, navT = 0;
+function navSet(m){ m = m&&v11(); if(navMini===m&&$('#nav').classList.contains('mini')===m) return; navMini = m; const n = $('#nav'); n.classList.toggle('mini',m); n.querySelectorAll('.pillnav button').forEach(b=>b.tabIndex = m&&!b.matches('.cur')?-1:0); const c = n.querySelector('.cur'); if(c) c.setAttribute('aria-expanded',!m); }
+function navScroll(e){ const y = Math.max(0,e.scrollTop), d = y-navY; navY = y; if(!v11()) return navSet(false); if(y<24){ navT = 0; return navSet(false); } if(e.scrollHeight-e.clientHeight-y<2&&d<=0) return; navT = Math.sign(d)===Math.sign(navT)?navT+d:d; if(navT>14) navSet(true); else if(navT<-26) navSet(false); }
+function navState(){ const n = $('#nav'), ai = v11()&&layer==='ai'; n.classList.toggle('v11',v11()); n.classList.toggle('ai',ai); n.classList.toggle('off',!!layer&&!ai);
+ n.querySelectorAll('.pillnav button').forEach(b=>{ const c = !ai&&b.dataset.a==='nav:'+S.nav; c?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'); b.classList.toggle('cur',b.dataset.a==='nav:'+(ai?'home':S.nav)); }); $('#screen').classList.toggle('s-v11',v11()); const a = n.querySelector('.aib'); if(a) ai?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'); }
+/* ---------- drawing ---------- */
+const MORPH = 76;
+function chrome(){
+ /* The header floats over the page: clear on the hero, purple glass while scrolling, light glass past the hero */
+ const top = $('#view').scrollTop, home = S.nav==='home'||isTab(), past = !home || top > (isTab() ? (v11()?$('.hero').offsetHeight-(v26()?(S.nav==='my'?155:110):S.nav==='my'?170:70):S.nav==='my'?335:155) : INSTALLED&&appSat ? $('.hero').offsetHeight-appSat : S.ver!=='23' ? (S.role==='lead'?v26()?232:265:v26()?344:350) : S.role==='lead'?250:318), mid = home && top > 4 && !past;
+ const dark = layer ? layer!=='story'&&layer!=='past'&&layer!=='high' : past;
+ const stw = $('.stories'); if(stw) stw.parentNode.style.setProperty('--m', calmNow() ? +(top>=MORPH/2) : Math.min(1,Math.max(0,top/MORPH)).toFixed(3));
+ const me = $('.me'); if(me) me.style.setProperty('--o', Math.min(1,Math.max(0,(150-top)/70)).toFixed(2)); const vt = $('.vt'); if(vt) vt.style.opacity = Math.min(1,Math.max(0,(36-top)/26)).toFixed(2);
+ { const v = $('#view'); v.classList.toggle('low', top > (v.scrollHeight-v.clientHeight)/2); } /* what the bounce shows: header purple at the top, page colour at the bottom */
+ $('#head').className = 'head'+(past?' light':mid?' tint':'');
+ $('#scrim').className = 'scrim'+(past?' light':mid?' tint':'')+(home?'':' short');
+ $('#status').innerHTML = `<span>${statusTime()}</span><svg viewBox="0 0 52 13" aria-hidden="true"><path d="M0 9h3v3H0zM5 7h3v5H5zM10 4h3v8h-3zM15 1h3v11h-3z"/><rect x="26" y="1" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="28" y="3" width="17" height="7" rx="2"/><path d="M49.500 4.500v4a2.200 2.200 0 000-4z"/></svg>`;
+ $('#status').classList.toggle('dark', !!dark);
+ $('#screen').classList.toggle('lightbar', (layer==='story'&&!sv?.prof||!!$('.past')) && !sheet);
+ navState();
+ $('#screen').classList.toggle('dk', !!S.dark); $('#screen').classList.toggle('nite', theme()==='black'); $('#screen').classList.toggle('rd', S.rad==='round'||S.ver!=='23'); $('#screen').classList.toggle('v24', S.ver!=='23'); $('#screen').classList.toggle('v26', v26()); $('#screen').classList.toggle('v27', v27()); $('#screen').classList.toggle('tabx', v26()&&isTab()); $('#screen').classList.toggle('nohd', v26()&&S.nav==='my');
 }
+function draw(keep=true){
+ const v = $('#view'), top = v.scrollTop, cx = $('#cards')?.scrollLeft, ex = $('#evs')?.scrollLeft;
+ v.className = 'view'+(S.nav==='home'?'':' in');
+ v.innerHTML = S.nav==='home'?home():isTab()?(v11()?(S.nav==='my'?my11():ch11()):S.nav==='my'?myPage():chPage()):soon(S.nav);
+ v.scrollTop = keep?top:0; if(keep&&cx&&$('#cards')) $('#cards').scrollLeft = cx;
+ const c = $('#cards'); if(c) c.onscroll = syncTab; const ev = $('#evs'); if(ev){ if(keep&&ex) ev.scrollLeft = ex; ev.onscroll = syncEv; syncEv(); }
+ $('#head').innerHTML = S.nav==='home' ? headHtml() : isTab() ? headHtml().replace(/<span>[^<]*<\/span>/,`<span>${S.nav==='my'?t('My jusur','جسوري'):t('My channels','قنواتي')}</span>`) : '';
+ if($('.pay')) payOn = -1, payPos(S.finTab||0,false), barsInit();
+ drawNav(); chrome();
+}
+/* The row holds tasks, then requests. The card in view decides the active tab and dot. */
+let lockTab = 0;
+function syncTab(){
+ const c = $('#cards'); if(!c) return;
+ const end = Math.abs(c.scrollLeft)+c.clientWidth >= c.scrollWidth-4, i = end ? c.children.length-1 : Math.round(Math.abs(c.scrollLeft)/300);
+ S.card = i; document.querySelectorAll('#dots i').forEach((d,j)=>d.className = j===i?'on':'');
+ if(performance.now() < lockTab) return;
+ const el = c.children[Math.min(i,c.children.length-2)]; if(el) setTab(el.dataset.k);
+}
+function setTab(k){ S.tab = k; document.querySelectorAll('#view .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.a==='tab:'+k)); }
+function toCard(i,k,smooth=true){ const c = $('#cards'); if(!c) return; lockTab = performance.now()+(smooth?700:100); setTab(k); c.scrollTo({left:i*300*(S.lang==='ar'?-1:1),behavior:smooth?glide():'instant'}); }
+function toKind(k,smooth){ const c = $('#cards'); if(!c) return; const i = [...c.children].findIndex(e=>e.dataset.k===k); if(i>=0) toCard(i,k,smooth); }
+function drawNav(){
+ const n = $('#nav'), items = [['home','navHome',t('Home','الرئيسية')],['my','navMe',t('My jusur','جسوري')],['ch','navTeam',t('My channels','قنواتي')]];
+ if(n.dataset.l !== S.lang){ n.dataset.l = S.lang; n.innerHTML = `<button class="fab" data-a="menu" aria-label="${t('Quick actions','إجراءات سريعة')}">${ic('menu')}</button><nav class="pillnav lg" aria-label="${t('Main','التنقل')}">${items.map(i=>`<button data-a="nav:${i[0]}" aria-label="${i[2]}">${ic(i[1])}<span>${i[2]}</span></button>`).join('')}</nav><button class="aib lg" data-a="page:ai" aria-label="${t('Musaed AI assistant','مساعد الذكي')}"><img src="img/ai.jpg" alt=""><img class="cut" src="img/ai-cut.png" alt=""></button>`; }
+ n.querySelectorAll('.pillnav button').forEach((b,i)=>items[i][0]===S.nav?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+}
+function drawSheet(anim=true){
+ if(!sheet) return $('#sheet').innerHTML = '', chrome();
+ const [n,b,a] = SHEETS[sheet[0]](...sheet.slice(1)), top = $('.sheet-body')?.scrollTop;
+ $('#sheet').innerHTML = `<div class="shade" data-a="close"></div><div class="sheet s-${sheet[0]}" role="dialog" aria-modal="true" aria-label="${n.replace(/<[^>]*>/g,'')}" tabindex="-1" ${anim?'':'style="animation:none"'}><header>${n}${x()}</header><div class="sheet-body">${b}</div>${a?`<div class="act">${a}</div>`:'<div style="height:6px"></div>'}</div>`;
+ if(!anim&&top) $('.sheet-body').scrollTop = top; if(!anim) $('#sheet .shade').style.animation='none'; else $('.sheet').focus({preventScroll:true}); cardFit(); chrome();
+}
+function drawDialog(){ const [k,...v] = [].concat(dialog||[]), ask = k==='approve'||k==='reject'; $('#dialog').innerHTML = k?`<div class="shade" ${ask?'data-a="closeDialog"':''}></div><div class="dlg ${ask?'ask2':''}" role="alertdialog" aria-modal="true" ${ask?'aria-labelledby="dlgT"':''} tabindex="-1">${DIALOGS[k](...v)}</div>`:''; $('.dlg')?.focus({preventScroll:true}); }
+function openPage(p){ closeSheet(); layer = p; $('#layer').innerHTML = PAGES[p](); chrome(); if(p==='ai'&&v11()){ navMini = false; navSet(true); $('#nav .cur').removeAttribute('aria-expanded'); } if(p==='fin') payPos(S.finTab||0,false); if(p==='me'){ accOpen = 0; profInit(); } if(p==='search') $('#q').focus({preventScroll:true}); }
+function redrawLayer(){ if(PAGES[layer]){ const top = $('#layer .page').scrollTop; $('#layer').innerHTML = PAGES[layer](); $('#layer .page').style.animation='none'; $('#layer .page').scrollTop = top; if(layer==='me') profInit(); if(layer==='fin') payPos(S.finTab||0,false); } }
+function closeLayer(){ const was = layer; layer = null; sv = null; g = null; $('#layer').innerHTML = ''; if(was==='story') draw(); if(was==='list'&&S.nav==='home') toKind(S.tab,false); chrome(); }
+function closeSheet(){ if(!sheet) return; sheet = null; drawSheet(); }
+let tt; function toast(m){ const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove('on'),2600); }
 
-/* ---------- compose (HR) ---------- */
-const C = {};
-function cst(kind) { if (!C[kind]) C[kind] = { step: 1, type: 'Announcement', cover: 'city', title: '', cap: '', person: 'Lama Saad', badge: 'Team player', msg: '', share: 1, q: '', opts: ['', ''], open: '3 days', anon: 0, name: '', cat: 'Corporate', day: 9, time: '10:00', loc: '', cap2: 'No limit', rsvp: 1, aud: 'Public', when: 'Publish Now' }; return C[kind]; }
-const KT = { story: 'New story', recog: 'Recognise someone', poll: 'New poll', event: 'Create event' };
-function composeView(kind) {
-  const c = cst(kind), steps = ['Content', 'Audience', 'Review'];
-  if (c.step === 4) {
-    const what = kind === 'event' ? 'Your event is live' : kind === 'poll' ? 'Your poll is live' : kind === 'recog' ? 'Your recognition is live' : 'Your story is live';
-    return { t: '', b: `<div class="okv"><div class="ring">${ic('check')}</div><h3>${what}</h3><p>It’s at the front of Moments for All employees.</p></div>${kv([['Audience', 'All employees'], ['Published', 'Just now'], ['Status', 'Live']])}`,
-      f: `<button class="btn sec" data-act="${kind === 'story' ? 'story' : 'content'}" data-i="0">${kind === 'story' ? 'View story' : 'See your content'}</button><button class="btn" data-act="composeDone" data-id="${kind}">Done</button>` };
-  }
-  const stepper = `<div class="steps">${steps.map((s, i) => `<div class="${i + 1 === c.step ? 'on' : i + 1 < c.step ? 'dn' : ''}">${i + 1}. ${s}</div>`).join('')}</div>`;
-  const chips = (k, opts) => `<div class="chips">${opts.map(o => `<button class="chip ${c[k] === o ? 'on' : ''}" data-act="cset" data-kind="${kind}" data-k="${k}" data-v="${esc(o)}">${c[k] === o ? ic('check') : ''}${esc(o)}</button>`).join('')}</div>`;
-  const cnt = (k, n) => `<em>${(c[k] || '').length}/${n}</em>`;
-  const inp = (k, ph, n, area) => area ? `<textarea class="fld" data-ck="${k}" data-kind="${kind}" maxlength="${n}" placeholder="${esc(ph)}">${esc(c[k])}</textarea>` : `<input class="fld" data-ck="${k}" data-kind="${kind}" maxlength="${n}" placeholder="${esc(ph)}" value="${esc(c[k])}">`;
-  const check = (k, l) => `<button class="check ${c[k] ? 'on' : ''}" data-act="ctg" data-kind="${kind}" data-k="${k}"><i>${ic('check')}</i>${esc(l)}</button>`;
-  const cover = () => `<div class="sec"><div class="lab">Cover</div><div class="cover"><label class="up" style="width:76px;height:96px;border-radius:4px;flex:none;cursor:pointer">${ic('upload')}Upload<input type="file" accept="image/*" class="sr"></label>${['city', 'stage', 'award', 'well'].map(im => `<button class="${c.cover === im ? 'on' : ''}" style="background-image:url(${IMG(im)})" data-act="cset" data-kind="${kind}" data-k="cover" data-v="${im}" aria-label="Cover ${im}"></button>`).join('')}</div></div>`;
-  let b = stepper;
-  if (c.step === 1) {
-    if (kind === 'story') b += cover() + `<div class="sec"><div class="lab">Type</div>${chips('type', D.storyTypes)}</div><div class="sec"><div class="lab">Headline ${cnt('title', 60)}</div>${inp('title', 'e.g. Ramadan working hours', 60)}</div><div class="sec"><div class="lab">Caption · optional ${cnt('cap', 140)}</div>${inp('cap', 'One or two lines people will read on the story', 140, 1)}</div>`;
-    if (kind === 'recog') b += `<div class="sec"><div class="lab">Who are you recognising?</div><div class="chips">${D.people.filter(p => p.sub && p.id !== 'me').map(p => `<button class="chip ${c.person === p.n ? 'on' : ''}" data-act="cset" data-kind="recog" data-k="person" data-v="${esc(p.n)}">${av(p)}${esc(p.n)}</button>`).join('')}</div></div><div class="sec"><div class="lab">Badge</div>${chips('badge', D.badges)}</div><div class="sec"><div class="lab">Message ${cnt('msg', 200)}</div>${inp('msg', 'Say what they did and why it mattered', 200, 1)}</div><div class="sec">${check('share', 'Also share it in Moments')}</div>`;
-    if (kind === 'poll') b += `<div class="sec"><div class="lab">Question ${cnt('q', 90)}</div>${inp('q', 'Ask one clear question', 90)}</div><div class="sec"><div class="lab">Options</div>${c.opts.map((o, i) => `<input class="fld" style="margin-bottom:8px" data-opt="${i}" data-kind="poll" placeholder="Option ${i + 1}" value="${esc(o)}">`).join('')}${c.opts.length < 6 ? `<button class="link" data-act="addopt">${ic('plus')} Add option</button>` : ''}</div><div class="sec"><div class="lab">Open for</div>${chips('open', ['1 day', '3 days', '1 week'])}</div><div class="sec">${check('anon', 'Anonymous answers')}</div>`;
-    if (kind === 'event') b += cover() + `<div class="sec"><div class="lab">Event name ${cnt('name', 60)}</div>${inp('name', 'e.g. Wellness week kick-off', 60)}</div><div class="sec"><div class="lab">Category</div>${chips('cat', ['Corporate', 'Community'])}</div>
-      <div class="sec"><div class="lab">Date · December</div><div class="days">${workDays(9, 8).map(d => `<button class="${c.day === d.getDate() ? 'on' : ''}" data-act="cset" data-kind="event" data-k="day" data-v="${d.getDate()}">${d.toLocaleDateString('en-GB', { weekday: 'short' })}<b>${d.getDate()}</b></button>`).join('')}</div></div>
-      <div class="sec" style="display:grid;grid-template-columns:140px 1fr;gap:10px"><div><div class="lab">Start time</div><input class="fld" type="time" data-ck="time" data-kind="event" value="${esc(c.time)}"></div><div><div class="lab">Location*</div>${inp('loc', 'e.g. Auditorium, Tower B', 60)}</div></div>
-      <div class="sec"><div class="lab">Capacity</div>${chips('cap2', ['No limit', '50', '100', '300'])}</div><div class="sec">${check('rsvp', 'Ask people to RSVP')}</div>`;
-  } else if (c.step === 2) {
-    b += `<div class="lab" style="font-size:15px;color:var(--ink)">Target audience</div>
-      <div class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[['Audience type', ['Public', 'Selected groups']], ['Gender', ['All', 'Male', 'Female']], ['Country', ['All', 'Saudi Arabia', 'Bahrain']], ['Sector', ['All', 'Digital Channels', 'Infrastructure']], ['Division', ['All']], ['Department', ['All']]].map(([l, o]) => `<label><div class="lab">${l}</div><select class="fld">${o.map(x => `<option>${x}</option>`).join('')}</select></label>`).join('')}</div>
-      <div class="sec reach">${ic('users')}≈ 4,820 employees · All employees</div>
-      <div class="sec"><div class="lab">When</div>${chips('when', ['Publish Now', 'Schedule'])}</div>`;
-  } else {
-    const title = kind === 'story' ? (c.title || 'Your headline') : kind === 'recog' ? `${c.badge}: ${c.person}` : kind === 'poll' ? (c.q || 'Your question') : (c.name || 'Your event');
-    b += `<div class="lab">Preview · how people will see it</div><div class="prev" style="background-image:url(${IMG(kind === 'recog' ? 'award' : kind === 'poll' ? 'well' : c.cover)})"><div><small>${esc(kind === 'story' ? c.type : kind === 'recog' ? 'Recognition' : kind === 'poll' ? 'Poll' : c.cat)}</small><br>${esc(title)}</div></div>
-      <div class="sec">${kv([['Audience type', 'Public'], ['Gender', 'All'], ['Country', 'All'], ['Sector', 'All'], ['Division', 'All'], ['Department', 'All'], ['Category', kind === 'story' ? c.type : kind === 'event' ? c.cat : KT[kind]], ['Reach', '≈ 4,820 employees'], ['Publishing', c.when === 'Schedule' ? 'Scheduled' : 'Right away']])}</div>`;
-  }
-  if (c.step === 1 && c.err) b += `<div class="err">${esc(c.err)}</div>`;
-  const f = c.step === 1 ? `<button class="btn sec" data-act="cdraft" data-kind="${kind}">Save draft</button><button class="btn" data-act="cstep" data-kind="${kind}" data-v="2">Next: Audience ${ic('chevR')}</button>`
-    : c.step === 2 ? `<button class="btn sec" data-act="cstep" data-kind="${kind}" data-v="1">Back</button><button class="btn" data-act="cstep" data-kind="${kind}" data-v="3">Preview</button>`
-    : `<button class="btn sec" data-act="cstep" data-kind="${kind}" data-v="2">Back</button><button class="btn" data-act="cstep" data-kind="${kind}" data-v="4">${c.when === 'Schedule' ? 'Schedule' : 'Publish'}</button>`;
-  return { t: KT[kind], b, f };
+/* Personas that can be opened. The others show dimmed and locked; add 'mgr', 'hr' or 'lead' to open one again */
+const OPEN_ROLES = ['emp'];
+let tryOpen = false;
+function panel(){
+ const now = k => k==='att' ? (S.att==='work'&&S.min>=480?'ready2':S.att) : S[k];
+ const pills = (key,opts) => `<div class="pills">${opts.map(o=>`<button aria-pressed="${now(key)===o[0]}" data-p="${key}:${o[0]}">${T(o[1])}</button>`).join('')}</div>`;
+ const flip = (k,on,n) => `<button class="flip" role="switch" aria-checked="${!!on}" data-p="flip:${k}"><i></i>${n}</button>`;
+ $('#panel').innerHTML = `${LOGO}<h1>${t('Homepage','الصفحة الرئيسية')}</h1><p class="lead">${t('Demo controls','التحكم بالنموذج')}</p>${OFFICIAL?'':`<p class="trial"><b>${t('Trial link','رابط تجريبي')}</b>${t('Designs here are not approved yet.','التصاميم هنا لم تُعتمد بعد.')}</p>`}
+ <h2>${OFFICIAL?t('Pages','الصفحات'):t('New pages','صفحات جديدة')}</h2><div class="pills">${[['home',t('Home','الرئيسية')],['my',t('My jusur','جسوري')],['ch',t('My channels','قنواتي')]].map(n=>`<button aria-pressed="${S.nav===n[0]}" data-p="tab:${n[0]}">${n[1]}</button>`).join('')}</div>
+ <h2>${t('Version','النسخة')}</h2>${pills('ver',OFFICIAL?[['27',['Version 27 Dec','نسخة 27 ديسمبر']],['26',['Version 26 Dec','نسخة 26 ديسمبر']],['25',['Version 25 Dec','نسخة 25 ديسمبر']],['24',['Version 24 Dec','نسخة 24 ديسمبر']],['23',['Version 23 Dec','نسخة 23 ديسمبر']]]:[['27',['Version 27 Dec','نسخة 27 ديسمبر']],['26',['Version 26 Dec','نسخة 26 ديسمبر']],['25',['Version 25 Dec V1.1','نسخة 25 ديسمبر V1.1']],['24',['Version 25 Dec V1.0','نسخة 25 ديسمبر V1.0']]])}
+ <h2>${t('Theme','المظهر')}</h2><div class="pills">${[['light',t('Light','فاتح')],['purple',t('Dark · Purple','داكن · بنفسجي')],['black',t('Dark · Black','داكن · أسود')]].map(x=>`<button aria-pressed="${theme()===x[0]}" data-p="theme:${x[0]}">${x[1]}</button>`).join('')}</div>
+ ${v27()?`<h2>${t('Time of day','وقت اليوم')}</h2>${pills('tod',[['auto',['Riyadh time now','وقت الرياض الآن']],['am',['Morning','الصباح']],['pm',['Noon','الظهر']],['eve',['Sunset','الغروب']]])}`:''}
+ ${v27()?`<h2>${t('Journey: role and case','القصة: الدور والحالة')}</h2>${pills('rp',[['faisal',['Applicable','ينطبق']],['sara',['Not applicable','لا ينطبق']],['ceo',['CEO','الرئيس التنفيذي']]])}<h2>${t('Journey: life moment','القصة: لحظة الحياة')}</h2>${pills('rlife',[['newborn',['Newborn','مولود جديد']],['marriage',['Marriage','زواج']],['education',['Graduation','تخرج']],['hajj',['Hajj','حج']]])}<h2>${t('Journey: anniversary illustration','القصة: رسمة سنوات الخدمة')}</h2>${pills('rgen',[['m',['Male','موظف']],['f',['Female','موظفة']]])}`:''}
+ ${v26()&&!OFFICIAL?`<h2>${t('Welcome screen','شاشة الترحيب')}</h2>${pills('wel',[['6',['Option 6 · Drawn letters','خيار 6 · رسم الحروف']],['4',['Option 4 · Symbol to jusur','خيار 4 · من رمز قنوات']],['5',['Option 5 · Symbol to letters','خيار 5 · من الرمز إلى الحروف']],['1',['Option 1 · Bridge','خيار 1 · الجسر']],['2',['Option 2 · Formal','خيار 2 · رسمي']],['3',['Option 3 · channels to jusur','خيار 3 · من قنوات إلى جسور']]])}`:''}
+ <h2>${t('Persona','الدور')}</h2><div class="roles">${[['emp',['Daily Employee','الموظف'],['Attendance, tasks & requests','الحضور والمهام والطلبات']],['mgr',['Team Manager','مدير الفريق'],['Approvals & team status','الاعتمادات وحالة الفريق']],['hr',['HR & Comms Admin','الموارد البشرية والتواصل'],['Announcements & stories','الإعلانات والقصص']],['lead',['Executive / Leadership','القيادة التنفيذية'],['Trips, leave & team','الرحلات والإجازات والفريق']]].map(r=>`<button aria-pressed="${S.role===r[0]}" ${OPEN_ROLES.includes(r[0])?`data-p="role:${r[0]}"`:'disabled'}>${OPEN_ROLES.includes(r[0])?'':'<svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="6.500" rx="1"/><path d="M5.250 7V5a2.750 2.750 0 0 1 5.500 0v2"/></svg>'}<b>${T(r[1])}</b><span>${T(r[2])}</span></button>`).join('')}</div>
+ <h2>${t('Attendance','الحضور')}</h2>${pills('att',[['ready',['Not checked in','لم يسجّل الدخول']],['work',['Working','على رأس العمل']],['ready2',['Ready to check out','جاهز للخروج']],['done',['Checked out','سجّل الخروج']],['failed',['Failed','تعذّر التسجيل']],['sync',['Pending sync','بانتظار المزامنة']]])}
+ ${S.ver!=='23'?'':`<h2>${t('Time management view','عرض إدارة الوقت')}</h2>${pills('tmv',[['fold',['Option 1 · Fold-out','الخيار 1 · قابل للفتح']],['tiles',['Option 2 · Tiles','الخيار 2 · مربعات']],['row',['Option 3 · Row link','الخيار 3 · رابط أسفل']]])}
+ <h2>${t('Corner radius','زوايا العناصر')}</h2>${pills('rad',[['sharp',['Option 1 · Sharp','الخيار 1 · حادة']],['round',['Option 2 · Rounded','الخيار 2 · مدوّرة']]])}`}
+ <h2>${t('Worklist','قائمة العمل')}</h2>${pills('wl',[['both',['Tasks & requests','مهام وطلبات']],['tasks',['Tasks only','مهام فقط']],['reqs',['Requests only','طلبات فقط']],['empty',['Empty','فارغة']],['err',['Error','تعذّر التحميل']]])}
+ ${S.ver!=='23'?'':`<h2>${t('Upcoming events view','عرض الفعاليات القادمة')}</h2>${pills('evv',[['cards',['Option 1 · Cards','الخيار 1 · بطاقات']],['list',['Option 2 · List','الخيار 2 · قائمة']]])}`}
+ <h2>${t('Notifications','الإشعارات')}</h2>${pills('notif',[['none',['Empty','لا يوجد']],['few',['A few','قليلة']],['many',['Many','كثيرة']]])}
+ <h2>${t('States','الحالات')}</h2><div class="pills">${flip('load',S.wl==='load',t('Loading','جاري التحميل'))}${flip('noev',S.noev,t('No events','بدون فعاليات'))}${flip('fail',S.failNext,t('Next check-in fails','فشل التسجيل القادم'))}${flip('rtl',S.lang==='ar',S.lang==='ar'?'العربية (RTL)':'<bdi lang="ar">العربية</bdi> (RTL)')}${flip('calm',S.calm,t('Reduced motion','تقليل الحركة'))}</div>
+ <div class="btns"><button class="dark" data-p="go:launch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.500 9.800a6.500 6.500 0 1 1-1.900-4.400L16.500 7.300M16.500 3.300v4h-4"/></svg>${t('Replay launch','إعادة الافتتاحية')}</button><button data-p="go:benefits">${t('Benefits story','قصة المزايا')}</button><button data-p="go:custom">${t('Customise home','تخصيص الرئيسية')}</button><button data-p="reset:1">${t('Reset demo','إعادة الضبط')}</button></div>
+ <details ${tryOpen?'open':''}><summary>${t('Things to try','أشياء تجرّبها')}</summary><ul>${[['hold',['Hold the coral square to check in','اضغط مطولًا على المربع المرجاني لتسجيل الدخول']],['swipe',S.ver!=='23'?['Swipe the worklist','اسحب قائمة العمل']:['Swipe the worklist and watch the tab change','اسحب قائمة العمل ولاحظ تبدّل التبويب']],['cal',['Open the calendar','افتح التقويم']],['time',['See time management','شاهد إدارة الوقت']],['menu',['Send a request from quick actions','أرسل طلبًا من الإجراءات السريعة']]].map(j=>`<li><button data-p="go:${j[0]}">${T(j[1])}</button></li>`).join('')}</ul></details>
+ <p class="note">${t('Sample data. Location and backend calls are simulated. Arabic text, other personas and the Failed and Pending sync states still need design review.','بيانات تجريبية، والموقع والاتصال بالأنظمة محاكاة. النصوص العربية والأدوار الأخرى وحالتا تعذّر التسجيل وانتظار المزامنة تحتاج مراجعة تصميم.')}</p>`;
+ $('#panel details').ontoggle = e => { tryOpen = e.target.open; };
+ $('#panel').dir = $('#screen').dir = S.lang==='ar'?'rtl':'ltr'; document.documentElement.lang = S.lang; $('#panelBtn').textContent = t('Controls','التحكم');
+ document.body.classList.toggle('calm', !!S.calm);
 }
+function setAtt(a){ if(a==='ready2'){ S.att='work'; S.min=486; } else { S.att=a; S.min = {ready:0,work:224,done:501,failed:0,sync:224}[a]; } stampIn(); }
+function all(keep){ panel(); draw(keep); if(layer==='story') drawStory(false); else redrawLayer(); if(layer==='menu') openMenu(); if(sheet) drawSheet(false); if(dialog) drawDialog(); rcLang(); }
+function openMenu(){ closeSheet(); layer='menu'; $('#layer').innerHTML = `<div class="menu"><ul>${['leave','room','adjust','letter'].map((k,i)=>`<li><button data-a="sheet:form:${k}" style="animation-delay:${(3-i)*40}ms"><b>${T(FORMS[k].n)}</b><i>${tile(FORMS[k].i)}</i></button></li>`).join('')}</ul><button class="fab" data-a="closeLayer" aria-label="${t('Close','إغلاق')}">${ic('close')}</button></div>`; chrome(); }
 
-/* ---------- STORY VIEWER ---------- */
-const CH = {
-  news: { story: 'news', n: 'Jusur News', k: 'Official channel', bio: 'Your weekly digest of what’s moving Jusur.', col: ['#22003F', '#A54EE1'], past: [['vr', 'VR labs open on Floor 9', 6], ['sim', 'eSIM now live for all staff', 11], ['edu', 'Academy intake for Q1 is open', 17], ['desert', 'Solar sites hit 100% uptime', 24], ['stage', 'Recap: Leap 2026 week', 33], ['city', 'New Riyadh HQ wing opens', 45]] },
-  offer: { story: 'offer', n: 'Jusur Offers', k: 'Employee benefits', bio: 'Exclusive deals and perks, only for Jusur people.', col: ['#36145F', '#5B1FB4'], past: [['gym', 'Gym membership 40% off', 5], ['gift', 'Year-end gift vouchers', 9], ['house', 'Home financing partner rates', 16], ['carsq', 'Car lease for new joiners', 23], ['hajj', 'Umrah trips this spring', 38]] },
-  comms: { story: 'comms', n: 'Corporate Comms', k: 'Official channel', bio: 'Official updates and behind the scenes from Jusur.', col: ['#1D252D', '#4F008C'], past: [['ceocard', 'A note from our CEO', 4], ['team', 'Meet the brand film crew', 10], ['award', 'Jusur wins Best Workplace 2026', 19], ['city', 'Our new visual identity', 27], ['meet', 'Q3 town hall highlights', 41]] },
-  px: { story: 'px', n: 'People Experience', k: 'Culture & recognition', bio: 'Celebrating the people who make Jusur.', col: ['#4F008C', '#FF375E'], past: [['run', 'Jusur Runners hit 500 km', 3], ['well', 'Mindful Mondays are back', 8], ['team', 'Welcome our 42 new joiners', 14], ['gym', 'Wellness week schedule', 21], ['edu', 'Graduation day for interns', 30], ['award', 'Long service awards 2026', 44]] },
-  sector: { story: 'sector', n: 'Sector Insights', k: 'Industry briefs', bio: 'What’s next for the digital sector, in 2 minutes.', col: ['#0E0533', '#A54EE1'], past: [['sim', '5G Advanced: what changes', 5], ['desert', 'Green data centres in KSA', 12], ['city', 'Smart cities by 2030', 20], ['vr', 'Spatial computing at work', 29], ['stage', 'AI in customer care', 37]] }
-};
-const RX = [{ k: 'like', n: 'Like', e: '👍' }, { k: 'celebrate', n: 'Celebrate', e: '👏' }, { k: 'support', n: 'Support', e: '❤️' }, { k: 'insightful', n: 'Insightful', e: '💡' }];
-const RXM = Object.fromEntries(RX.map(r => [r.k, r]));
-const RXP = [['Faisal Al-Qahtani', 'FQ', 'like'], ['Lama Saad', 'LS', 'celebrate'], ['Omar Haddad', 'OH', 'insightful'], ['Reem Al-Dosari', 'RD', 'support'], ['Sara Al-Mutairi', 'SM', 'like'], ['Yousef Al-Shehri', 'YS', 'celebrate'], ['Hind Al-Zahrani', 'HZ', 'like'], ['Majed Al-Ghamdi', 'MG', 'support']];
-S.react = {}; S.rc = Object.fromEntries(D.stories.map(st => { const n = st.likes, a = Math.round(n * .5), b = Math.round(n * .25), c = Math.round(n * .15); return [st.id, { like: a, celebrate: b, support: c, insightful: Math.max(0, n - a - b - c) }]; }));
-const rxTotal = id => RX.reduce((n, r) => n + (S.rc[id][r.k] || 0), 0);
-function setReact(id, k) {
-  const was = S.react[id]; if (was) S.rc[id][was]--;
-  if (k && k !== was) { S.react[id] = k; S.rc[id][k]++; } else delete S.react[id];
+/* ---------- actions ---------- */
+function decide(id, st){
+ const c = W().tasks.find(c=>c.id===id), role = S.role; c.st = st; c.dim = true; if(c.ask) c.wait = c.fresh = true; if(c===W().tasks[0]) D.notes[0].un = false;
+ closeSheet(); draw(); redrawLayer();
+ toast(st==='rej'?t(`${T(c.n)} rejected`,`تم رفض: ${T(c.n)}`):c.ask?t(`${T(c.n)} approved`,`تم اعتماد: ${T(c.n)}`):t(`${T(c.n)} done`,`تم إنجاز: ${T(c.n)}`));
+ /* An approved or rejected request stays in place, faded and not clickable, while it is processed. Other tasks finish: they show for a moment, then leave the row */
+ if(c.wait) return setTimeout(()=>{ c.fresh = false; },700);
+ setTimeout(()=>{ c.gone = true; if(S.role===role && S.nav==='home'){ draw(); syncTab(); } }, 1800);
 }
-const OFFERS = {
-  gym: { t: 'Hajj 1448 packages', cat: 'Travel · Employee privilege', badge: '25% off', logo: 'HJ', lc: '#36145F', img: 'hajj', h: 'Hajj 1448 with licensed operators', prov: 'Al Bait Guests · licensed Hajj operator',
-    d: 'Packages from approved partner operators, booked through Employee Benefits.', exp: '2027-01-31', rate: 4.6, rn: 128, ph: '+966 11 555 0148', em: 'hajj@albaitguests.sa', code: 'JSR-HAJ-25',
-    long: 'Choose from economy, standard and premium packages run by licensed operators. Every package includes accommodation in Makkah and Mina, transport between the holy sites, meals and a guide who speaks Arabic and English. Book through Employee Benefits before 31 January to get the discount, and add family members on the same booking. Spaces are limited and are confirmed in the order bookings are received.',
-    loc: [['Riyadh', 'Olaya St, Al Olaya'], ['Jeddah', 'Prince Sultan Rd, Al Rawdah'], ['Makkah', 'Al Aziziyah district'], ['Dammam', 'King Saud St, Al Adamah'], ['Madinah', 'Quba Rd, Al Aziziyah']],
-    att: [['Hajj 1448 packages.pdf', '1.2 MB'], ['Package comparison.xlsx', '96 KB'], ['Booking form.docx', '54 KB'], ['Health requirements.pdf', '310 KB'], ['Terms and conditions.pdf', '240 KB']],
-    terms: ['Once per employee for each Hajj season.', 'Discount applies to the package price, not to government fees.', 'Subject to the operator’s availability and Hajj permit approval.'] },
-  car: { t: 'Car financing support', cat: 'Finance · Benefit', badge: 'SAR 2,000 / mo', logo: 'CF', lc: '#2A0E55', img: 'carsq', h: 'Car financing support', prov: 'Jusur Total Rewards',
-    d: 'A monthly contribution towards your car financing, paid with your salary.', exp: '2027-06-30', rate: 4.3, rn: 64, ph: '+966 11 555 0100', em: 'rewards@jusur.sa', code: 'JSR-CAR-26',
-    loc: [['Riyadh', 'Jusur HQ, Tower B'], ['Jeddah', 'Western region office']],
-    att: [['Benefit guide.pdf', '860 KB']],
-    terms: ['Grade 12 and above with 2 years of service.', 'Financing must be from an approved bank.', 'Stops if you change grade band or leave the company.'] }
-};
-const OF = { how: 'code', ok: 1, st: {} };
-const STAR = f => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92z" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-DR.offer = id => {
-  const o = OFFERS[id], ex = new Date(o.exp + 'T12:00:00'), left = Math.max(0, Math.ceil((ex - new Date(2026, 11, 8)) / 864e5)), st = OF.st[id] || 0;
-  const SL = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'], k = 'of:' + id;
-  const li = (icn, b, sm, msg) => `<button class="of-li" data-act="toast" data-msg="${esc(msg)}">${ic(icn)}<span class="grow"><b>${esc(b)}</b>${sm ? `<small>${esc(sm)}</small>` : ''}</span>${ic('chevR')}</button>`;
-  const long = o.long || o.d, dk = k + ':d';
-  const b = `<div class="ofd-h"><span class="of-logo" style="background:${o.lc}">${o.logo}</span><span class="grow"><b>${esc(o.h)}</b><small>${esc(o.prov)}</small></span></div>
-    <div class="ofd-facts"><div><small>Benefit</small><b>${esc(o.badge)}</b></div><div><small>Expires</small><b>${ex.getDate()} ${MON[ex.getMonth()].slice(0, 3)} ${ex.getFullYear()}</b><em class="${left <= 60 ? 'soon' : ''}">${left} days left</em></div><div><small>Rating</small><b>${o.rate.toFixed(1)} / 5</b><em>${o.rn} ratings</em></div></div>
-    <div class="ofd-code"><span><small>Your promo code</small><b>${o.code}</b></span><button class="btn-s" data-act="ofcopy" data-v="${o.code}">${ic('copy')} Copy</button></div>
-    <p class="ofd-alt">Or show your Jusur employee ID at any branch.</p>
-    ${SX(k + ':ab', 'About this offer', null, `<p class="ofd-p ${S.more[dk] || long.length <= 200 ? '' : 'clamp'}">${esc(long)}</p>${long.length > 200 ? `<button class="sx-more" data-act="more" data-id="${dk}">${S.more[dk] ? 'Show less' : 'Read more'}</button>` : ''}`)}
-    ${SX(k + ':hw', 'How to redeem', null, `<ol class="ofd-steps"><li>Copy your promo code.</li><li>Book online or call ${esc(o.ph)}.</li><li>Enter the code or say it to the agent.</li></ol>`)}
-    ${SX(k + ':at', 'Attachments', o.att.length, `<div class="att-l">${MORE(k + ':at', o.att, 3, attRow, 'Show all % files')}</div>`)}
-    ${SX(k + ':lo', 'Locations', o.loc.length, `<div class="of-l">${MORE(k + ':lo', o.loc, 3, l => li('pin', l[0], l[1], `Opening ${l[0]} in Maps`), 'Show all % locations')}</div>`, false)}
-    ${SX(k + ':ct', 'Contact', null, `<div class="of-l">${li('phone', o.ph, 'Phone', `Calling ${o.ph}`)}${li('mail', o.em, 'Email', `Opening mail to ${o.em}`)}</div>`, false)}
-    ${SX(k + ':tc', 'Terms and conditions', o.terms.length, `<ul class="ofd-terms">${o.terms.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`, false)}
-    ${SX(k + ':rt', 'Rate this offer', null, `<div class="ofx-rate"><div class="ofx-stars">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= st ? 'on' : ''}" data-act="ofrate" data-id="${id}" data-v="${n}" aria-label="${n} of 5">${STAR(n <= st)}</button>`).join('')}</div><small>${st ? `You rated it ${SL[st]}` : 'Choose a star to rate'}</small></div>`, false)}`;
-  return { t: o.t, s: o.cat, b, f: `<button class="btn sec" data-act="dclose">Close</button><button class="btn" data-act="ofcopy" data-v="${o.code}">${ic('copy')} Copy code</button>` };
-};
-DR.article = id => {
-  const st = D.stories.find(x => x.id === id), sl = st.slides[0];
-  return { t: st.kind, s: st.role, b: `<div class="article"><img src="${IMG(sl.img)}" alt=""><h3>${esc(sl.big)}</h3><p>Five things from this week: the Digital Summit recap, the new travel policy, 4 million customers kept online during the storm, our running club hitting 600 members, and year-end evaluations closing Friday.</p></div>` };
-};
-DR.reactions = a => {
-  const { id, tab = 'all' } = a, c = S.rc[id], tot = rxTotal(id), mine = S.react[id];
-  const ppl = RXP.filter(p => c[p[2]] > 0 && (tab === 'all' || p[2] === tab));
-  const more = Math.max(0, (tab === 'all' ? tot : c[tab] || 0) - (mine && (tab === 'all' || tab === mine) ? 1 : 0) - ppl.length);
-  return { t: 'Reactions', b: `<div class="ptab rx-tabs">${[['all', 'All', tot], ...RX.map(r => [r.k, r.e, c[r.k] || 0])].map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="rxtab" data-v="${k}" ${k !== 'all' && !n ? 'disabled' : ''}>${l} <span>${n}</span></button>`).join('')}</div>
-    <ul class="rx-list">${mine && (tab === 'all' || tab === mine) ? `<li><span class="rx-av">${av(D.user)}<i>${RXM[mine].e}</i></span><span class="grow"><b>You</b><small>${RXM[mine].n}</small></span><button class="chip" data-act="rxremove">Remove</button></li>` : ''}
-    ${ppl.map(p => `<li><span class="rx-av">${av({ ini: p[1] })}<i>${RXM[p[2]].e}</i></span><span class="grow"><b>${p[0]}</b><small>${RXM[p[2]].n}</small></span></li>`).join('')}</ul>
-    ${more ? `<p class="rx-more">and ${more} more</p>` : ''}` };
-};
-const STB = {
-  news: ['This week: the Digital Summit recap, the new travel policy, and how the network team kept 4 million customers online during the storm.', 'Our running club passed 600 members, and year-end evaluations close on Friday. Make sure yours is in.'],
-  comms: ['Our brand film was shot over three days across Riyadh, with more than 40 colleagues on set.', 'Watch the full film in My channels and tell us what it means to you in the comments.'],
-  px: ['Reem’s network team kept 4 million customers online through the December storm and won the Network Excellence Award 2026.', 'Leave a note for the team below, and join the ten-minute reset in the Floor 12 wellness room at 2 PM every day.'],
-  sector: ['The digital sector is moving fast: 5G Advanced, green data centres and AI in customer care are changing how we work.', 'This two-minute brief covers what it means for Jusur and the Kingdom’s connectivity plans.']
-};
-function storyCta() {
-  const st = D.stories[SV.i];
-  if (st.id === 'offer') { const id = SV.s === 1 ? 'car' : 'gym'; closeStory(); return drawer('offer', id); }
-  if (st.id === 'px') return toast('Added to your calendar · Daily · 14:00 · Floor 12');
-  closeStory(); drawer('article', st.id);
+function finishHold(){
+ if(S.att==='ready'||S.att==='failed'){ if(S.failNext){ S.failNext=false; setAtt('failed'); panel(); return draw(); } if(!S.located){ dialog='loc'; draw(); return drawDialog(); } checkIn(); }
+ else if(S.min<480){ dialog='early'; draw(); drawDialog(); } else checkOut();
 }
-const SV = { i: 0, s: 0, timer: null, muted: true, rx: 0, pick: 0, rxTab: 'all' };
-const SND = m => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${m ? '<path d="m16 9.5 5 5m0-5-5 5"/>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;
-function openStory(i, s = 0) {
-  closeDrawer(); SV.i = i; SV.s = s; SV.rx = 0; SV.pick = 0; SV.rxTab = 'all'; S.seen[D.stories[i].id] = 1; closePop(); renderStory();
-  $('#story').classList.add('on'); $('#scrim').classList.add('on');
+function checkIn(){ S.att='work'; S.min=0; stampIn(); panel(); draw(); $('#bar').classList.add('pop'); toast(t('Checked in at ','تم تسجيل الدخول ')+hmd(inAt())); }
+function checkOut(){ S.att='done'; panel(); draw(); $('#bar').classList.add('pop'); toast(t('Checked out. See you tomorrow!','تم تسجيل الخروج. نراك غدًا!')); }
+function reply(q){
+ const l = q.toLowerCase(), r = (en,ar)=>{ D.chat.push(['me',q],['ai',t(en,ar)]); };
+ if(/leave|إجاز/.test(l)) r('You have 13 leave days left out of 25. Three are booked for 3–5 January.','لديك 13 يوم إجازة من أصل 25، منها 3 أيام محجوزة 3–5 يناير.');
+ else if(/check me|سجّل|سجل/.test(l)) r('For your security, check-in needs your finger. Hold the coral square on Home.','لأمانك يحتاج تسجيل الدخول إلى إصبعك. اضغط مطولًا على المربع في الرئيسية.');
+ else if(/certif|letter|شهادة|خطاب/.test(l)){ addReq(['Salary Certificate','شهادة راتب']); r('Done. I submitted a salary certificate request for you. Find it under Requests.','تم. أرسلت طلب شهادة راتب، وتجده في الطلبات.'); draw(); }
+ else if(/room|قاعة/.test(l)) r('Room 4B is free today at 13:00 and 15:00. Use Quick actions to book it.','قاعة 4B متاحة اليوم 13:00 و15:00. احجزها من الإجراءات السريعة.');
+ else r('This demo only answers questions about leave, check-in, letters and rooms.','هذا النموذج يجيب فقط عن الإجازات وتسجيل الدخول والخطابات والقاعات.');
+ redrawLayer(); const p = $('#layer .page'); p.scrollTop = p.scrollHeight;
 }
-function closeStory() {
-  const was = $('#story').classList.contains('on'); $('#story').classList.remove('on'); clearTimeout(SV.timer);
-  if (!$('#drawer').classList.contains('on')) $('#scrim').classList.remove('on');
-  const v = $('#story video'); v && v.pause(); if (was && S.page === 'home') render();
-}
-const cmList = () => { const id = D.stories[SV.i].id; return S.comments[id] = S.comments[id] || []; };
-const cmRow = c => `<div class="cmi">${av(c)}<span class="cm-body"><b>${esc(c.who)} <small>${c.ago || 'now'}</small></b><span class="cm-t">${esc(c.t)}</span></span></div>`;
-function renderStory() {
-  const st = D.stories[SV.i], sl = st.slides[SV.s], id = st.id, cm = S.comments[id] || [], off = id === 'offer', mine = S.react[id], tot = rxTotal(id), c = S.rc[id];
-  const old = $('#story .side2'), keep = old && old.dataset.k === id + SV.s ? old.scrollTop : 0;
-  const o = off ? OFFERS[SV.s === 1 ? 'car' : 'gym'] : null;
-  const top = RX.filter(r => c[r.k]).sort((a, b) => c[b.k] - c[a.k]).slice(0, 3);
-  const body = off ? `<div class="sv-offer"><p>${esc(o.d)}</p><div class="sv-code"><span><small>Your promo code</small><b>${o.code}</b></span><button class="btn-s" data-act="ofcopy" data-v="${o.code}">${ic('copy')} Copy</button></div><div class="sv-facts"><span><small>Benefit</small><b>${esc(o.badge)}</b></span><span><small>Expires</small><b>${o.exp.slice(8, 10)} ${MON[+o.exp.slice(5, 7) - 1].slice(0, 3)} ${o.exp.slice(0, 4)}</b></span></div><button class="btn sec sv-more" data-act="scta">Offer details ${ic('chevR')}</button></div>`
-    : `<div class="sv-body">${(STB[id] || []).map(p => `<p>${esc(p)}</p>`).join('')}${id === 'px' ? `<button class="btn-s" data-act="scta">${ic('cal')} Add to calendar</button>` : ''}</div>`;
-  const ppl = RXP.filter(p => c[p[2]] > 0 && (SV.rxTab === 'all' || p[2] === SV.rxTab));
-  const shown = ppl.length + (mine && (SV.rxTab === 'all' || SV.rxTab === mine) ? 1 : 0), more = Math.max(0, (SV.rxTab === 'all' ? tot : c[SV.rxTab] || 0) - shown);
-  $('#story').innerHTML = `<div class="sp-media">${sl.video ? `<video src="assets/img/story.mp4" poster="${IMG(sl.img)}" autoplay ${SV.muted ? 'muted' : ''} loop playsinline></video>` : `<img src="${IMG(sl.img)}" alt="">`}
-      <div class="bars">${st.slides.map((_, i) => `<i class="${i < SV.s ? 'dn' : i === SV.s ? 'on' : ''}"><em></em></i>`).join('')}</div>
-      <div class="sp-top"><span class="sp-k">${esc(st.kind)}</span>${sl.video ? `<button class="sp-b" data-act="ssound" aria-pressed="${!SV.muted}" aria-label="${SV.muted ? 'Unmute' : 'Mute'}">${SND(SV.muted)}</button>` : ''}<button class="sp-b" data-act="sclose" aria-label="Close">${ic('x')}</button></div>
-      <div class="arw"><button data-act="sprev" aria-label="Previous">${ic('chevL')}</button><button data-act="snext" aria-label="Next">${ic('chevR')}</button></div></div>
-    <div class="side2" data-k="${id + SV.s}">
-      <div class="who2"><button data-act="channel" data-id="${id}" aria-label="View channel profile">${av({ ini: st.ini })}<span><b>${esc(st.author)}</b><small>${esc(st.role)}</small></span></button></div>
-      <h2>${esc(sl.big)}</h2><div class="sub">${esc(sl.sub)}</div>
-      ${body}
-      ${off ? '' : `<div class="rx2">
-        <div class="rx-pw"><button class="rx-like ${mine ? 'on' : ''}" data-act="rxpick" aria-expanded="${!!SV.pick}" aria-haspopup="true">${mine ? `<span class="rx-e">${RXM[mine].e}</span>` : ic('thumbs')}<span>${mine ? RXM[mine].n : 'Like'}</span></button>
-          ${SV.pick ? `<div class="rx-pick" role="menu" aria-label="Reactions">${RX.map(r => `<button role="menuitem" class="${mine === r.k ? 'on' : ''}" data-act="rxset" data-r="${r.k}" aria-label="${r.n}" title="${r.n}">${r.e}</button>`).join('')}</div>` : ''}</div>
-        <button class="rx-n" data-act="rxlist" aria-expanded="${!!SV.rx}" aria-label="See who reacted"><span class="rx-tops">${top.map(r => `<i>${r.e}</i>`).join('')}</span>${tot}</button>
-        <span class="rx-c">${ic('chat')} ${cm.length}</span></div>
-      ${SV.rx ? `<div class="rx-who"><div class="rx-wh"><b>Reactions</b><button class="link" data-act="rxlist">Hide</button></div>
-        <div class="rx-tabs2">${[['all', 'All', tot], ...RX.map(r => [r.k, r.e, c[r.k] || 0])].map(([k, l, n]) => `<button class="${SV.rxTab === k ? 'on' : ''}" data-act="rxtab2" data-v="${k}" ${k !== 'all' && !n ? 'disabled' : ''}>${l} <span>${n}</span></button>`).join('')}</div>
-        <ul>${mine && (SV.rxTab === 'all' || SV.rxTab === mine) ? `<li>${av(D.user)}<b>You</b><i>${RXM[mine].e}</i></li>` : ''}${ppl.map(p => `<li>${av({ ini: p[1] })}<b>${esc(p[0])}</b><i>${RXM[p[2]].e}</i></li>`).join('')}</ul>${more ? `<p class="rx-more">and ${more} more</p>` : ''}</div>` : ''}
-      <div class="cm"><h4>Comments · ${cm.length}</h4>${cm.map(cmRow).join('') || '<p class="cm-0">Be the first to comment.</p>'}</div>`}
-    </div>
-    ${off ? '' : `<form class="add" id="cform"><input id="cinput" placeholder="Add a comment…" autocomplete="off" maxlength="280" aria-label="Add a comment"><button class="post" type="submit">Post</button></form>`}`;
-  if (keep) $('#story .side2').scrollTop = keep;
-  clearTimeout(SV.timer); if (!$('#story').matches(':hover') && !$('#drawer').classList.contains('on') && !SV.rx && !SV.pick) SV.timer = setTimeout(() => step(1), 6000);
-}
-function step(dir) {
-  const st = D.stories[SV.i];
-  if (dir > 0) { if (SV.s < st.slides.length - 1) SV.s++; else if (SV.i < D.stories.length - 1) { SV.i++; SV.s = 0; } else return closeStory(); }
-  else { if (SV.s > 0) SV.s--; else if (SV.i > 0) { SV.i--; SV.s = 0; } }
-  renderStory();
-}
-
-/* ---------- ACTIONS ---------- */
+function addReq(n){ const id = 'AM - '+D.seq++; W().reqs.unshift({id,n,d:['8 Dec 2026','8 ديسمبر 2026'],by:['Faisal Al-Qahtani','فيصل القحطاني']}); if(S.wl!=='both'&&S.wl!=='reqs') S.wl='both'; S.tab='reqs'; return id; }
+const NOT = {bank:['Bank accounts','الحسابات البنكية'],photo:['Changing the photo','تغيير الصورة'],resign:['Resignation','الاستقالة'],ideas:['My suggestions','اقتراحاتي'],inquiry:['Inquiry','الاستفسار'],maak:['The Maak request form','نموذج طلب معك'],contact:['Team contact','التواصل مع الفريق'],tperf:['Team performance','أداء الفريق'],edit:['Editing the profile','تعديل الملف'],request:['This request form','نموذج هذا الطلب']};
+const DEMO = {open:['Opening the file (demo)','فتح الملف (تجريبي)'],load:['Downloading the file (demo)','تنزيل الملف (تجريبي)'],copy:['Copied (demo)','تم النسخ (تجريبي)'],share:['Sharing the contact (demo)','مشاركة جهة الاتصال (تجريبي)'],wallet:['Adding to Wallet (demo)','الإضافة إلى المحفظة (تجريبي)']};
 const A = {
-  home: () => { closeDrawer(); scrollTo({ top: 0 }); },
-  time: () => drawer('time'),
-  myspace: () => drawer('myspace', 'My Space'),
-  channel: el => { closeStory(); S.chTab = 'pinned'; drawer('channel', (el && el.dataset.id) || 'news'); },
-  chstory: el => { closeDrawer(); openStory(+el.dataset.i, +el.dataset.s || 0); },
-  chnotify: el => { const k = el.dataset.id; S.chNotify = S.chNotify || {}; S.chNotify[k] = !S.chNotify[k]; toast(S.chNotify[k] ? 'You’ll be notified of new stories' : 'Notifications off'); redraw(); },
-  channels: () => drawer('channels'),
-  customize: () => { S.custDraft = null; drawer('customize'); },
-  punch: () => {
-    const n = nowMin();
-    if (S.att.st === 'out') { S.att = { st: 'in', inAt: n, inTs: Date.now(), outAt: null }; toast(`Checked in at ${hm(n)}`); }
-    else if (S.att.st === 'in') { S.att.st = 'done'; S.att.outAt = n; S.att.outTs = Date.now(); toast(`Checked out at ${hm(n)}`); }
-    render(); if (stack.length) redraw();
-  },
-  story: el => { closeDrawer(); openStory(+(el.dataset.i || 0)); },
-  savedNews: el => { const i = D.stories.findIndex(s => s.slides.some(x => x.img === el.dataset.img)); if (el.classList.contains('exp')) return toast('This story has expired'); openStory(Math.max(0, i)); },
-  wl: el => { S.wl = el.dataset.id; S.openReq = null; S.wlAll = false; render(); },
-  wlall: () => { S.wlAll = !S.wlAll; render(); },
-  rejask: el => { S.cmt = ''; drawer('cmtask', el.dataset.id); },
-  cmcancel: () => { if (stack.length > 1) A.dback(); else closeDrawer(); },
-  cmsend: el => { if (!(S.cmt || '').trim()) return; const id = el.dataset.id; closeDrawer(); A.decide({ dataset: { id, v: '0' } }); S.cmt = ''; },
-  pfqa: () => { closePop(); scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => $('.qd-b')?.focus({ preventScroll: true }), 250); },
-  logout: () => { if (!S.lo) { S.lo = 1; return refreshPop(); } closePop(); toast('Signed out (demo)'); },
-  req: el => { S.openReq = S.openReq === el.dataset.id ? null : el.dataset.id; render(); if (stack.length && stack[stack.length - 1][0] === 'requests') redraw(); },
-  task: el => drawer('task', el.dataset.id),
-  decide: el => {
-    const t = S.tasks.find(x => x.id === el.dataset.id); if (!t) return;
-    const at = S.tasks.indexOf(t), hrec = { t: t.t, who: t.who, ok: el.dataset.v === '1' };
-    (S.handled = S.handled || []).unshift(hrec);
-    S.tasks = S.tasks.filter(x => x !== t);
-    toast(`${el.dataset.v === '1' ? 'Approved' : 'Rejected'} · ${t.who} will be told`, () => { S.tasks.splice(at, 0, t); S.handled = S.handled.filter(x => x !== hrec); render(); if (stack.length) redraw(); toast('Decision undone'); });
-    render(); if (stack.length) { if (stack[stack.length - 1][0] === 'task') closeDrawer(); else redraw(); }
-  },
-  undo: () => { const f = undoFn; undoFn = null; $('#toast').classList.remove('on'); f && f(); },
-  requests: el => { closePop(); S.openReq = null; drawer('requests', el.dataset.id || S.wl || 'tasks'); },
-  'qa-open': () => drawer('newreq'),
-  form: el => { const id = el.dataset.id; if (F[id]?.__done) F[id] = null; drawer('form', id); },
-  formAgain: el => { F[el.dataset.id] = null; stack.pop(); drawer('form', el.dataset.id); },
-  fset: el => { const id = stack[stack.length - 1][1]; F[id][el.dataset.k] = el.dataset.v; F[id].__err = null; redraw(); },
-  fday: el => { const id = stack[stack.length - 1][1], k = el.dataset.k, v = +el.dataset.v; let a = F[id][k] || []; a = el.dataset.single ? [v] : a.includes(v) ? a.filter(x => x !== v) : [...a, v]; F[id][k] = a; F[id].__err = null; redraw(); },
-  fsubmit: el => {
-    const id = el.dataset.id, v = F[id], err = formCheck(id);
-    if (err) { v.__err = err; redraw(); return $('#drawer .err')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    v.__done = 1;
-    if (!D.forms[id].instant) S.requests.unshift({ id: 'n' + Date.now(), t: formTitle(id, v), s: v.dates ? daysLabel(v.dates) : (v.to || v.city || ''), d: 'Just now', st: 'progress', lab: 'Ongoing', tl: [['Submitted', 'done'], [`${D.forms[id].to} review`, 'now'], ['Completed', '']] });
-    render(); redraw();
-  },
-  svc: el => drawer('myspace', el.dataset.id),
-  event: el => { S.evCal = null; drawer('event', el.dataset.id); },
-  holiday: el => { S.evCal = null; drawer('holiday', el.dataset.id); },
-  evcal: el => {
-    const d = el.dataset; S.evCal = d.id;
-    if (d.k === 'gocal') Object.assign(S.cal, { y: 2026, m: 11, view: 'day', sel: +d.d, ev: d.id });
-    else Object.assign(S.cal, { y: +d.y, m: +d.m, view: 'month', sel: null, ev: null });
-    redraw(1); setTimeout(() => { const c = $('#evcal'); c && c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
-  },
-  evcalx: () => { S.evCal = null; redraw(1); },
-  addcal: el => { S.added[el.dataset.id] = !S.added[el.dataset.id]; if (S.added[el.dataset.id]) toast('Added to your calendar'); redraw(); },
-  calendar: () => { Object.assign(S.cal, { y: 2026, m: 11, view: 'day', sel: 8, ev: null, f: 'all' }); drawer('calendar'); },
-  calday: el => { Object.assign(S.cal, { y: +el.dataset.y, m: +el.dataset.m, sel: +el.dataset.d, view: 'day', ev: el.dataset.ev || null }); calRefresh(); },
-  calev: el => { S.cal.ev = el.dataset.id; calRefresh(); },
-  calall: () => { S.cal.sel = null; calRefresh(); },
-  gocal: el => { Object.assign(S.cal, { y: 2026, m: 11, view: 'day', sel: +el.dataset.d, ev: el.dataset.id || null }); calRefresh(); drawer('calendar'); },
-  gomonth: el => { Object.assign(S.cal, { y: +el.dataset.y, m: +el.dataset.m, view: 'month', sel: null }); if (stack.length && stack[stack.length - 1][0] === 'calendar') calRefresh(); else drawer('calendar'); },
-  calview: el => { const v = el.dataset.id; S.cal.view = v; if (v === 'day' && !S.cal.sel) S.cal.sel = S.cal.y === 2026 && S.cal.m === 11 ? 8 : 1; calRefresh(); },
-  calf: el => { S.cal.f = el.dataset.f; calRefresh(); },
-  mstep: el => { const k = +el.dataset.v, c = S.cal; if (c.view === 'day') { const d = new Date(c.y, c.m, (c.sel || 1) + k); Object.assign(c, { y: d.getFullYear(), m: d.getMonth(), sel: d.getDate(), ev: null }); } else if (c.view === 'year') c.y += k; else { let m = c.m + k, y = c.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } Object.assign(c, { m, y, sel: null }); } calRefresh(); },
-  caltoday: () => { Object.assign(S.cal, { y: 2026, m: 11, sel: 8, ev: null }); calRefresh(); },
-  agent: () => drawer('agent'),
-  agentSay: el => agentSay(el.dataset.q),
-  agentGo: el => { const g = el.dataset.id; if (g === 'checkin') { closeDrawer(); setTimeout(() => A.punch(), 300); } else drawer('form', g); },
-  day: el => {
-    const d = +el.dataset.d, c = S.cal;
-    c.sel = d; calRefresh();
-    const ev = monthEvents(c.y, c.m).filter(e => e.day === d);
-    if (ev.length === 1) drawer(ev[0].kind === 'hol' ? 'holiday' : 'event', ev[0].id);
-  },
-  team: el => { S.delOpen = !!el.dataset.open; drawer('team', { tab: el.dataset.id }); },
-  ttab: el => { S.delOpen = false; stack[stack.length - 1][1] = { tab: el.dataset.id }; redraw(); },
-  deleg: () => { S.delOpen = !S.delOpen; redraw(); },
-  contact: el => { const n = el.dataset.n || 'Danial Khan', p = el.dataset.p || '+966 55 214 7780'; toast(el.dataset.id === 'call' ? `Calling ${n} · ${p}` : `New message to ${n}`); },
-  trip: el => { S.tripCf = null; drawer('trip', el.dataset.id); },
-  tripCancel: el => { const id = el.dataset.id; if (S.tripCf !== id) { S.tripCf = id; redraw(); return; }
-    const t = tripV(S.trips.find(x => x.id === id)); S.trips = S.trips.filter(x => x.id !== id); S.tripCf = null; closeDrawer(); render(); toast(`Trip to ${t.legs.map(l => l[0]).join(' · ')} cancelled`); },
-  tripUpd: el => { const t = S.trips.find(x => x.id === el.dataset.id); S.tripCf = null; S.te = { id: t.id, sh: 0, add: false, L: t.legs.map((l, k) => ({ o: k, c: l[0], code: l[1], n: l[2] })) }; drawer('tripedit', t.id); },
-  teN: el => { const l = S.te.L[+el.dataset.k]; l.n = Math.max(1, Math.min(14, l.n + +el.dataset.v)); redraw(); },
-  teRm: el => { S.te.L.splice(+el.dataset.k, 1); redraw(); },
-  teAddT: () => { S.te.add = !S.te.add; redraw(); },
-  teAdd: el => { S.te.L.push({ o: null, c: el.dataset.c, code: el.dataset.code, n: 2 }); S.te.add = false; redraw(); },
-  teSave: () => { const e = S.te, t = S.trips.find(x => x.id === e.id); if (!teDiff(t, e).length || !e.L.length) return;
-    const S0 = new Date(t.st[0], t.st[1], t.st[2] + e.sh); t.st = [S0.getFullYear(), S0.getMonth(), S0.getDate()]; t.legs = e.L.map(l => [l.c, l.code, l.n]);
-    const v = tripV(t); S.te = null; closeDrawer(); render(); toast(`Trip updated · ${v.t} · ${v.d}`); },
-  editqa: () => { S.qaDraft = [...quickList()]; drawer('editqa'); },
-  qaTg: el => { const k = el.dataset.id, d = S.qaDraft; if (d.includes(k)) S.qaDraft = d.filter(x => x !== k); else if (d.length < 6) d.push(k); else toast('You can pick up to 6'); redraw(); },
-  qaReset: () => { S.qaDraft = [...D.quickOrder[S.persona === 'exec' ? 'exec' : 'default']]; redraw(); },
-  qaSave: () => { S.quick = S.qaDraft; persist(); closeDrawer(); render(); toast('Quick actions updated'); },
-  custTg: el => { const k = el.dataset.id; S.custDraft = S.custDraft || [...(S.hidden[S.persona] || [])]; S.custDraft = S.custDraft.includes(k) ? S.custDraft.filter(x => x !== k) : [...S.custDraft, k]; redraw(); },
-  custReset: () => { S.custDraft = []; redraw(); },
-  custSave: () => { S.hidden[S.persona] = S.custDraft || S.hidden[S.persona] || []; S.custDraft = null; persist(); closeDrawer(); render(); toast('Home updated'); },
-  insights: () => drawer('insights'),
-  content: () => { closeStory(); stack.length = 0; drawer('content'); },
-  contentItem: el => drawer('contentItem', +el.dataset.i),
-  cfilter: el => { S.cf = el.dataset.id; redraw(); },
-  delContent: el => { S.content.splice(+el.dataset.i, 1); closeDrawer(); render(); toast('Draft deleted'); },
-  compose: el => { const k = el.dataset.id; if (!C[k] || C[k].step === 4) C[k] = null; drawer('compose', k); },
-  cset: el => { const c = cst(el.dataset.kind); c[el.dataset.k] = el.dataset.k === 'day' ? +el.dataset.v : el.dataset.v; redraw(); },
-  ctg: el => { const c = cst(el.dataset.kind); c[el.dataset.k] = c[el.dataset.k] ? 0 : 1; redraw(); },
-  addopt: () => { C.poll.opts.push(''); redraw(); },
-  cstep: el => {
-    const k = el.dataset.kind, c = cst(k), v = +el.dataset.v;
-    if (v === 2 && c.step === 1) {
-      const need = k === 'story' ? c.title : k === 'recog' ? c.msg : k === 'poll' ? (c.q && c.opts.filter(Boolean).length >= 2) : (c.name && c.loc);
-      if (!need) { c.err = k === 'story' ? 'Add a headline to continue' : k === 'recog' ? 'Add a message to continue' : k === 'poll' ? 'Add a question and at least two options' : 'Add an event name and location'; redraw(); return $('#drawer .err')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-      c.err = null;
-    }
-    c.step = v;
-    if (v === 4) {
-      const t = k === 'story' ? c.title : k === 'recog' ? `${c.badge}: ${c.person}` : k === 'poll' ? c.q : c.name;
-      S.content.unshift({ st: c.when === 'Schedule' ? 'scheduled' : 'live', t, m: `${k === 'story' ? 'Story' : k === 'recog' ? 'Recognition' : k === 'poll' ? 'Poll' : 'Event'} · Published just now`, img: k === 'poll' ? null : k === 'recog' ? 'award' : c.cover });
-      render();
-    }
-    redraw();
-  },
-  cdraft: el => { const k = el.dataset.kind, c = cst(k); S.content.push({ st: 'draft', t: (c.title || c.q || c.name || c.msg || KT[k]), m: `${k === 'story' ? 'Story' : k === 'recog' ? 'Recognition' : k === 'poll' ? 'Poll' : 'Event'} · Edited just now` }); C[k] = null; closeDrawer(); render(); toast('Saved to drafts'); },
-  composeDone: el => { C[el.dataset.id] = null; closeDrawer(); },
-  persona: el => { S.persona = el.dataset.id; S.wl = null; S.openReq = null; history.replaceState(null, '', '#' + S.persona); persist(); closePop(); closeDrawer(); render(); scrollTo({ top: 0 }); toast(`Viewing as ${D.personaLabel[S.persona]}`); },
-  'persona-open': () => openPop('persona', $('.persona')),
-  person: el => { if (el.dataset.id === 'me') return; S.orgOpen = el.dataset.id === 'fq'; drawer('person', el.dataset.id); },
-  teamContact: () => drawer('teamContact'),
-  org: () => { S.orgOpen = !S.orgOpen; redraw(); },
-  copy: el => { navigator.clipboard?.writeText(el.dataset.v).catch(() => {}); toast('Copied ' + el.dataset.v); },
-  srecent: el => { S.q = el.dataset.q; $('#q').value = S.q; $('#sres').innerHTML = searchResults(); },
-  closepop: () => closePop(),
-  stab: el => { S.stab = el.dataset.id; refreshPop(); },
-  ntab: el => { S.ntab = el.dataset.id; refreshPop(); },
-  readall: () => { S.nt.forEach(x => x.read = true); updBadge(); refreshPop(); },
-  nclear: el => { const g = el.dataset.id, old = S.nt.slice(); S.nt = S.nt.filter(x => x.g !== g); updBadge(); refreshPop(); toast('Earlier notifications cleared', () => { S.nt = old; updBadge(); refreshPop(); }); },
-  nopen: el => { const x = S.nt.find(z => z.id === +el.dataset.id); x.read = true; S.ntOpen = x.id; updBadge(); refreshPop(); $('#pop').scrollTop = 0; },
-  nback: () => { S.ntOpen = null; refreshPop(); },
-  nunread: el => { S.nt.find(z => z.id === +el.dataset.id).read = false; S.ntOpen = null; updBadge(); refreshPop(); },
-  ndel: el => { const id = +el.dataset.id, at = S.nt.findIndex(z => z.id === id), x = S.nt[at]; S.nt.splice(at, 1); S.ntOpen = null; updBadge(); refreshPop(); toast('Notification deleted', () => { S.nt.splice(at, 0, x); updBadge(); refreshPop(); }); },
-  nreject: el => { const x = S.nt.find(z => z.id === +el.dataset.id); S.nt = S.nt.filter(z => z !== x); S.ntOpen = null; updBadge(); refreshPop(); toast(`Rejected · ${x.what.split(' ·')[0]} will be told`); },
-  napprove: el => { S.nt = S.nt.filter(z => z.id !== +el.dataset.id); S.ntOpen = null; updBadge(); refreshPop(); toast('Approved'); },
-  nview: () => { S.ntOpen = null; closePop(); drawer('requests', 'req'); },
-  setTg: el => { S.set[el.dataset.id] = S.set[el.dataset.id] ? 0 : 1; if (el.dataset.id === 'photo') setAvatar(); refreshPop(); },
-  lang: el => { S.set.lang = el.dataset.id; refreshPop(); if (el.dataset.id === 'ar') toast('Arabic layout is part of the mobile prototype'); },
-  dclose: () => closeDrawer(),
-  dback: () => { stack.pop(); const [k, a] = stack.pop(); drawer(k, a); },
-  dswap: el => { stack[stack.length - 1][1] = el.dataset.id; redraw(); },
-  chtab: el => { S.chTab = el.dataset.id; redraw(); },
-  toast: el => toast(el.dataset.msg),
-  sclose: () => closeStory(), snext: () => step(1), sprev: () => step(-1),
-  sjump: el => { SV.i = +el.dataset.i; SV.s = 0; renderStory(); },
-  slike: () => { const id = D.stories[SV.i].id; S.liked[id] = !S.liked[id]; S.likes[id] += S.liked[id] ? 1 : -1; renderStory(); },
-  sbm: () => { const id = D.stories[SV.i].id; S.bm[id] = !S.bm[id]; toast(S.bm[id] ? 'Saved to your bookmarks' : 'Removed from bookmarks'); renderStory(); },
-  ssound: () => { SV.muted = !SV.muted; const v = $('#story video'); if (v) { v.muted = SV.muted; if (!SV.muted) v.play().catch(() => {}); } const b = $('#story .vsound'); b.classList.toggle('on', !SV.muted); b.setAttribute('aria-label', SV.muted ? 'Unmute' : 'Mute'); b.innerHTML = SND(SV.muted); },
-  scta: () => { clearTimeout(SV.timer); storyCta(); },
-  react: el => { const id = D.stories[SV.i].id, k = el.dataset.r; setReact(id, el.classList.contains('rx-btn') && S.react[id] ? null : k); renderStory(); clearTimeout(SV.timer); },
-  rxlist: () => { clearTimeout(SV.timer); drawer('reactions', { id: D.stories[SV.i].id }); },
-  rxtab: el => { stack[stack.length - 1][1] = { ...stack[stack.length - 1][1], tab: el.dataset.v }; redraw(); },
-  rxremove: () => { const id = D.stories[SV.i].id, was = S.react[id]; setReact(id, null); renderStory(); redraw(); toast('Reaction removed', () => { setReact(id, was); renderStory(); if (stack.length) redraw(); }); },
-  ofhow: el => { OF.how = el.dataset.v; OF.ok = 0; redraw(); },
-  ofgo: () => { if (OF.ok) return closeDrawer(); OF.ok = 1; redraw(); },
-  qago: el => { closePop(); drawer('form', el.dataset.id); },
-  ofcopy: el => { try { navigator.clipboard.writeText(el.dataset.v); } catch (e) {} toast('Code copied'); },
-  ofrate: el => { OF.st[el.dataset.id] = +el.dataset.v; redraw(); toast('Thanks for your feedback'); }
+ later(k){ toast(t(`${NOT[k][0]}: not designed yet`,`${NOT[k][1]}: لم يُصمم بعد`)); }, demo(k){ toast(T(DEMO[k])); },
+ cardTo(i){ cardTo(+i); }, mo11(d){ S.finM = Math.min(PN-1,Math.max(0,S.finM+ +d)); $('#payM').textContent = payName(); $('#payF').innerHTML = figs(); document.querySelectorAll('.mo button').forEach((b,i)=>b.disabled = i?S.finM>=PN-1:S.finM<=0); }, svcFile(id){ svcV[id] = svcV[id]?'':'photo-1.jpg'; drawSheet(false); }, svcGo(k,i,j){ const g = SUP11[i], id = addReq(k==='home'?['Home loan support','دعم القرض السكني']:k==='gen'&&g?(g[2][j]||g)[1]:SVC[k][0]); svcV = {}; closeSheet(); toast(t(`Request ${id} submitted`,`تم إرسال الطلب ${id}`)); }, payYear(d){ barsTo(Math.round(barX)+12*d); }, paySel(){ barsTo(S.finM-3); }, payMonth(i){ S.finM = +i; document.querySelectorAll('.pbars button').forEach((b,j)=>b.setAttribute('aria-pressed',j===S.finM)); $('#payM').textContent = payName(); $('#payF').innerHTML = figs(); },
+ eye(k){ const f = k==='fin'; if(f) S.finHide = !S.finHide; else S.perfHide = !S.perfHide; const b = hit; if(f){ $('#finc').innerHTML = v11()?finCard11():finCard(); payPos(S.finTab||0,false); barsInit(); } else $('#perfc').innerHTML = v11()?perf11():perf(); b.outerHTML = eyeBtn(k,f?S.finHide:S.perfHide); $(`[data-a="eye:${k}"]`).focus({preventScroll:true}); },
+ payTab(i){ payGo(+i); }, payOpen(){ openPage('fin'); }, fin(i){ S.finTab = +i; openPage('fin'); }, acc(i){ profGo(+i); }, mate(i){ mate = +i; openPage('mate'); },
+ docF(i){ docF = +i; stripSet($('[data-tabs=docs]'),docF,!calmNow()); $('#dr').innerHTML = docRows($('#dq').value.trim().toLowerCase()); },
+ bookmark(i){ bm[i] = !bm[i]; hit.classList.toggle('on',bm[i]); hit.setAttribute('aria-pressed',!!bm[i]); toast(bm[i]?t('Saved','تم الحفظ'):t('Removed from saved','أُزيل من المحفوظات')); },
+ touch(i){ touchTo = +i; drawSheet(false); }, touchGo(){ closeSheet(); toast(t('Message request sent (demo)','تم إرسال الطلب (تجريبي)')); }, askCard(){ const id = addReq(['Business card request','طلب بطاقة عمل']); closeSheet(); toast(t(`Request ${id} submitted`,`تم إرسال الطلب ${id}`)); },
+ ackSend(){ if(sheet?.[0]==='policy'&&+sheet[1]===3){ S.pol3 = true; if(v11()&&S.nav==='my') setTimeout(()=>draw(),0); } closeSheet(); toast(t('Policy acknowledged (demo)','تم الإقرار بالسياسة (تجريبي)')); },
+ close: closeSheet, closeLayer, closeDialog(){ dialog=null; drawDialog(); if(askFrom?.isConnected) askFrom.focus({preventScroll:true}); askFrom=null; },
+ calYear(){ Object.assign(S,{calView:'year',calM:EV24.at(-5).m,day:EV24.at(-5).d}); openPage('cal'); }, highlights(){ chTab=1; chI=0; openPage('high'); }, nav(n){ if(v11()){ if(navMini&&n===S.nav&&layer!=='ai') return navSet(false); if(layer) closeLayer(); navSet(false); navY = navT = 0; } chTab=chI=0; S.nav=n; draw(false); panel(); }, menu: openMenu, page: openPage, ask(i){ reply(T(QS[i])); },
+ sheet(...a){ chips={}; if(layer==='menu') closeLayer(); if(a[0]==='notes') filt='all'; if(a[0]==='custom') draft={team:S.team,studio:S.studio,events:S.events}; const same = sheet&&sheet[0]===a[0]; sheet=a; drawSheet(!same); },
+ story(i,k=0){ openStory(+i,+k,hit); }, recap(){ openRecap(); }, step(d){ stepStory(+d); }, svClose(){ closeStory(); }, cta(){ storyCta(); },
+ like(){ const m = S.react[sv.i]; m==null ? pick(0) : (delete S.react[sv.i], drawBar()); }, react(j){ pick(+j); },
+ reach(k){ toast(k==='call'?t('Calling Danial Khan (demo)','جارٍ الاتصال بدانيال خان (تجريبي)'):t('Opening a chat with Danial Khan (demo)','فتح محادثة مع دانيال خان (تجريبي)')); },
+ tmFold(){ S.tmo=!S.tmo; S.tmHint=false; const e=$('.tm2'); e.classList.remove('hint'); e.classList.toggle('open',S.tmo); e.querySelector('.tm2-i').setAttribute('aria-expanded',S.tmo); e.querySelector('.tm2-c').inert=S.tmo; e.querySelector('.tm2-o').inert=!S.tmo; },
+ save(){ const k = sv.i+'-'+sv.k; S.saved[k] = !S.saved[k]; drawBar(); toast(S.saved[k]?t('Saved','تم الحفظ'):t('Removed from saved','أُزيلت من المحفوظات')); },
+ code(i){ if(S.codes[i]){ try{ navigator.clipboard.writeText(OFFERS[i].c).catch(()=>{}); }catch(e){} return toast(t('Code copied','تم نسخ الرمز')); } S.codes[i]=1; drawSheet(false); $('.sheet-body').scrollTop = 999; },
+ prof(){ sv.prof = true; chTab = 0; chI = v26()?sv.i:0; $('#layer').insertAdjacentHTML('beforeend',channels(true)); chrome(); }, profClose(){ sv.prof = false; const p = $('#layer .chp'); leave(p,'translateY(100%)'); chrome(); },
+ chTab(i){ chTab = +i; reChan(); }, follow(){ if(v26()&&chI) (S.mutes ||= {})[chI] = !chMuted(); else S.muted = !S.muted; reChan(); toast(chMuted()?t('Channel alerts off','أُوقفت تنبيهات القناة'):t('Channel alerts on','فُعّلت تنبيهات القناة')); },
+ past(i){ openPast(+i,hit); }, pastClose(){ closePast(); },
+ tab(k){ if(layer==='list'){ S.tab=k; redrawLayer(); draw(); toKind(k,false); } else toKind(k); },
+ item(k,id){ if(!layer){ const i = [...$('#cards').children].findIndex(c=>c.dataset.a===`item:${k}:${id}`); if(i>=0) toCard(i,k); } sheet=['item',k,id]; drawSheet(); }, approve(id){ if(!W().tasks.find(c=>c.id===id).ask) return decide(id,'done'); askFrom=hit; dialog=['approve',id]; drawDialog(); }, reject(id){ askFrom=hit; dialog=['reject',id]; drawDialog(); }, approveGo(id){ dialog=null; drawDialog(); decide(id,'done'); }, rejectGo(id){ dialog=null; drawDialog(); decide(id,'rej'); },
+ cal(){ Object.assign(S,{calView:'day',calM:TODAY.m,day:TODAY.d}); openPage('cal'); }, calView(v){ S.calView=v; reCal(); }, day(m,d){ S.calM=+m; S.day=+d; reCal(); },
+ calMonth(m){ S.calView='month'; toMonth(+m); reCal(); }, calToday(){ Object.assign(S,{calM:TODAY.m,day:TODAY.d}); reCal(); },
+ calMove(d){ d=+d; if(S.calView==='day'){ const x = new Date(2026,S.calM,S.day+7*d), m = (x.getFullYear()-2026)*12+x.getMonth(); if(m<0||m>23) return; S.calM=m; S.day=x.getDate(); } else toMonth(Math.max(0,Math.min(23,S.calM+(S.calView==='year'?12:1)*d))); reCal(d); },
+ event(i){ sheet=['event',+i]; drawSheet(); },
+ viewCal(i){ const e=EVENTS[i]; closeSheet(); if(layer&&layer!=='cal') closeLayer(); Object.assign(S,{nav:'home',calView:'day',calM:e.m,day:e.d}); if(layer==='cal') return reCal(); draw(); openPage('cal'); },
+ filt(f){ filt=f; drawSheet(false); }, readAll(){ D.notes.forEach(n=>n.un=false); if(S.notif==='many'){ S.notif='few'; panel(); } drawSheet(false); draw(); },
+ note(i){ const n=D.notes[i]; n.un=false; draw(); if(n.k==='news'){ closeSheet(); openStory(0); } else if(n.k==='task'){ const c=W().tasks[0]; if(c.st) A.close(); else { sheet=['item','tasks',c.id]; drawSheet(); } } else A.myreqs(); },
+ myreqs(){ closeSheet(); S.tab='reqs'; if(S.wl!=='reqs') S.wl='both'; panel(); draw(); openPage('list'); S.tab='reqs'; redrawLayer(); },
+ lang(l){ S.lang=l; all(true); }, cuFlip(k){ draft[k]=!draft[k]; drawSheet(false); }, cuReset(){ draft={team:true,studio:true,events:true}; drawSheet(false); },
+ cuSave(){ Object.assign(S,draft); closeSheet(); draw(); toast(t('Home updated','تم تحديث الرئيسية')); },
+ pref(k){ S[k]=!S[k]; panel(); drawSheet(false); $(`[data-a="pref:${k}"]`).focus({preventScroll:true}); if(k==='located'&&!S.located) toast(t('Location must be on to check in and out.','يجب تفعيل الموقع لتسجيل الدخول والخروج.')); },
+ theme(k){ S.dark = k!=='light'; if(S.dark) S.shade = k; panel(); chrome(); if(sheet) drawSheet(false); $('#sheet [aria-checked=true][data-a^="theme"]')?.focus({preventScroll:true}); }, dark(){ A.theme(S.dark?'light':S.shade); },
+ logout(){ clearTimeout(outT); if(sheet[1]==='out'){ closeSheet(); return toast(t('Signed out (demo)','تم تسجيل الخروج (تجريبي)')); } sheet=['profile','out']; drawSheet(false); outT=setTimeout(()=>{ if(sheet&&sheet[0]==='profile'){ sheet=['profile']; drawSheet(false); } },4000); },
+ chip(i,j){ chips[i]=+j; document.querySelectorAll(`[data-a^="chip:${i}:"]`).forEach((b,k)=>b.setAttribute('aria-pressed',k==j)); },
+ submit(k){ const n = k==='letter'||k==='leave'?FORMS[k].f[0][2][chips[0]||0]:FORMS[k].n, id = addReq(n); closeSheet(); if(layer) closeLayer(); S.nav='home'; panel(); draw(); toKind('reqs',false); $('#cards').scrollIntoView({block:'center',behavior:glide()}); toast(t(`Request ${id} submitted`,`تم إرسال الطلب ${id}`)); },
+ publish(k){ const v=$('#ct').value.trim(); D.cont.unshift({img:'academy',n:v,d:[COMMS[k].n[0]+' · now',COMMS[k].n[1]+' · الآن'],p:['Live','منشور'],c:'h'}); closeSheet(); draw(); toast(t('Published','تم النشر')); },
+ retryWl(){ S.wl='load'; panel(); draw(); setTimeout(()=>{ if(S.wl==='load'){ S.wl='both'; panel(); draw(); } },1300); },
+ retryAtt(){ S.located=true; checkIn(); }, loc(ok){ dialog=null; drawDialog(); if(+ok){ S.located=true; checkIn(); } else toast(t('Check-in needs your location. Nothing was recorded.','يحتاج تسجيل الدخول إلى موقعك. لم يُسجَّل شيء.')); },
+ out(){ dialog=null; drawDialog(); checkOut(); }
 };
-/* ---------- pages ---------- */
-const go = pg => { if (pg !== S.page) S.prev = S.page; S.page = pg; if (pg !== 'worklist') S.wmode = null; closePop(); closeDrawer(); if ($('#story').classList.contains('on')) closeStory(); render(); scrollTo({ top: 0 }); };
-const REC = (() => {
-  const out = [], d = new Date(2026, 11, 8);
-  while (out.length < 30) {
-    if (d.getDay() !== 5 && d.getDay() !== 6) {
-      const k = out.length, kind = k === 0 ? 'today' : [3, 14, 22].includes(k) ? 'remote' : [8, 9, 10].includes(k) ? 'leave' : k === 5 ? 'miss' : [2, 11, 19].includes(k) ? 'late' : 'ok';
-      const m = (k * 7) % 12, i = kind === 'late' ? 8 * 60 + 18 + m : 7 * 60 + 48 + m, o = i + 8 * 60 + ((k * 13) % 40);
-      out.push({ d: new Date(d), kind, i: kind === 'leave' ? null : i, o: kind === 'leave' || kind === 'miss' || kind === 'today' ? null : o });
-    }
-    d.setDate(d.getDate() - 1);
-  }
-  return out;
-})();
-const RK = { ok: ['On time', 'done'], late: ['Late', 'progress'], remote: ['Remote', 'info'], leave: ['Annual leave', 'auto'], miss: ['Missing check-out', 'rej'], today: ['Today', 'info'] };
-const recRow = r => { const [l, c] = RK[r.kind], h = r.i != null && r.o != null ? r.o - r.i : null;
-  return `<tr><td><b>${r.d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b></td><td>${r.i != null ? hm(r.i) : '—'}</td><td>${r.o != null ? hm(r.o) : '—'}</td><td>${h != null ? `${Math.floor(h / 60)}h ${String(h % 60).padStart(2, '0')}m` : '—'}</td><td><span class="st ${c}">${l}</span></td><td class="r">${r.kind === 'miss' || r.kind === 'late' ? `<button class="lnk" data-act="form" data-id="adjust">Fix</button>` : ''}</td></tr>`; };
-const recTable = rows => `<div class="tbl-w"><table class="tbl"><thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Worked</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(recRow).join('')}</tbody></table></div>`;
-const TMT = [['overview', 'Overview', 'home'], ['records', 'Attendance records', 'clock'], ['leave', 'Leave', 'sun'], ['remote', 'Remote work', 'laptop'], ['overtime', 'Overtime', 'chart'], ['services', 'Services', 'list']];
-function timePage() {
-  const a = S.att, n = nowMin(), A0 = D.attendance, L = D.leaveBal, tab = S.tmTab || 'overview';
-  const w = a.st === 'out' ? 0 : (a.st === 'in' ? n : a.outAt) - a.inAt;
-  const issues = REC.filter(r => r.kind === 'miss' || r.kind === 'late').length;
-  const kpi = `<div class="kpis">${[['Worked today', a.st === 'out' ? '—' : `${Math.floor(w / 60)}h ${String(w % 60).padStart(2, '0')}m`, a.st === 'out' ? 'Not checked in' : a.st === 'in' ? 'Working now' : 'Checked out'], ['This week', A0.week, `of ${A0.weekOf}`], ['Leave balance', L.left, `of ${L.of} days`], ['Remote days left', A0.remote, `of ${A0.remoteOf} this month`]].map(([l, v, s0]) => `<div class="kpi"><small>${l}</small><b>${v}</b><span>${s0}</span></div>`).join('')}</div>`;
-  let main = '';
-  if (tab === 'overview') main = `${kpi}
-    <div class="tm-2">
-      <section class="card"><div class="ch"><h2>Today</h2>${S.persona === 'exec' ? '' : `<button class="btn-s" data-act="punch" ${a.st === 'done' ? 'disabled' : ''}>${a.st === 'out' ? 'Check in' : a.st === 'in' ? 'Check out' : 'Done for today'}</button>`}</div>
-        <div class="tmp-bar"><i style="width:${a.st === 'out' ? 0 : Math.min(100, w / 480 * 100)}%"></i></div><div class="tmp-ax"><span>08:00</span><span>16:00</span></div>
-        <div class="k3"><div><small>Check-in</small><b>${a.inAt ? hm(a.inAt) : '—'}</b></div><div><small>Check-out</small><b>${a.outAt ? hm(a.outAt) : '—'}</b></div><div><small>Remaining</small><b>${a.st === 'out' ? '—' : hm(Math.max(0, 480 - w))}</b></div></div></section>
-      <section class="card"><div class="ch"><h2>This week</h2><span class="ch-m">${A0.week} of ${A0.weekOf}</span></div>
-        <div class="wk">${D.week.map(([d, h]) => `<div class="${d === 'Tue' ? 'td' : ''}"><i><em style="height:${h / 9 * 100}%"></em></i>${d}</div>`).join('')}</div></section>
-    </div>
-    <section class="card"><div class="ch"><h2>Recent records</h2>${issues ? `<span class="st progress">${issues} to fix</span>` : ''}<button class="lnk ml" data-act="tmtab" data-id="records">All records ${ic('chevR')}</button></div>${recTable(REC.slice(0, 5))}</section>`;
-  else if (tab === 'records') { const mo = S.tmMo || 11, rows = REC.filter(r => r.d.getMonth() === mo);
-    main = `<section class="card"><div class="ch"><h2>Attendance records</h2><div class="wlseg sm">${[[11, 'December'], [10, 'November']].map(([m, l]) => `<button class="${mo === m ? 'on' : ''}" data-act="tmmo" data-id="${m}">${l}<em>${REC.filter(r => r.d.getMonth() === m).length}</em></button>`).join('')}</div></div>
-      <div class="rec-sum">${Object.entries(RK).filter(([k]) => k !== 'today').map(([k, [l, c]]) => `<span><span class="st ${c}">${l}</span> ${rows.filter(r => r.kind === k).length}</span>`).join('')}</div>
-      ${recTable(rows.slice(0, S.more['rec' + mo] ? 99 : 10))}${rows.length > 10 ? `<button class="sx-more" data-act="more" data-id="rec${mo}">${S.more['rec' + mo] ? 'Show less' : `Show all ${rows.length} days`}</button>` : ''}</section>`; }
-  else if (tab === 'leave') main = `<section class="card"><div class="ch"><h2>Leave balances</h2><button class="btn-s" data-act="form" data-id="leave">${ic('plus')} Book leave</button></div>
-      <div class="tbl-w"><table class="tbl"><thead><tr><th>Type</th><th>Entitled</th><th>Taken</th><th>Booked</th><th>Left</th></tr></thead><tbody>${[['Annual leave', L.of, L.taken, 3, L.left], ['Sick leave', 30, 2, 0, 28], ['Emergency leave', 5, 1, 0, 4], ['Overtime days', '—', '—', 0, L.ot], ['Hajj leave', 15, 0, 0, 15]].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><b>${r[4]}</b></td></tr>`).join('')}</tbody></table></div></section>
-    <section class="card"><div class="ch"><h2>Leave requests</h2></div><div class="tl-list">${[['Annual leave · 3 days', '22–24 Dec 2026', 'progress', 'Ongoing'], ['Annual leave · 2 days', '23–24 Nov 2026', 'done', 'Completed'], ['Sick leave · 1 day', '2 Oct 2026', 'done', 'Completed'], ['Annual leave · 5 days', '10–14 Aug 2026', 'done', 'Completed'], ['Emergency leave · 1 day', '19 Jun 2026', 'done', 'Completed']].map(([t, d, c, l]) => `<div class="tl-r"><span class="grow"><b>${t}</b><small>${d}</small></span><span class="st ${c}">${l}</span></div>`).join('')}</div></section>`;
-  else if (tab === 'remote') main = `<section class="card"><div class="ch"><h2>Remote work</h2><button class="btn-s" data-act="form" data-id="remote">${ic('plus')} Request a day</button></div>
-      <div class="rm-al"><b>${A0.remoteOf - A0.remote} of ${A0.remoteOf}</b><span>days used in December</span></div><div class="tmp-bar"><i style="width:${(A0.remoteOf - A0.remote) / A0.remoteOf * 100}%"></i></div>
-      <div class="sub-h" style="margin-top:20px"><h3>Days worked remotely</h3></div><div class="tl-list">${REC.filter(r => r.kind === 'remote').map(r => `<div class="tl-r"><span class="grow"><b>${r.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</b><small>${hm(r.i)} – ${hm(r.o)}</small></span><span class="st done">Approved</span></div>`).join('')}</div></section>`;
-  else if (tab === 'overtime') main = `<section class="card"><div class="ch"><h2>Overtime</h2><button class="btn-s" data-act="form" data-id="overtime">${ic('plus')} Request overtime</button></div>
-      <div class="kpis k3c">${[['This month', '6h', 'approved'], ['Waiting', '0h', 'for approval'], ['Overtime days', L.ot, 'to use as leave']].map(([l, v, s0]) => `<div class="kpi"><small>${l}</small><b>${v}</b><span>${s0}</span></div>`).join('')}</div>
-      <div class="tl-list">${[['Release weekend support', '5–6 Dec · 6 hours', 'done', 'Approved'], ['Release support', '28 Nov · 4 hours', 'rej', 'Rejected'], ['Data migration', '14 Nov · 3 hours', 'done', 'Approved']].map(([t, d, c, l]) => `<div class="tl-r"><span class="grow"><b>${t}</b><small>${d}</small></span><span class="st ${c}">${l}</span></div>`).join('')}</div></section>`;
-  else main = `<section class="card"><div class="ch"><h2>Services</h2></div><div class="tmp-sg">${D.services.map(([g, items]) => `<div><h3>${g.charAt(0) + g.slice(1).toLowerCase()}</h3><div class="svc">${items.map(x => `<button data-act="svc" data-id="${esc(x)}">${esc(x)}${ic('chevR')}</button>`).join('')}</div></div>`).join('')}</div></section>`;
-  return `<div class="wrap tmp2">
-    <nav class="card tm-nav" aria-label="Time management sections">${TMT.map(([k, l, i]) => `<button class="${tab === k ? 'on' : ''}" data-act="tmtab" data-id="${k}" aria-current="${tab === k ? 'page' : 'false'}">${ic(i)}<span>${l}</span>${k === 'records' && issues ? `<em>${issues}</em>` : ''}</button>`).join('')}</nav>
-    <div class="tm-main">${main}</div>
-  </div>`;
-}
-const AI_RECENT = [['Leave balance for December', 'Today', 'How much leave do I have?'], ['Salary certificate for Al Rajhi Bank', 'Yesterday', 'I need a salary certificate'], ['Free meeting rooms on Thursday', '5 Dec', 'Find a free room'], ['Approvals waiting for me', '3 Dec', 'Do I have approvals waiting?'], ['Checking in from home', '28 Nov', 'Check me in']];
-function aiPage() {
-  const welcome = S.chat.length < 2 && !S.typing, ACT = { leave: 'Book overtime leave', checkin: 'Check me in', letter: 'Request letter', room: 'Book a room' };
-  return `<div class="wrap aip">
-    <aside class="card aip-l" aria-label="Recent chats"><button class="btn" data-act="ainew">${ic('plus')} New chat</button><h3>Recent chats</h3>
-      <div class="aip-rec">${AI_RECENT.map(([t, d], k) => `<button class="${S.aiCur === k ? 'on' : ''}" data-act="airec" data-i="${k}">${ic('chat')}<span><b>${esc(t)}</b><small>${d}</small></span></button>`).join('')}</div></aside>
-    <section class="card aip-r"><div class="aip-chat" id="aiChat">${welcome ? `<div class="m-wel"><img src="${IMG('agent')}" alt=""><h2>What’s happening today?</h2><p>I’m MusaedAi, your virtual colleague. I can help with HR policy questions, show your personal information and submit service requests.</p>
-        <div class="m-cards">${['How much leave do I have?', 'Check me in', 'I need a salary certificate', 'Find a free room'].map(q => `<button class="m-card" data-act="agentSay" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`
-      : `<div id="chat">${S.chat.map(([w, t, g]) => `<div class="bub ${w}">${esc(t)}${g ? `<button class="bub-act" data-act="agentGo" data-id="${g}">${ACT[g]} ${ic('arrowR')}</button>` : ''}</div>`).join('')}${S.typing ? '<div class="bub them typing"><i></i><i></i><i></i></div>' : ''}</div>`}</div>
-      <div class="m-foot"><form class="ask" id="askf"><input class="fld" id="askq" placeholder="Ask me anything…" aria-label="Message MusaedAi" autocomplete="off"><button class="btn m-send">Send</button></form><p class="m-disc">MusaedAi can make mistakes. Check important details with HR.</p></div></section>
-  </div>`;
-}
-const aiRefresh = () => {
-  if (S.page === 'ai') { render(); const c = $('#aiChat'); if (c) c.scrollTop = c.scrollHeight; $('#askq')?.focus({ preventScroll: true }); }
-  else if (stack.length && stack[stack.length - 1][0] === 'agent') { redraw(); const db = $('#drawer .db'); if (db) db.scrollTop = db.scrollHeight; }
+/* Land on a day that has something: today, then the first event, then the 1st */
+const toMonth = m => { S.calM = m; S.day = m===TODAY.m ? TODAY.d : evOn(m)[0]?.d||1; };
+function reCal(d=0){ redrawLayer(); if(d) $('#layer .cal').style.setProperty('--from',(d>0)===(S.lang==='en')?'24px':'-24px'); $('#layer .cal').classList.add('swap'); }
+const P = {
+ ver:v=>{ if(OFFICIAL&&+v<25){ location.href = `v24/index.html?v=${v}&lang=${S.lang}`; return; } S.ver=v; loadEvents(); Object.assign(S,{nav:'home',card:0,tab:'tasks',calView:'day',calM:TODAY.m,day:TODAY.d}); clear(); all(false); },
+ tod:v=>{ S.tod=v; stampIn(); S.nav='home'; clear(); all(false); }, rlife:v=>{ S.rlife=v; D.recap={}; S.nav='home'; clear(); all(false); }, rp:v=>{ S.rp=v; D.recap={}; S.nav='home'; clear(); all(false); }, rgen:v=>{ S.rgen=v; D.recap={}; S.nav='home'; clear(); all(false); },
+ wel:v=>{ S.wel=v; clear(); S.nav='home'; panel(); appSave(); launch(); }, lang:v=>A.lang(v), role:v=>{ S.role=v; S.tab='tasks'; S.card=0; S.nav='home'; clear(); all(false); }, att:v=>{ setAtt(v); S.nav='home'; if(S.role==='lead') S.role='emp'; clear(); all(false); },
+ wl:v=>{ S.wl=v; S.card=0; S.tab='tasks'; S.nav='home'; clear(); all(); toCard(0,kinds()[0]||'tasks',false); $('.secs .st')?.closest('section').scrollIntoView({block:'center',behavior:glide()}); }, evv:v=>{ S.evv=v; S.nav='home'; S.events=true; S.noev=false; clear(); all(); $('.evsec')?.scrollIntoView({block:'center',behavior:glide()}); }, rad:v=>{ S.rad=v; panel(); chrome(); }, tmv:v=>{ S.tmv=v; S.tmo=false; S.tmHint=true; S.nav='home'; if(S.role==='lead') S.role='emp'; clear(); all(); $('#view').scrollTop=0; }, notif:v=>{ S.notif=v; if(v!=='none') D.notes.forEach(n=>n.un=true); all(); },
+ theme:v=>A.theme(v),
+ flip:k=>{
+  if(k==='rtl') return A.lang(S.lang==='ar'?'en':'ar');
+  if(k==='load') return P.wl(S.wl==='load'?'both':'load');
+  if(k==='noev'){ S.noev=!S.noev; S.nav='home'; clear(); all(); if(S.noev) $('.none')?.closest('section').scrollIntoView({block:'center',behavior:glide()}); return; }
+  if(k==='fail'){ S.failNext=!S.failNext; if(S.failNext&&S.att!=='ready') return P.att('ready'); }
+  if(k==='calm') S.calm=!S.calm;
+  if(k==='dark') return A.dark();
+  panel();
+ },
+ go:v=>{ clear(); S.nav='home'; if(v==='launch') return launch(); if(v==='benefits') return openStory(1); if(v==='custom'){ draw(); return A.sheet('custom'); }
+  if(v==='hold'){ P.att('ready'); return toast(t('Press and hold the coral square','اضغط مطولًا على المربع المرجاني')); }
+  if(v==='swipe'){ if(S.wl!=='both'){ S.wl='both'; panel(); } draw(); $('.secs .st')?.closest('section').scrollIntoView({block:'center',behavior:glide()}); setTimeout(()=>toKind('reqs'),600); return; }
+  if(v==='story') openStory(0); else if(v==='time') openPage('time'); else if(v==='menu'){ draw(); openMenu(); } else { S.events=true; if(S.noev){ S.noev=false; panel(); } draw(); A.cal(); } },
+ tab:v=>{ clear(); if(S.ver==='23') P.ver('27'); S.nav=v; panel(); draw(false); },
+ reset:()=>{ const l=S.lang, v=S.ver; clear(); boot({S:{ver:v}}); S.lang=l; all(false); toast(t('Demo reset','تمت إعادة الضبط')); }
 };
-function aboutPage() {
-  return `<div class="wrap"><section class="card ab-empty"><div class="ins"><div class="ring">${ic('info')}</div><h3>About us is on its way</h3><p class="muted">This page will introduce Jusur, our leadership and how the company is organised.</p><button class="btn sec" data-act="home">Back to home</button></div></section></div>`;
+const glide = () => S.calm || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth';
+/* Opening moment: the logo on purple, then the home sections rise in turn */
+let lt = 0, wf = 0, wrun = 0;
+/* Version 26: the bridge welcome in welcome.js. A tap skips to Home */
+function welcome(){
+ draw(false); const e = $('#launch'), sc = $('#screen'), W = sc.clientWidth, H = sc.clientHeight, k = Math.min(3,(devicePixelRatio||1)*Math.max(1,scale)), WL = {2:WELCOME2,3:WELCOME3,4:WELCOME4,5:WELCOME5,6:WELCOME6}[S.wel]||WELCOME, {T:Q} = WL; clearTimeout(lt); cancelAnimationFrame(wf); sc.classList.remove('enter','land');
+ e.className = 'launch on wc'; e.innerHTML = `<canvas width="${Math.round(W*k)}" height="${Math.round(H*k)}"></canvas>`; const c = e.firstChild.getContext('2d'); c.scale(k,k);
+ const o = {rtl:S.lang==='ar',hi:t('Welcome back, Faisal','مرحبًا بعودتك، فيصل'),to:null}; let t0 = 0, home = false; const run = ++wrun;
+ const enter = () => { home = true; const b = $('#bar .hi'), r = b&&(S.att==='ready'||S.att==='failed')&&b.getBoundingClientRect(), a = sc.getBoundingClientRect(); if(r) o.to = {x:(r.left-a.left)/scale,y:(r.top-a.top)/scale,s:r.width/scale,r:8}; sc.classList.add('enter'); if(r) sc.classList.add('land'); };
+ const end = () => { cancelAnimationFrame(wf); e.onpointerdown = null; e.className = 'launch'; e.textContent = ''; sc.classList.remove('land'); lt = setTimeout(()=>sc.classList.remove('enter'),700); };
+ const tick = n => { t0 ||= n; const x = (n-t0)/1000; if(x>=Q.go&&!home) enter(); if(x>=Q.end) return end(); WL.draw(c,W,H,x,o); wf = requestAnimationFrame(tick); };
+ e.onpointerdown = () => { if(!home&&t0) t0 = performance.now()-Q.go*1000; };
+ WL.draw(c,W,H,0,o); Promise.resolve(document.fonts?.load('400 24px "STC Forward"')).catch(()=>{}).then(()=>{ if(run===wrun&&e.classList.contains('wc')) wf = requestAnimationFrame(tick); });
 }
-function aboutPageOld() {
-  const lead = [D.orgChain[0], D.orgChain[1], D.orgChainHr[1]];
-  return `<div class="wrap abp">
-    <section class="card abp-hero"><div><h2>Building bridges across the Kingdom</h2><p>Jusur connects people, businesses and communities with digital services that just work. This is where our people find the news, tools and services they use every day.</p></div><img src="${IMG('city')}" alt=""></section>
-    <div class="abp-3">${[['Our purpose', 'sparkle', 'Enable a connected, digital life for everyone in Saudi Arabia.'], ['Our values', 'heart', 'Customer first, one team, own it and keep learning.'], ['Our people', 'users', 'Colleagues in every region, working as one team.']].map(([t, i, d]) => `<section class="card"><span class="wr-ic lg">${ic(i)}</span><h3>${t}</h3><p>${d}</p></section>`).join('')}</div>
-    <section class="card"><div class="ch"><h2>Leadership</h2></div><div class="abp-lead">${lead.map(([i, n, r, , img]) => `<div>${av({ ini: i, img }, 'xl')}<b>${esc(n)}</b><small>${esc(r)}</small></div>`).join('')}</div></section>
-  </div>`;
+function launch(){
+ if(v26()&&!calmNow()) return welcome();
+ draw(false); const e = $('#launch'); clearTimeout(lt); e.innerHTML = LOGO+(calmNow()?`<p class="wel"><span>${t('Welcome back','مرحبًا بعودتك')}</span></p>`:'<p class="wel"><span class="w1" lang="ar" dir="rtl">مرحبًا بعودتك</span><span class="w2" lang="en" dir="ltr">Welcome back</span></p>'); e.className = 'launch'; $('#screen').classList.remove('enter'); void e.offsetWidth; e.classList.add('on');
+ lt = setTimeout(()=>{ e.classList.add('out'); $('#screen').classList.add('enter'); lt = setTimeout(()=>{ e.className='launch'; $('#screen').classList.remove('enter'); },1100); }, calmNow()?900:2350);
 }
+function clear(){ rcEnd(); clearTimeout(burstT); burstT=0; $('#burst').textContent=''; dialog=null; drawDialog(); if(sheet) closeSheet(); if(layer) closeLayer(); }
 
-/* ---------- prototype controls: view as, worklist data, team today ---------- */
-const MANY = {
-  req: [['Annual leave · 5 days', '28 Dec – 1 Jan', 'Today', 'progress', 'Ongoing'], ['Remote work · 2 days', '14–15 Dec', 'Yesterday', 'progress', 'Ongoing'], ['Experience letter', 'To the Ministry of Labour', '6 Dec', 'done', 'Completed'], ['Attendance adjustment', 'Thu 3 Dec · missed check-in', '4 Dec', 'done', 'Completed'], ['Business trip · Jeddah', '3–4 Feb 2027', '3 Dec', 'progress', 'Ongoing'], ['Overtime · 3 hours', '1 Dec · release support', '2 Dec', 'done', 'Completed'], ['Employment letter', 'To Saudi German Hospital', '29 Nov', 'done', 'Completed'], ['Business card', 'Reprint · new title', '27 Nov', 'rej', 'Rejected'], ['Remote work · 1 day', '24 Nov', '23 Nov', 'done', 'Completed'], ['Annual leave · 1 day', '17 Nov', '15 Nov', 'done', 'Completed']]
-    .map(([t, s, d, st, lab], k) => ({ id: 'm' + k, t, s, d, st, lab, tl: st === 'progress' ? [['Submitted', 'done', d], ['Manager approval', 'now', 'In progress'], ['Completed', '', 'Next']] : st === 'rej' ? [['Submitted', 'done', d], ['Rejected by HR', 'rej', '']] : [['Submitted', 'done', d], ['Approved', 'done', ''], ['Completed', 'done', '']] })),
-  tasks: [['Annual leave · 2 days', '29–30 Dec · balance 9 d', 'Hessa Al-Dosari', 'HD', 'Today'], ['Remote work · Monday', '2 of 8 days used', 'Fahad Al-Harbi', 'FH', 'Today'], ['Business trip · Bahrain', '12–14 Jan · partner visit', 'Reem Al-Mutairi', 'RM', 'Yesterday'], ['Overtime · 8 hours', 'Data migration, 4–5 Dec', 'Abdullah Al-Qahtani', 'AQ', 'Yesterday'], ['Attendance adjustment', 'Wed 2 Dec · missed check-in', 'Nawaf Al-Johani', 'NJ', '2 days ago'], ['Annual leave · 4 days', '4–7 Jan · balance 16 d', 'Sara Al-Otaibi', 'SA', '2 days ago'], ['Remote work · Thursday', '5 of 8 days used', 'Danial Khan', 'DK', '3 days ago'], ['Business trip · Cairo', '20–23 Jan · conference', 'Lina Al-Saud', 'LS', '4 days ago']]
-    .map(([t, s0, who, ini, ago], k) => ({ id: 'mt' + k, t, s: s0, who, ini, ago }))
-};
-function applyWl() {
-  const k = S.wlData, cp = a => a.map(x => ({ ...x }));
-  S.requests = k === 'none' ? [] : k === 'many' ? cp([...D.requests, ...MANY.req]) : cp(D.requests);
-  S.tasks = k === 'none' ? [] : k === 'many' ? cp([...D.tasks, ...MANY.tasks]) : cp(D.tasks);
-  S.todos = k === 'none' ? [] : cp(D.todos);
-  S.wsel = null; S.wmode = null;
-}
-const EXTRA_TRIPS = [
-  { id: 'bt3', p: 'Partner workshop', ref: 'BT-20450', st: [2027, 1, 15], legs: [['Cairo', 'CAI', 2]] },
-  { id: 'bt4', p: 'GCC regulators forum', ref: 'BT-20462', st: [2027, 2, 2], legs: [['Doha', 'DOH', 2], ['Kuwait City', 'KWI', 2]] },
-  { id: 'bt5', p: 'Supplier review', ref: 'BT-20477', st: [2027, 2, 21], legs: [['Shanghai', 'PVG', 4]] }
-];
-const cpTrip = t => ({ ...t, st: [...t.st], legs: t.legs.map(l => [...l]) });
-const applyTrips = k => { S.trips = (k === 'none' ? [] : k === 'one' ? [D.trips[1]] : k === 'many' ? [...D.trips, ...EXTRA_TRIPS] : D.trips).map(cpTrip); delete S.more.trips; };
-const CT = [['Ramadan working hours FAQ', 'well'], ['Meet the new joiners', 'team'], ['Network Excellence Award', 'award'], ['Runners club: 600 members', 'run'], ['Academy intake for Q1', 'edu'], ['Town hall: save the date', 'meet'], ['Leap 2027 volunteers', 'stage'], ['New HQ wing tour', 'city'], ['VR day photo gallery', 'vr']];
-const applyContent = k => {
-  const many = Array.from({ length: 21 }, (_, i) => { const st = ['live', 'live', 'scheduled', 'draft'][i % 4], [t, img] = CT[i % CT.length];
-    return { st, t: i >= CT.length ? `${t} · part ${Math.floor(i / CT.length) + 1}` : t, img: st === 'draft' && i % 2 ? null : img, m: st === 'live' ? `Story · Published ${i + 3} days ago` : st === 'scheduled' ? `Story · Goes live ${14 + i} Dec · 09:00` : `Story · Edited ${i + 1} days ago` }; });
-  S.content = (k === 'none' ? [] : k === 'many' ? [...D.content, ...many] : D.content).map(c => ({ ...c }));
-};
-const dSeg = (lab, act, cur, opts) => `<section><h5>${lab}</h5><div class="cv-seg demo-seg">${opts.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" data-act="${act}" data-id="${k}">${l}</button>`).join('')}</div></section>`;
-function renderDemo() {
-  const el = $('#demo'); if (!el) return;
-  const P0 = S.persona, nm = D.personas.find(x => x.id === P0).n;
-  el.className = 'demo' + (S.demo ? ' open' : '');
-  el.innerHTML = `${S.demo ? `<div class="demo-p" role="dialog" aria-label="Prototype controls">
-      <div class="demo-h"><b>Prototype controls</b><button class="x" data-act="demo" aria-label="Close">${ic('x')}</button></div>
-      <section><h5>View as</h5><div class="demo-ps">${D.personas.map(p => `<button class="${p.id === P0 ? 'on' : ''}" data-act="persona" data-id="${p.id}" aria-pressed="${p.id === P0}"><i></i><span><b>${esc(p.n)}</b><small>${esc(p.d)}</small></span></button>`).join('')}</div></section>
-      ${dSeg('Worklist', 'wldata', S.wlData, [['none', 'Empty'], ['few', 'A few'], ['many', 'Many']])}
-      ${dSeg('Notifications', 'ntdata', S.ntData, [['none', 'Empty'], ['few', 'A few'], ['many', 'Many']])}
-      ${P0 === 'exec' ? dSeg('Business trips', 'tripset', S.tripData, [['none', 'None'], ['one', 'One'], ['few', 'A few'], ['many', 'Many']]) : ''}
-      ${P0 === 'hr' ? dSeg('Studio content', 'ctset', S.ctData, [['none', 'Empty'], ['few', 'A few'], ['many', 'Many']]) : ''}
-      ${P0 === 'manager' || P0 === 'exec' ? `<section><h5>Team today</h5><div class="demo-tm">${Object.entries(TEAMS).map(([k, [l, c]]) => `<button class="${S.team === k ? 'on' : ''}" data-act="teamset" data-id="${k}"><span class="demo-bar">${TS.map(t => c[t[0]] ? `<i style="flex:${c[t[0]]};background:${t[2]}"></i>` : '').join('')}</span><b>${l}</b></button>`).join('')}</div></section>` : ''}
-    </div>` : ''}
-    <button class="demo-pill" data-act="demo" aria-expanded="${!!S.demo}">${ic('users')}<span>Viewing as <b>${esc(nm)}</b></span>${ic('chevD', 'chev')}</button>`;
-}
-Object.assign(S, { page: 'home', seen: {}, chats: {}, wsel: null, wmode: null, wcm: '', wlData: 'few', team: 'mixed', demo: 0, aiCur: null, sx: {}, more: {}, hdr: 'a', tripData: 'few', ctData: 'few', stab: 'live', fpOk: 0 });
-S.chat0 = S.chat[0];
-DR.myspace = msg => ({ t: 'Opens in My jusur', b: `<div class="ins"><div class="ring">${ic('laptop')}</div><h3 style="font-weight:400;margin:0">${esc(msg || 'This service lives in My jusur')}</h3><p class="muted">This module lives outside the homepage scope, so it’s not designed yet.</p></div>`, f: `<button class="btn" data-act="dclose">Got it</button>` });
-const DRch = DR.channels; DR.channels = () => ({ ...DRch(), t: 'My channels' });
-DR.team = arg => {
-  const R = roster(), tab = (arg && arg.tab) || 'office', list = R.filter(p => p.k === tab);
-  const body = list.length ? list.map(p => { const dl = p.k === 'leave' || p.k === 'trip' ? delOf(p, R) : null, off = D.team.office.find(x => x[0] === p.ini);
-      return `<div class="tdr"><div class="pr">${av(p, 'l')}<span class="t"><b>${esc(p.n)}</b><small>${esc(p.r)}</small></span>${p.k === 'office' ? `<span style="text-align:right;font-size:11px;color:var(--muted)">In at<br><b style="color:var(--brand);font-size:13px">${off ? off[3] : '08:0' + (p.n.length % 9)}</b></span>` : `<span class="tag ${p.k === 'remote' ? '' : AWT[p.k][1]}">${p.k === 'remote' ? 'Remote' : AWT[p.k][0]}</span>`}</div>${dl ? `<div class="deleg dl2 ${(S.dlOpen || {})[p.ini] ? 'open' : ''}"><div class="ov">Delegate</div><button class="pr dl-h" data-act="dlx" data-id="${p.ini}" aria-expanded="${!!(S.dlOpen || {})[p.ini]}">${av(dl)}<span class="t"><b>${esc(dl.n)}</b><small>${esc(dl.r)}</small></span>${ic('chevD')}</button>${(S.dlOpen || {})[p.ini] ? `<div class="fade-in">${kv(dl.rows)}<div class="dl-acts"><button class="btn sec" data-act="contact" data-id="call" data-n="${esc(dl.n)}" data-p="${esc(phoneOf(dl))}">${ic('phone')} Call</button><button class="btn" data-act="contact" data-id="msg" data-n="${esc(dl.n)}">${ic('chat')} Message ${esc(dl.n.split(' ')[0])}</button></div></div>` : ''}</div>` : ''}</div>`; }).join('')
-    : '<p class="muted" style="text-align:center;padding:30px 0">No one in this group today.</p>';
-  return { t: 'Team today', s: `${R.length} members · Digital Channels`, b: `<div class="ttabs fill">${TS.map(([k, l]) => `<button class="chip ${k === tab ? 'on' : ''}" data-act="ttab" data-id="${k}">${l} <em>${R.filter(p => p.k === k).length}</em></button>`).join('')}</div>${body}` };
-};
-Object.assign(A, {
-  qdtg: el => { S.qdOpen = S.qdOpen === false; const d = el.closest('.qdock'); if (!d) return; d.classList.toggle('shut', !S.qdOpen); el.setAttribute('aria-expanded', S.qdOpen); d.querySelector('.qd-items').toggleAttribute('inert', !S.qdOpen); },
-  dlx: el => { S.dlOpen = S.dlOpen || {}; S.dlOpen[el.dataset.id] = !S.dlOpen[el.dataset.id]; redraw(); },
-  home: () => go('home'),
-  time: () => go('time'),
-  about: () => go('about'),
-  ai: () => go('ai'),
-  agent: () => go('ai'),
-  myjusur: () => drawer('myspace', 'My jusur'),
-  myspace: () => drawer('myspace', 'My jusur'),
-  ainew: () => { S.aiCur = null; S.typing = false; S.chat = [S.chat0]; render(); $('#askq')?.focus(); },
-  airec: el => { const k = +el.dataset.i; S.aiCur = k; S.chat = [S.chat0]; agentSay(AI_RECENT[k][2]); },
-  wlpage: () => { S.wsel = null; go('worklist'); },
-  tododone: el => doneTodo(el.dataset.id),
-  ntf: el => { S.ntF = el.dataset.v; S.ntShow = 10; refreshPop(); },
-  wlopen: el => {
-    S.wl = el.dataset.k; S.wsel = { k: el.dataset.k, id: el.dataset.id }; S.wmode = null;
-    if (S.page !== 'worklist') { go('worklist'); return; }
-    const l = $('.wlp-list'), y = l ? l.scrollTop : 0; render(); const l2 = $('.wlp-list'); if (l2) l2.scrollTop = y;
-    const w = $('.wlp'); if (w) { const t = w.getBoundingClientRect().top - 84; if (t > 4) scrollTo({ top: scrollY + t, behavior: 'smooth' }); }
-  },
-  requests: () => { closePop(); S.wsel = S.requests.length ? { k: 'req', id: S.requests[0].id } : null; go('worklist'); },
-  rejask: el => { S.wl = 'tasks'; S.wsel = { k: 'tasks', id: el.dataset.id }; S.wmode = 'reject'; S.wcm = ''; go('worklist'); setTimeout(() => $('#wdCm')?.focus(), 40); },
-  task: el => A.wlopen({ dataset: { k: 'tasks', id: el.dataset.id } }),
-  wdok: el => decideTask(el.dataset.id, 'ok'),
-  wdmode: el => { S.wmode = el.dataset.v; S.wcm = ''; render(); setTimeout(() => $('#wdCm')?.focus(), 30); },
-  wdcancel: () => { S.wmode = null; render(); },
-  wdsend: el => { if ((S.wcm || '').trim()) decideTask(el.dataset.id, S.wmode); },
-  nok: el => { const n = S.nt.find(z => z.id === +el.dataset.id); n.read = true; A.decide({ dataset: { id: n.tid, v: '1' } }); refreshPop(); },
-  nrej: el => { const n = S.nt.find(z => z.id === +el.dataset.id); n.read = true; updBadge(); closePop(); A.rejask({ dataset: { id: n.tid } }); },
-  ngo: el => {
-    const n = S.nt.find(z => z.id === +el.dataset.id); n.read = true; updBadge(); closePop();
-    if (n.k === 'task' || n.k === 'req') { const k = n.k === 'task' ? 'tasks' : 'req'; S.wl = k; S.wsel = { k, id: n.tid || n.rid }; S.wmode = null; go('worklist'); }
-    else if (n.k === 'news') openStory(n.story);
-    else { OF.ok = 1; OF.how = 'code'; drawer('offer', n.offer); }
-  },
-  slike: () => { const id = D.stories[SV.i].id; S.liked[id] = !S.liked[id]; S.likes[id] += S.liked[id] ? 1 : -1; clearTimeout(SV.timer); renderStory(); },
-  rxlist: () => { SV.rx = !SV.rx; clearTimeout(SV.timer); renderStory(); },
-  ofhow: el => { OF.how = el.dataset.v; OF.ok = 1; redraw(); },
-  demo: () => { S.demo = !S.demo; renderDemo(); },
-  wldata: el => { S.wlData = el.dataset.id; applyWl(); render(); toast(`Worklist: ${el.textContent.toLowerCase()}`); },
-  teamset: el => { S.team = el.dataset.id; render(); },
-  persona: el => { S.persona = el.dataset.id; S.wl = null; S.wsel = null; S.wmode = null; history.replaceState(null, '', '#' + S.persona); persist(); closePop(); closeDrawer(); render(); toast(`Viewing as ${D.personaLabel[S.persona].toLowerCase()}`); }
-});
-document.addEventListener('input', e => { if (e.target.id === 'wdCm') { S.wcm = e.target.value; const b = $('[data-act=wdsend]'); if (b) b.disabled = !e.target.value.trim(); } });
-document.addEventListener('submit', e => {
-  if (e.target.id !== 'wdSay') return; e.preventDefault();
-  const v = $('#wdIn').value.trim(), id = e.target.dataset.id; if (!v) return;
-  (S.chats[id] = S.chats[id] || []).push(['You', 'FA', v, 'Now']); render(); $('#wdIn')?.focus({ preventScroll: true });
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && S.demo) { S.demo = 0; renderDemo(); }
-  if (e.key === 'Enter' && e.target.matches?.('div.wr[data-act]')) A.wlopen(e.target);
-  if (e.key === 'Enter' && e.target.matches?.('article.ntc2')) A.ngo(e.target);
-});
-document.addEventListener('click', e => { if (S.demo && !e.target.closest('#demo')) { S.demo = 0; renderDemo(); } });
-Object.assign(A, {
-  back: () => go(S.prev && S.prev !== S.page ? S.prev : 'home'),
-  sx: el => { const k = el.dataset.id; S.sx[k] = !isOpen(k, el.dataset.d === '1'); el.closest('#drawer') ? redraw() : render(); },
-  more: el => { const k = el.dataset.id; S.more[k] = !S.more[k]; el.closest('#drawer') ? redraw() : render(); },
-  ntmore: () => { S.ntShow += 10; refreshPop(); },
-  ntdata: el => { S.ntData = el.dataset.id; S.nt = ntBuild(S.ntData); S.ntShow = 10; updBadge(); renderDemo(); },
-  hdrset: el => { S.hdr = el.dataset.id; render(); },
-  tripset: el => { S.tripData = el.dataset.id; applyTrips(S.tripData); render(); },
-  ctset: el => { S.ctData = el.dataset.id; applyContent(S.ctData); render(); },
-  stab: el => { S.stab = el.dataset.id; render(); },
-  tmtab: el => { S.tmTab = el.dataset.id; if (S.page !== 'time') go('time'); else { render(); scrollTo({ top: 0 }); } },
-  tmmo: el => { S.tmMo = +el.dataset.id; render(); },
-  time: () => { S.tmTab = 'overview'; go('time'); },
-  rxpick: () => { SV.pick = !SV.pick; clearTimeout(SV.timer); renderStory(); },
-  rxset: el => { const id = D.stories[SV.i].id; setReact(id, el.dataset.r); SV.pick = 0; renderStory(); },
-  rxtab2: el => { SV.rxTab = el.dataset.v; renderStory(); },
-  rxlist: () => { SV.rx = !SV.rx; SV.pick = 0; SV.rxTab = 'all'; clearTimeout(SV.timer); renderStory(); }
-});
-A.lead = el => { S.lead = (S.lead + +el.dataset.v + D.leaders.length) % D.leaders.length; render(); };
-
+/* ---------- events ---------- */
+let dragged = false, hit = null, askFrom = null;
 document.addEventListener('click', e => {
-  const p = e.target.closest('[data-pop]');
-  if (p) { e.preventDefault(); return popKind === p.dataset.pop ? closePop() : openPop(p.dataset.pop, p); }
-  const a = e.target.closest('[data-act]');
-  if (a && A[a.dataset.act]) { e.preventDefault(); e.stopPropagation(); return A[a.dataset.act](a, e); }
-  if (popKind && !e.target.closest('#pop')) closePop();
+ if(dragged){ dragged=false; e.preventDefault(); return; }
+ const b = e.target.closest('[data-a],[data-p]'); if(!b) return;
+ hit = b; const [k,...a] = (b.dataset.a||b.dataset.p).split(':'); (b.dataset.a?A:P)[k](...a); if(b.dataset.p) $('#panel').classList.remove('open');
 });
-$('#scrim').addEventListener('click', () => { closeDrawer(); closeStory(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if ($('#story').classList.contains('on')) closeStory(); else if (popKind) closePop(); else closeDrawer(); }
-  if ($('#story').classList.contains('on') && document.activeElement?.id !== 'cinput') { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }
-  if (e.key === 'Enter' && e.target.classList?.contains('task')) A.task(e.target);
-  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openPop('search', $('[data-pop=search]')); }
+ if(e.key==='Escape'){ if(dialog) A.closeDialog(); else if(sheet) closeSheet(); else if($('.past')) closePast(); else if(sv&&sv.prof) A.profClose(); else if(sv) closeStory(); else if(layer) closeLayer(); else $('#panel').classList.remove('open'); }
+ if(layer==='story'&&!sheet&&!sv.prof&&!$('.past')&&/^Arrow(Left|Right)$/.test(e.key)) stepStory((e.key==='ArrowRight')===(S.lang==='en')?1:-1);
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[role=button]')){ e.preventDefault(); e.target.click(); }
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-hold]')){ e.preventDefault(); if(!e.repeat) startHold(e.target); }
 });
+document.addEventListener('pointerdown',stripDown); document.addEventListener('pointermove',stripMove); for(const n of ['pointerup','pointercancel']) document.addEventListener(n,stripUp);
+document.addEventListener('pointerdown',cardDown); document.addEventListener('pointermove',cardMove); for(const n of ['pointerup','pointercancel']) document.addEventListener(n,cardUp);
+document.addEventListener('pointerdown',payDown); document.addEventListener('pointermove',payMove); document.addEventListener('pointerup',payUp); document.addEventListener('pointercancel',payUp);
+document.addEventListener('keydown', e => { if(!e.target.closest?.('.ptabs')) return; const k = {ArrowRight:1,ArrowLeft:-1}[e.key]; if(k&&!e.target.closest('.pay')){ e.preventDefault(); const l = [...e.target.closest('.ptabs').querySelectorAll('button')], to = l[l.indexOf(e.target.closest('button'))+k*(S.lang==='ar'?-1:1)]; if(to){ const a = to.dataset.a; to.click(); document.querySelector(`.ptabs [data-a="${a}"]`)?.focus({preventScroll:true}); } return; }
+ if(k){ e.preventDefault(); payGo((S.finTab||0)+k*(S.lang==='ar'?-1:1),true); } });
+document.addEventListener('input', e => { const q = e.target.value?.trim().toLowerCase(); if(e.target.id==='dq') $('#dr').innerHTML = docRows(q); else if(e.target.id==='aq') $('#ar').innerHTML = appRows(q); else if(e.target.dataset.ack!=null){ ack[e.target.dataset.ack] = e.target.checked; $('#ackGo').disabled = !e.target.checked; } });
+document.addEventListener('keyup', e => { if(e.target.matches?.('[data-hold]')) stopHold(); });
+let ht = 0, hb = null, burstT = 0;
+const calmNow = () => S.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
+function startHold(b){
+ if(burstT) return; stopHold(); hb=b; b.classList.add('hold');
+ ht=setTimeout(()=>{ hb=null; ht=0; navigator.vibrate?.(30);
+  /* A completed hold, in or out, scatters squares (coral in, green out), then the next step opens */
+  const willFail = (S.att==='ready'||S.att==='failed') && S.failNext;
+  if(willFail || calmNow()) return finishHold();
+  b.classList.add('full'); scatter(b, S.att==='work'||S.att==='sync'); burstT = setTimeout(()=>{ burstT=0; finishHold(); },720);
+ },1150);
+}
+/* Fine lines and small squares leave the end of the bar, fan out, and fall */
+function scatter(bar, out){
+ const tones = out ? ['#00c48c','#00c48c','#00c48c','#3fdcae','#a3efd6'] : ['#ff375e','#ff375e','#ff375e','#ff6b87','#ffa3b4'];
+ const scr = $('#screen').getBoundingClientRect(), r = bar.getBoundingClientRect(), rtl = S.lang==='ar', dir = rtl?1:-1;
+ const x0 = ((rtl?r.left:r.right)-scr.left)/scale, y0 = (r.top-scr.top)/scale, h = r.height/scale, box = $('#burst'), rnd = (a,b) => a+Math.random()*(b-a);
+ for(let i=0;i<54;i++){
+  const e = document.createElement('i'), line = i%2, w = line ? 2 : [2,3,4,5][(i>>1)%4], l = line ? [7,10,13,16][(i>>1)%4] : w, back = i%4 ? rnd(10,250) : rnd(-14,30), up = rnd(30,170), fall = rnd(90,300), spin = rnd(-1,1)*220;
+  e.style.cssText = `left:${x0+dir*rnd(0,14)-w/2}px;top:${y0+rnd(0,h)-l/2}px;width:${w}px;height:${l}px;background:${tones[i%5]}`;
+  box.append(e);
+  e.animate([
+   {transform:'translate(0,0) rotate(0) scale(.4)',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},
+   {transform:`translate(${dir*back*.7}px,${-up}px) rotate(${spin*.5}deg) scale(1)`,opacity:1,offset:.38,easing:'cubic-bezier(.5,0,.9,.6)'},
+   {transform:`translate(${dir*back}px,${fall-up}px) rotate(${spin}deg) scale(.7)`,opacity:0}
+  ],{duration:rnd(900,1500),delay:rnd(0,90),fill:'both'}).onfinish = () => e.remove();
+ }
+}
+function stopHold(){ clearTimeout(ht); if(hb){ hb.classList.remove('hold'); hb=null; } }
+let dr = null, pull = null;
+document.addEventListener('pointerdown', e => {
+ dragged=false; const b = e.target.closest('[data-hold]'); if(b&&e.button===0) startHold(b);
+ storyDown(e); const hd = e.target.closest('.sheet header'); if(hd&&!e.target.closest('button')) pull={y:e.clientY,e:hd.parentNode,d:0};
+ const r = e.target.closest('.row-scroll'); if(r&&e.pointerType==='mouse') dr={r,x:e.clientX,l:r.scrollLeft};
+});
+document.addEventListener('pointermove', e => { storyMove(e); if(pull){ pull.d=Math.max(0,(e.clientY-pull.y)/scale); pull.e.style.transform=`translateY(${pull.d}px)`; } if(!dr) return; const d=(e.clientX-dr.x)/scale; if(Math.abs(d)>5){ dragged=true; dr.r.classList.add('drag'); dr.r.scrollLeft=dr.l-d; } });
+for(const n of ['pointerup','pointercancel']) document.addEventListener(n, e => { stopHold(); storyUp(e); if(pull){ const u=pull; pull=null; if(u.d>80) closeSheet(); else u.e.style.transform=''; } if(dr){ dr.r.classList.remove('drag'); dr=null; setTimeout(()=>dragged=false,0); } });
+document.addEventListener('contextmenu', e => { if(e.target.closest('[data-hold],.svw')) e.preventDefault(); });
+document.addEventListener('dragstart', e => e.preventDefault());
 document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.id === 'q') { S.q = t.value; $('#sres').innerHTML = searchResults(); return; }
-  if (t.id === 'cmtIn') { S.cmt = t.value; const b = $('#drawer [data-act=cmsend]'); if (b) b.disabled = !t.value.trim(); return; }
-  if (t.dataset.k && stack.length && stack[stack.length - 1][0] === 'form') { F[stack[stack.length - 1][1]][t.dataset.k] = t.type === 'file' ? t.files[0]?.name : t.value; if (t.type === 'file') redraw(); return; }
-  if (t.dataset.ck) { const c = cst(t.dataset.kind); c[t.dataset.ck] = t.value; const lab = t.closest('.sec')?.querySelector('.lab em'); if (lab && t.maxLength > 0) lab.textContent = `${t.value.length}/${t.maxLength}`; return; }
-  if (t.dataset.opt) { C.poll.opts[+t.dataset.opt] = t.value; }
+ if(e.target.id==='q') $('#results').innerHTML = results(e.target.value);
+ if(e.target.id==='cq') $('#cGo').disabled = !e.target.value.trim();
+ if(e.target.id==='why') $('#rejGo').disabled = !e.target.value.trim();
+ if(e.target.id==='ct') $('#pubGo').disabled = !e.target.value.trim();
 });
-document.addEventListener('change', e => {
-  const x = e.target; if (x.dataset && x.dataset.te && S.te && x.value) {
-    const [y, m, d] = x.value.split('-').map(Number), v = new Date(y, m - 1, d), t = S.trips.find(z => z.id === S.te.id), S0 = new Date(t.st[0], t.st[1], t.st[2]);
-    if (x.dataset.te === 'dep') S.te.sh = Math.round((v - S0) / 864e5);
-    else { const Sd = addD(S0, S.te.sh), before = S.te.L.slice(0, -1).reduce((a, l) => a + l.n, 0), last = S.te.L[S.te.L.length - 1]; last.n = Math.max(1, Math.min(14, Math.round((v - addD(Sd, before)) / 864e5) + 1)); }
-    redraw(); return;
-  }
+document.addEventListener('submit', e => { e.preventDefault();
+ if(e.target.id==='ask'){ const v=$('#askq').value.trim(); if(v) reply(v); }
+ if(e.target.id==='cform'){ const v=$('#cq').value.trim(); if(v){ D.comments[sheet[1]].push(['FH',['Faisal Al-Harbi','فيصل الحربي'],v,['now','الآن']]); drawSheet(false); $('.sheet-body').scrollTop=9999; $('#cq').focus({preventScroll:true}); if(sv) drawBar(); } }
 });
-document.addEventListener('change', e => { const t = e.target; if (t.type === 'file' && t.dataset.k && stack.length) { F[stack[stack.length - 1][1]][t.dataset.k] = t.files[0]?.name; redraw(); } });
-document.addEventListener('submit', e => {
-  if (e.target.id === 'teCity') { e.preventDefault(); const v = $('#teCityIn').value.trim(); if (!v) return; S.te.L.push({ o: null, c: v, code: v.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || '---', n: 2 }); S.te.add = false; redraw(); return; }
-  if (e.target.id === 'askf') { e.preventDefault(); const v = $('#askq').value.trim(); if (v) agentSay(v); return; }
-  if (e.target.id !== 'cform') return; e.preventDefault();
-  const v = $('#cinput').value.trim(); if (!v) return;
-  cmList().push({ who: D.user.name, ini: 'FA', t: v, ago: 'now' });
-  renderStory(); toast('Comment posted');
-});
-$('#story').addEventListener('mouseenter', () => clearTimeout(SV.timer));
-$('#story').addEventListener('mouseleave', () => { if ($('#story').classList.contains('on')) { clearTimeout(SV.timer); SV.timer = setTimeout(() => step(1), 4000); } });
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h in D.personaLabel && h !== S.persona) { S.persona = h; persist(); render(); } });
+$('#panelBtn').onclick = () => $('#panel').classList.toggle('open');
 
-/* ===== app design layer (28 Dec 2026) — see app-home.js ===== */
-
-const CARDS = ["<button class=\"story new rcs\" data-act=\"recap26\" aria-label=\"Your 2026 Journey\"><i class=\"cv rcv\" dir=\"ltr\" aria-hidden=\"true\"><b>20</b><b>26</b><u></u></i><span>Your 2026 Journey</span><em class=\"cap\" aria-hidden=\"true\">Your 2026 Journey</em></button>", "<button class=\"story new\" data-act=\"story\" data-i=\"0\"><svg class=\"cv ia\" viewBox=\"-34.3 -43.8 247.2 386.1\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><clipPath id=\"ia-n\"><path d=\"M0 0H178V92.8H0Z\"></path></clipPath><path class=\"fw\" d=\"M103.6 174.1 L82.9 116.3 C82.4 114.9 80.8 114.1 79.4 114.5 L79.4 114.5 C77.9 115 77 116.5 77.4 117.9 L89 165.6 L71.3 115.5 C70.8 114.1 69.2 113.3 67.8 113.7 C66.3 114.2 65.5 115.7 65.8 117.2 L78.6 168.7 L62.1 122.5 C61.5 121.1 60 120.3 58.6 120.8 L58.5 120.8 C57.1 121.2 56.2 122.7 56.6 124.2 L68.2 171.8 L56.8 142.6 C56.2 141.2 54.7 140.4 53.2 140.9 C51.7 141.3 50.8 142.8 51.2 144.3 L68.6 221.7 L115.7 220.8\"></path><path class=\"n ln\" d=\"M103.6 174.1 L82.9 116.3 C82.4 114.9 80.8 114.1 79.4 114.5 L79.4 114.5 C77.9 115 77 116.5 77.4 117.9 L89 165.6 L71.3 115.5 C70.8 114.1 69.2 113.3 67.8 113.7 C66.3 114.2 65.5 115.7 65.8 117.2 L78.6 168.7 L62.1 122.5 C61.5 121.1 60 120.3 58.6 120.8 L58.5 120.8 C57.1 121.2 56.2 122.7 56.6 124.2 L68.2 171.8 L56.8 142.6 C56.2 141.2 54.7 140.4 53.2 140.9 C51.7 141.3 50.8 142.8 51.2 144.3 L68.6 221.7 L115.7 220.8\"></path><g clip-path=\"url(#ia-n)\"><g class=\"n-sl\"><path class=\"fp ln\" d=\"M63.9 92.8 L115.7 92.8 L115.7 58 L63.9 58ZM63.9 92.8\"></path><path class=\"fk lk\" d=\"M63.9 66.8 L115.7 66.8 L115.7 16.7 L63.9 16.7ZM63.9 66.8\"></path></g></g><path class=\"fg ln\" d=\"M63.9 179.8 L115.7 179.8 L115.7 92.8 L63.9 92.8ZM63.9 179.8\"></path><path class=\"n ln\" d=\"M91.7 169.9 C91.7 170.8 91 171.5 90 171.5 C89.1 171.5 88.4 170.8 88.4 169.9 C88.4 168.9 89.1 168.2 90 168.2 C91 168.2 91.7 168.9 91.7 169.9ZM91.7 169.9\"></path><g class=\"n-fd\"><rect class=\"fw ln\" x=\"70\" y=\"125\" width=\"26\" height=\"18\"></rect><path class=\"n ln\" d=\"M70 139L78 131L84 137L89 133L96 139\"></path><path class=\"n ln\" d=\"M70 151H104M70 157H104M70 163H90\"></path></g><path class=\"fp\" d=\"M63.4 180.3 L63.4 183.9 L99.8 183.9 L104.8 180.3ZM63.4 180.3\"></path><path class=\"fp\" d=\"M107.6 181.1 C104.3 181.6 101 181.7 97.7 181.6 C96.4 183.3 95.6 185.4 95 187.8 C94 191.9 94.3 197 97.6 202.9 C97.6 202.9 101.2 201.8 101.5 202.3 L112.9 204.8 C112.9 204.8 109.9 189.6 107.6 181.1\"></path><path class=\"fw\" d=\"M98.2 202.8 C94.1 188.6 102.2 181.3 106.4 179.5 C108.3 178.6 109.5 176.7 109.4 174.5 L109.2 166.6 C109.1 162.5 111.6 158.7 115.5 157.3 L121.4 190.7 C122.1 194.6 121.9 198.6 120.8 202.5 L116.4 218.5\"></path><path class=\"n ln\" d=\"M98.2 202.8 C94.1 188.6 102.2 181.3 106.4 179.5 C108.3 178.6 109.5 176.7 109.4 174.5 L109.2 166.6 C109.1 162.5 111.6 158.7 115.5 157.3 L121.4 190.7 C122.1 194.6 121.9 198.6 120.8 202.5 L116.4 218.5\"></path><path class=\"fg\" d=\"M116.5 217.9 L67.9 217.9 L67.9 234.6 L116.5 234.6ZM116.5 217.9\"></path><path class=\"n ln\" d=\"M116.5 217.9 L67.9 217.9 L67.9 234.6 L116.5 234.6ZM116.5 217.9\"></path><path class=\"n ln\" d=\"M116 229.4 L108.1 222.4 L100.1 229.2 L92.2 222.2 L84.2 229.1 L76.3 222 L68.2 228.9\"></path><g class=\"n-b1\"><path class=\"fw\" d=\"M88.1 87.8 L88.1 112.8 L83.1 107.8 L54.7 107.8 L54.7 87.8ZM88.1 87.8\"></path><path class=\"n ln\" d=\"M88.1 87.8 L88.1 112.8 L83.1 107.8 L54.7 107.8 L54.7 87.8ZM88.1 87.8\"></path><g class=\"n-ty\"><path class=\"n ln\" d=\"M84.8 92.8 L58.1 92.8\"></path><path class=\"n ln\" d=\"M84.8 97.8 L58.1 97.8\"></path><path class=\"n ln\" d=\"M84.8 102.8 L58.1 102.8\"></path></g></g><g class=\"n-b2\"><path class=\"fp\" d=\"M102.1 118.6 L102.1 139 L108.9 133.1 L127.6 133.1 L127.6 118.6ZM102.1 118.6\"></path><path class=\"n ln\" d=\"M102.1 118.6 L102.1 139 L108.9 133.1 L127.6 133.1 L127.6 118.6ZM102.1 118.6\"></path><path class=\"n lw\" d=\"M109.7 125.8 L114 130.2 L122.7 121.5\"></path></g></svg><span>News</span><em class=\"cap\" aria-hidden=\"true\">News</em></button>", "<button class=\"story new\" data-act=\"story\" data-i=\"1\"><svg class=\"cv ia\" viewBox=\"-27.3 -44.7 247.2 386.1\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><clipPath id=\"ia-o\"><path d=\"M28 111H150V143H28Z\"></path></clipPath><path class=\"fw ln\" d=\"M29 112H149V142H29Z\"></path><g clip-path=\"url(#ia-o)\"><g class=\"o-fl\"><path class=\"fp ln\" d=\"M29 112H121V142H29Z\"></path></g></g><g class=\"o-mv\"><rect class=\"fk\" x=\"119\" y=\"112\" width=\"30\" height=\"30\"></rect><path class=\"fw\" d=\"M163.6 212.8 L163.6 169.7 C163.6 168.2 162.4 166.9 160.9 166.8 C159.2 166.6 157.8 167.9 157.7 169.5 L156.8 180 L156.3 170 C156.2 168 154.6 166.3 152.5 166.2 C150.3 166.1 148.4 167.8 148.2 170 L147.7 180 L147.2 169.5 C147.1 167.4 145.5 165.8 143.4 165.6 C141.2 165.5 139.2 167.2 139.1 169.5 L138.6 180 L136.5 139 C136.4 137.8 135.3 136.8 134.1 136.8 L134.1 136.8 C132.8 136.8 131.7 137.8 131.7 139 L128.9 187.5 L128.9 187.6 L123.3 177.4 C121.6 174.3 118.2 172.6 114.7 173.1 L129.6 212.9\"></path><path class=\"n ln\" d=\"M163.6 212.8 L163.6 169.7 C163.6 168.2 162.4 166.9 160.9 166.7 C159.2 166.6 157.8 167.9 157.7 169.5 L156.8 180 L156.3 170 C156.2 168 154.6 166.3 152.5 166.2 C150.3 166.1 148.4 167.8 148.2 170 L147.7 180 L147.2 169.5 C147.1 167.4 145.5 165.8 143.4 165.6 C141.2 165.5 139.2 167.2 139.1 169.5 L138.6 180 L136.5 139 C136.4 137.8 135.3 136.8 134.1 136.8 L134.1 136.8 C132.8 136.8 131.7 137.8 131.7 139 L128.9 187.5 L128.9 187.6 L123.3 177.4 C121.6 174.3 118.2 172.6 114.7 173.1 L129.6 212.9\"></path><path class=\"fg\" d=\"M129.5 212.8 L163.6 212.8 L163.6 225.4 L132.5 225.4 C130.9 225.4 129.5 224 129.5 222.3ZM129.5 212.8\"></path><path class=\"n ln\" d=\"M129.5 212.8 L163.6 212.8 L163.6 225.4 L132.5 225.4 C130.9 225.4 129.5 224 129.5 222.3ZM129.5 212.8\"></path><path class=\"n ln\" d=\"M163.5 220.5 L157.8 215.4 L152.1 220.5 L146.5 215.4 L140.8 220.5 L135.1 215.4 L129.4 220.5\"></path></g><g class=\"o-tg\"><path class=\"fw ln\" d=\"M62 42L76 24H102L116 42V98H62Z\"></path><circle class=\"n ln\" cx=\"79\" cy=\"62\" r=\"6.5\"></circle><circle class=\"n ln\" cx=\"99\" cy=\"80\" r=\"6.5\"></circle><path class=\"n ln\" d=\"M100 57L78 85\"></path><g class=\"o-on\"><path class=\"fp ln\" d=\"M62 42L76 24H102L116 42V98H62Z\"></path><circle class=\"n lw\" cx=\"79\" cy=\"62\" r=\"6.5\"></circle><circle class=\"n lw\" cx=\"99\" cy=\"80\" r=\"6.5\"></circle><path class=\"n lw\" d=\"M100 57L78 85\"></path></g><circle class=\"fw ln\" cx=\"89\" cy=\"38\" r=\"4.5\"></circle></g><g class=\"o-sp\"><path class=\"n lk\" d=\"M49.5 47.6L38.3 43.5\"></path><path class=\"n lk\" d=\"M47.0 62.0L35.0 62.0\"></path><path class=\"n lk\" d=\"M49.5 76.4L38.3 80.5\"></path><path class=\"n lk\" d=\"M128.5 47.6L139.7 43.5\"></path><path class=\"n lk\" d=\"M131.0 62.0L143.0 62.0\"></path><path class=\"n lk\" d=\"M128.5 76.4L139.7 80.5\"></path></g></svg><span>Offers</span><em class=\"cap\" aria-hidden=\"true\">Offers</em></button>", "<button class=\"story new\" data-act=\"story\" data-i=\"2\"><svg class=\"cv ia\" viewBox=\"-34.6 -56.4 247.2 386.1\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><path class=\"fw ln\" d=\"M20 22H158V104H56L36 124V104H20Z\"></path><path class=\"n ln\" d=\"M35 40H92M35 50H72\"></path><clipPath id=\"ia-c\"><path d=\"M35 62H143V89H35Z\"></path></clipPath><g clip-path=\"url(#ia-c)\"><g class=\"c-fl\"><path class=\"fp\" d=\"M35 62H117V89H35Z\"></path></g></g><g class=\"c-mv\"><rect class=\"fk\" x=\"116\" y=\"62\" width=\"27\" height=\"27\"></rect></g><g class=\"c-ln\"><path class=\"n ln ds\" d=\"M36 130V137M36 137H142V143M89 137V143M36 137V143\"></path></g><g class=\"c-a a1\"><circle class=\"fw ln\" cx=\"36\" cy=\"160\" r=\"10.5\"></circle><path class=\"fw ln\" d=\"M16 204V188Q16 176 28 176H44Q56 176 56 188V204Z\"></path><g class=\"c-on\"><circle class=\"fp ln\" cx=\"36\" cy=\"160\" r=\"10.5\"></circle><path class=\"fp ln\" d=\"M16 204V188Q16 176 28 176H44Q56 176 56 188V204Z\"></path></g></g><g class=\"c-a a2\"><circle class=\"fw ln\" cx=\"89\" cy=\"160\" r=\"10.5\"></circle><path class=\"fw ln\" d=\"M69 204V188Q69 176 81 176H97Q109 176 109 188V204Z\"></path><g class=\"c-on\"><circle class=\"fp ln\" cx=\"89\" cy=\"160\" r=\"10.5\"></circle><path class=\"fp ln\" d=\"M69 204V188Q69 176 81 176H97Q109 176 109 188V204Z\"></path></g></g><g class=\"c-a a3\"><circle class=\"fw ln\" cx=\"142\" cy=\"160\" r=\"10.5\"></circle><path class=\"fw ln\" d=\"M122 204V188Q122 176 134 176H150Q162 176 162 188V204Z\"></path><g class=\"c-on\"><circle class=\"fp ln\" cx=\"142\" cy=\"160\" r=\"10.5\"></circle><path class=\"fp ln\" d=\"M122 204V188Q122 176 134 176H150Q162 176 162 188V204Z\"></path></g></g></svg><span>Corporate communications</span><em class=\"cap\" aria-hidden=\"true\">Corporate communications</em></button>", "<button class=\"story new\" data-act=\"story\" data-i=\"3\"><svg class=\"cv ia\" viewBox=\"-32.0 -57.1 247.2 386.1\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><path class=\"fw ln\" d=\"M99.3 96.1 C99.3 96.1 94.8 94 92.9 89.7 C92.6 89.2 92.7 88.7 93.1 88.3 L94.3 87 C94.5 86.8 94.8 86.9 94.9 87.1 C95.4 88.1 97.1 90.5 100.9 92.7 C101 92.8 101.1 92.9 101 93.1ZM99.3 96.1\"></path><path class=\"n ln\" d=\"M95.6 91.6 C93.8 89.9 93.2 88.2 93.2 88.2\"></path><path class=\"n ln\" d=\"M96.4 90.9 C94.6 89.1 94 87.4 94 87.4\"></path><path class=\"fw ln\" d=\"M98.5 93.1 C96.9 92.4 97.4 90.6 97.5 90.2 C97.6 90.1 97.6 89.9 97.5 89.7 C97.5 89.6 97.3 89 97.3 89 C97 88.4 97.1 88 97.5 88 L99.1 90.1 L101.1 92.9\"></path><path class=\"fw\" d=\"M156 204.8 L160.8 197.9 L153.1 182.9 L159 181.7 L165.4 197.9 L166.1 199.6 C166.5 200.7 165.9 201.7 164.9 202 C163.8 202.3 162 203.7 161.5 204.3 C160.6 205.6 160.3 205.7 160.3 205.7ZM156 204.8\"></path><path class=\"n ln\" d=\"M156 204.8 L160.8 197.9 L153.1 182.9 L159 181.7 L165.4 197.9 L166.1 199.6 C166.5 200.7 165.9 201.7 164.9 202 C163.8 202.3 162 203.7 161.5 204.3 C160.6 205.6 160.3 205.7 160.3 205.7ZM156 204.8\"></path><path class=\"fw ln\" d=\"M162.1 203.1 L165.4 198.1\"></path><path class=\"fs\" d=\"M166.5 200 L162.2 202.7 C160.6 203.7 158.6 204.1 156.8 203.8 L156.6 203.8 L153.3 205.1 C152.7 205.4 152.9 206.2 153.5 206.2 C155.6 206.3 158.5 206.4 159.5 206.5 C161.3 206.5 161.4 204.4 163 203.1 C163.7 202.6 164.3 202.4 164.8 202.2 L163.1 206.4 L166.4 206.5ZM166.5 200\"></path><path class=\"fg\" d=\"M121.1 113.5 L134.2 163.2 L154.9 197.9 L164.4 193 L145.7 158.5 L141.5 131.2 C140.3 122.9 135.3 115.6 127.9 111.5ZM121.1 113.5\"></path><path class=\"n ln\" d=\"M121.1 113.5 L134.2 163.2 L154.9 197.9 L164.4 193 L145.7 158.5 L141.5 131.2 C140.3 122.9 135.3 115.6 127.9 111.5ZM121.1 113.5\"></path><path class=\"fw ln\" d=\"M132.2 89.6 L121.1 110.2 C119.2 113.9 114.4 115.1 110.9 112.8 L95.6 102.9 L101.1 92.9 L115.8 105.5 L124.9 88.9\"></path><path class=\"fw ln\" d=\"M108.3 99 L103.4 108\"></path><path class=\"n ln\" d=\"M118.8 76 C118.9 73.2 121.4 71.8 123.6 72.2 C125.9 72.6 126.9 75.7 126.4 78.5 L126.1 80.1 C125.6 82.3 123.8 83.7 121.8 83.4 C119.7 83 118.6 80.2 118.8 76ZM118.8 76\"></path><path class=\"fg ln\" d=\"M136 98.7 C136.6 97 136.4 93.1 134.4 89.7 C132.2 85.8 132.7 79.4 130.6 75.6 C129.5 73.6 128.1 72.3 125.6 71.8 C124.3 71.6 122.7 71.8 121.6 72.3 C121.6 72.3 125.5 76.5 122.8 83.5 C125.8 88.4 120.3 91.9 120.9 96.3ZM136 98.7\"></path><path class=\"fs\" d=\"M119.2 74.1 C119.2 74.1 121.8 74.4 123.7 76.9 C123.7 76.9 123.1 74.1 121.6 72.3 C121.6 72.3 120.2 72.5 119.2 74.1\"></path><path class=\"fs ln\" d=\"M116.6 125.5 L116.6 188.9 L126.3 188.9 L127.3 122.2ZM116.6 125.5\"></path><path class=\"fw\" d=\"M83 201.2 L89.6 195.9 L94.3 181.8 L100.3 182.3 L93.9 197.2 L94.2 199 C94.2 200.2 93.3 201 92.3 201 C91.1 201 89.1 201.8 88.4 202.3 C87.1 203.2 86.8 203.3 86.8 203.3ZM83 201.2\"></path><path class=\"n ln\" d=\"M83 201.2 L89.6 195.9 L94.3 181.8 L100.3 182.3 L93.9 197.2 L94.2 199 C94.2 200.2 93.3 201 92.3 201 C91.1 201 89.1 201.8 88.4 202.3 C87.1 203.2 86.8 203.3 86.8 203.3ZM83 201.2\"></path><path class=\"fw ln\" d=\"M89.3 201.3 L93.8 197.4\"></path><path class=\"fs\" d=\"M94.3 199.6 L89.5 200.9 C87.6 201.5 85.7 201.3 83.9 200.5 L83.8 200.4 L80.3 200.7 C79.7 200.8 79.6 201.6 80.1 201.8 C82.2 202.5 84.9 203.4 85.9 203.8 C87.5 204.3 88.3 202.3 90.2 201.5 C90.9 201.2 91.6 201.2 92.1 201.2 L89.3 204.7 L92.4 205.7ZM94.3 199.6\"></path><path class=\"fg ln\" d=\"M120.8 113.5 L101.4 154.5 L89.6 193.2 L100.1 195.6 L113 158.4 L128 137 C133.3 130.5 135.3 121.8 133.4 113.6ZM120.8 113.5\"></path><path class=\"fs ln\" d=\"M123.1 113.6 L120.8 113.5 C120.2 109.9 119.4 102 119.4 101.5 L124.1 99.6 L125.7 112.3 L123.5 113.5\"></path><path class=\"fw ln\" d=\"M170.9 189.1 C170.9 189.1 151.9 142 141 125.8 C136 118.5 133.5 116.3 133.5 111.9 C133.5 105.5 135.7 102.7 136.1 96.3 C136.3 92.1 134.2 89.4 132.5 88.3 C131.7 87.7 130.7 87.4 129.6 87.4 C127.9 87.4 126.3 88.2 125.3 89.6 L120.8 96.4 C119.2 98.8 119 101.8 120.2 104.4 L121.2 106.5 C121.2 106.5 124.7 112.7 124.4 127.8 C123.8 162.2 123.9 188.9 123.9 188.9ZM170.9 189.1\"></path><path class=\"n ln\" d=\"M125.3 89.6 C125.3 89.6 121.3 95.3 122.4 100.5 C123.3 105.2 127.3 109.6 127.6 119 C128.4 150.6 132.8 188.9 132.8 188.9\"></path><path class=\"fw ln\" d=\"M116.7 117.3 L111.3 118.2 C110.9 118.3 110.5 118.6 110.2 119 L109 120.7 C108.7 121.1 108.8 121.7 109.3 121.9 L110.9 122.8 C111 122.9 111.1 122.8 111.1 122.6 L111.1 122.4 C111.1 122.2 111 122 110.8 121.9 L112.1 121.1 C112.1 121.1 113.2 122.2 114.9 120.8 C115.5 120.2 115.7 120.3 115.7 120.3 L117.5 119.8ZM116.7 117.3\"></path><path class=\"fw ln\" d=\"M111.6 120.1 L110.7 121.5 C110.4 121.9 110.6 122.3 110.9 122.5 L112.3 123.2 C112.4 123.2 112.5 123 112.5 122.9 L112.5 122.8 C112.5 122.6 112.4 122.5 112.3 122.4 L111.8 122.1 C111.6 122 111.6 121.8 111.7 121.7 L112.1 121.1 C112.6 121.9 113.9 121.8 114.6 121.3 L115.7 120.3 L117.8 119.8\"></path><path class=\"n ln\" d=\"M110.9 119.7 L109.9 121.1 C109.6 121.4 109.8 121.9 110.1 122.1 L111.1 122.8\"></path><path class=\"fw ln\" d=\"M132.5 90.5 L142.2 111.8 C144 115.6 142.1 120.1 138.1 121.5 L119.4 128.3 L116.3 117.3 L135.2 113.2 L127.5 96\"></path><path class=\"fw ln\" d=\"M125.5 115.2 L128.3 125\"></path><path class=\"fs ln\" d=\"M127.9 96.8 L133.5 112.4 L133.6 109.6ZM127.9 96.8\"></path><path class=\"fs ln\" d=\"M150.1 189.8 C150.3 190.3 163.7 191.8 163.7 191.8 L162.1 189.1 L149.5 189ZM150.1 189.8\"></path><g class=\"p-bx\"><rect class=\"fk\" x=\"84\" y=\"63\" width=\"22\" height=\"22\"></rect></g><path class=\"fw\" d=\"M25.4 90.5 C23.3 87.2 25.1 82.4 30.3 83.8 C34.6 85 43.6 94.7 45.6 96.8 L65.3 96.7 L66.7 101.5 C66.7 101.5 50.4 106.8 42.5 104.8 C36.6 103.4 28.9 95.9 25.4 90.5\"></path><path class=\"n ln\" d=\"M25.4 90.5 C23.3 87.2 25.1 82.4 30.3 83.8 C34.6 85 43.6 94.7 45.6 96.8 L65.3 96.7 L66.7 101.5 C66.7 101.5 50.4 106.8 42.5 104.8 C36.6 103.4 28.9 95.9 25.4 90.5ZM25.4 90.5\"></path><path class=\"fg ln\" d=\"M60.2 102.1 C60.2 102.1 62.9 100.9 65.4 103.4 L67.9 103.4 C68.7 103.4 69.3 103.9 69.5 104.7 L65.4 105.8 L61.3 105.1 L59.3 104.5ZM60.2 102.1\"></path><path class=\"fg\" d=\"M25.1 203.3 C23.5 202.1 21.4 202 21.6 195.7 L22.6 174.3 L16.4 175.8 L15.6 202\"></path><path class=\"n ln\" d=\"M25.1 203.3 C23.5 202.1 21.4 202 21.6 195.7 L22.6 174.3 L16.4 175.8 L15.6 202\"></path><path class=\"fw\" d=\"M23.9 202.5 C19.4 203 18.1 201.2 17.4 200.4 C16.1 198.9 15.6 200.3 15.5 202.2 C15.5 202.8 15.5 203.7 15.5 204.5 C15.4 205.2 16 205.8 16.8 205.8 L27.2 205.8 C27.7 205.8 27.9 205.2 27.6 204.9ZM23.9 202.5\"></path><path class=\"n ln\" d=\"M23.9 202.5 C19.4 203 18.1 201.2 17.4 200.4 C16.1 198.9 15.6 200.3 15.5 202.2 C15.5 202.8 15.5 203.7 15.5 204.5 C15.4 205.2 16 205.8 16.8 205.8 L27.2 205.8 C27.7 205.8 27.9 205.2 27.6 204.9ZM23.9 202.5\"></path><path class=\"fg\" d=\"M59.1 203.3 C57.6 202.1 55.4 201 54.3 194.9 C53.2 188.8 50.2 173.1 50.2 173.1 L42.4 173.1 L49.5 202\"></path><path class=\"n ln\" d=\"M59.1 203.3 C57.6 202.1 55.4 201 54.3 194.9 C53.2 188.8 50.2 173.1 50.2 173.1 L42.4 173.1 L49.5 202\"></path><path class=\"fw\" d=\"M57.9 202.5 C53.5 203 52.1 201.2 51.4 200.4 C50.2 198.9 49 199.2 49.5 201.8 C49.5 202 49.8 203.8 50 204.9 C50.1 205.4 50.6 205.8 51.1 205.8 L61.3 205.8 C61.7 205.8 62 205.2 61.6 204.9ZM57.9 202.5\"></path><path class=\"n ln\" d=\"M57.9 202.5 C53.5 203 52.1 201.2 51.4 200.4 C50.2 198.9 49 199.2 49.5 201.8 C49.5 202 49.8 203.8 50 204.9 C50.1 205.4 50.6 205.8 51.1 205.8 L61.3 205.8 C61.7 205.8 62 205.2 61.6 204.9ZM57.9 202.5\"></path><path class=\"fw\" d=\"M40.6 109.9 C40.6 109.9 39 102.4 37.2 94 C36 87.9 31.4 83.3 27.6 82.8 C27.2 82.8 25.4 82.2 25 82.3 C17.9 83.1 16 86.1 15.3 96.9 L12.3 196 L57.2 196ZM40.6 109.9\"></path><path class=\"n ln\" d=\"M40.6 109.9 C40.6 109.9 39 102.4 37.2 94 C36 87.9 31.4 83.3 27.6 82.8 C27.2 82.8 25.4 82.2 25 82.3 C17.9 83.1 16 86.1 15.3 96.9 L12.3 196 L57.2 196ZM40.6 109.9\"></path><path class=\"fw ln\" d=\"M19.6 92.9 C23.1 98.5 29.6 105.5 35.1 107.4 C43.4 110.3 61.4 106.9 61.4 106.9 L60.5 101.9 L39.4 99.6 C37.5 97.9 32.6 93.5 29.4 89.2 C27.8 87.1 25.9 85.5 23.3 85.4\"></path><path class=\"fs\" d=\"M26.3 101.2 C26.3 101.2 32.9 110.4 40.6 110.6 L40.2 108.4 C40.2 108.4 34 108.8 26.3 101.2\"></path><path class=\"n ln\" d=\"M26.3 101.2 C26.3 101.2 32.9 110.4 40.6 110.6 L40.2 108.4 C40.2 108.4 34 108.8 26.3 101.2ZM26.3 101.2\"></path><path class=\"fs ln\" d=\"M15.9 197.8 L21.5 197.8 L21.5 196 L15.9 196ZM15.9 197.8\"></path><path class=\"fs\" d=\"M54.9 197.8 L48.8 197.8 L48.2 196 L54.4 196ZM54.9 197.8\"></path><path class=\"n ln\" d=\"M54.9 197.8 L48.8 197.8 L48.2 196 L54.4 196ZM54.9 197.8\"></path><path class=\"fs ln\" d=\"M14.4 206.3 L28.8 206.3 L28.8 204.6 L14.4 204.6ZM14.4 206.3\"></path><path class=\"fs\" d=\"M48.8 206.3 L63.2 206.3 L63.2 204.5 L48.8 204.5ZM48.8 206.3\"></path><path class=\"n ln\" d=\"M48.8 206.3 L63.2 206.3 L63.2 204.5 L48.8 204.5ZM48.8 206.3\"></path><path class=\"fw ln\" d=\"M29.4 83.4 C29.4 83.4 34.2 85.6 36.2 94.6\"></path><path class=\"fg ln\" d=\"M22.8 74 C21.8 70.2 22.3 66.6 25.9 65.7 C29.5 64.7 31 67.2 32.6 71.4 C33.7 74.5 33.8 77.2 31.3 78.6 C30.5 79.1 30.3 79.1 30.3 79.1 L29.5 83.4 L22.5 81.6\"></path><path class=\"fw\" d=\"M29.5 83.4 L23.1 82.1 L23.5 79.8 L29.9 81.1ZM29.5 83.4\"></path><path class=\"n ln\" d=\"M29.5 83.4 L23.1 82.1 L23.5 79.8 L29.9 81.1ZM29.5 83.4\"></path><path class=\"fw ln\" d=\"M19.2 71.3 C18.4 68.8 20.5 66 23.9 64.9 C27.2 63.8 30.6 64.9 31.4 67.4ZM19.2 71.3\"></path><path class=\"fs\" d=\"M33 76.9 C32.4 78.5 30.5 79.3 28.9 78.9 C27.3 78.5 26.1 77.1 25.6 75.5 C25.6 75.5 26 75.4 26 75.4 C26.5 76.8 27.5 78.1 29 78.5 C30.4 78.9 32.1 78.2 32.7 76.8 C32.7 76.8 33 76.9 33 76.9\"></path><path class=\"n ln\" d=\"M33.1 73.3 L31 73.4 L29.9 76.4\"></path><path class=\"n ln\" d=\"M31.4 67 L19 71\"></path><path class=\"fw ln\" d=\"M19.2 71.3 L16.4 79.3 C16.4 79.3 16.4 79.3 16.4 79.3 L29.9 67.7ZM19.2 71.3\"></path><path class=\"fw ln\" d=\"M21.8 85.7 L26.3 80.7 L23.2 73.6 L16.5 79.2 C16.3 79.4 16.3 79.6 16.5 79.8ZM21.8 85.7\"></path><path class=\"fw\" d=\"M15.5 95.5 L17 80.4 C17 80.3 20 83.6 20 83.6ZM15.5 95.5\"></path><path class=\"n ln\" d=\"M15.6 95.1 L17 80.4 C17 80.3 20.9 84.7 20.9 84.7ZM15.6 95.1\"></path><path class=\"fs\" d=\"M20.8 85 L15.7 94.9 C15.7 94.9 15.6 94.9 15.6 94.9 L19.9 84ZM20.8 85\"></path><path class=\"n ln\" d=\"M20.8 85 L15.7 94.9 C15.7 94.9 15.6 94.9 15.6 94.9 L19.9 84ZM20.8 85\"></path><path class=\"fs ln\" d=\"M23.4 84 L26.1 82.7 L24.8 82.4ZM23.4 84\"></path><g class=\"p-sm\"><path class=\"fw\" d=\"M125.3 18.1 L125.3 52.5 L119.2 46.5 L76.7 46.5 L76.7 18.1ZM125.3 18.1\"></path><path class=\"n ln\" d=\"M125.3 18.1 L125.3 52.5 L119.2 46.5 L76.7 46.5 L76.7 18.1ZM125.3 18.1\"></path><path class=\"n ln\" d=\"M119.2 24.2 L98.7 24.2\"></path><path class=\"n ln\" d=\"M119.2 32.3 L98.7 32.3\"></path><path class=\"fw\" d=\"M94.9 28.7 C94.9 32 92.2 34.7 88.8 34.7 C85.5 34.7 82.8 32 82.8 28.7 C82.8 25.3 85.5 22.6 88.8 22.6 C92.2 22.6 94.9 25.3 94.9 28.7\"></path><path class=\"n ln\" d=\"M94.9 28.7 C94.9 32 92.2 34.7 88.8 34.7 C85.5 34.7 82.8 32 82.8 28.7 C82.8 25.3 85.5 22.6 88.8 22.6 C92.2 22.6 94.9 25.3 94.9 28.7ZM94.9 28.7\"></path><path class=\"fw ln\" d=\"M92 30 C91.5 31.2 90.3 32.1 88.8 32.1 C87.5 32.1 86.4 31.4 85.8 30.3\"></path><path class=\"fp\" d=\"M87.3 27.8 C87.3 28.2 87 28.6 86.6 28.6 C86.1 28.6 85.8 28.2 85.8 27.8 C85.8 27.4 86.1 27 86.6 27 C87 27 87.3 27.4 87.3 27.8\"></path><path class=\"fp\" d=\"M91.9 27.8 C91.9 28.2 91.5 28.6 91.1 28.6 C90.7 28.6 90.3 28.2 90.3 27.8 C90.3 27.4 90.7 27 91.1 27 C91.5 27 91.9 27.4 91.9 27.8\"></path><path class=\"n ln\" d=\"M119.2 40.4 L82.8 40.4\"></path></g><g class=\"p-sp\"><path class=\"n lk\" d=\"M77.1 72.4L68.1 71.6\"></path><path class=\"n lk\" d=\"M80.3 63.7L72.9 58.5\"></path><path class=\"n lk\" d=\"M87.4 57.7L83.6 49.5\"></path></g></svg><span>People experience</span><em class=\"cap\" aria-hidden=\"true\">People experience</em></button>", "<button class=\"story new\" data-act=\"story\" data-i=\"4\"><svg class=\"cv ia\" viewBox=\"-34.6 -47.2 247.2 386.1\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><clipPath id=\"ia-s\"><path d=\"M0 0H178V176H0Z\"></path></clipPath><clipPath id=\"ia-r\"><path d=\"M14 160H164V216H14Z\"></path></clipPath><g clip-path=\"url(#ia-s)\"><g class=\"s-sl\"><rect class=\"fk\" x=\"75\" y=\"36\" width=\"28\" height=\"28\"></rect><rect class=\"fp\" x=\"75\" y=\"63.5\" width=\"28\" height=\"113\"></rect></g></g><path class=\"fw ln\" d=\"M170 167.2 L170 151.2 L168.8 151.2 L168.8 148.8 L167.6 148.8 L162.9 141.8 L158.2 148.8 L157 148.8 L157 151.2 L155.8 151.2 L155.8 166.2 L150.9 166.2 L150.9 159.5 L140.9 159.7 L140.9 172.8 L136 172.8 L136 175.4 L129.9 175.4 L129.9 159.9 C128.7 146.4 126.4 138.1 124.6 131.9 C121.9 123 121.9 118.5 121.9 118.5 C121.9 118.5 121.9 123 119.2 131.9 C116.9 139.7 114.4 144.7 113.1 159.9 L113.1 172.6 L106.5 172.6 L106.5 161.9 L105.5 161.9 C105.5 161.9 104.8 151.4 97.1 151.4 L97.1 149.5 C97.1 149.5 88.5 149.5 88.5 161.9 L87.5 161.9 L87.5 176 L82.4 176 L82.4 173.4 L77.2 173.4 L77.2 169.4 L74.8 166.5 L74.8 131.3 L62.7 131.3 L62.7 161.3 L57.6 161.3 L57.6 170.8 L48.4 170.8 L48.4 142.4 L44.3 134.3 L43.3 135.7 L43.3 131.3 L41.2 126.4 L37.9 105.4 L37.9 125.2 L36.1 138.5 L34.1 141.4 L34 165.3 L22.3 165.6 L22.3 175.3 L17.5 175.3 L17.5 159.7 L19.8 159.7 L19.8 158.5 L18.7 158.5 L18.7 156.1 L19.8 156.1 L19.8 154.9 L18.7 154.9 L18.7 152.6 C18.7 152.6 22.2 151.4 22.2 149 C22.2 146.7 18.7 145.5 18.7 145.5 L18.7 143.1 L16.3 143.1 L16.3 133.7 L13.9 133.7 L13.9 143.1 L11.6 143.1 L11.6 145.5 C11.6 145.5 8 146.7 8 149 C8 151.4 11.6 152.6 11.6 152.6 L11.6 154.9 L10.4 154.9 L10.4 156.1 L11.6 156.1 L11.6 158.5 L10.4 158.5 L10.4 159.7 L12.7 159.7 L12.7 170.5\"></path><path class=\"n ln\" d=\"M65.7 134.4 L71.8 134.4 C72.3 134.4 72.7 134.8 72.5 135.3 L69.5 146.8 C69.3 147.6 68.2 147.6 68 146.8 L64.9 135.3 C64.8 134.8 65.2 134.4 65.7 134.4ZM65.7 134.4\"></path><path class=\"n ln\" d=\"M121.9 136 C123.6 136 124.9 137.4 124.9 139 C124.9 140.7 123.6 142.1 121.9 142.1 C120.2 142.1 118.8 140.7 118.8 139 C118.8 137.4 120.2 136 121.9 136ZM121.9 136\"></path><path class=\"n ln\" d=\"M93.7 154.3 C94.4 154.3 95 154.9 95 155.6 C95 156.4 94.4 157 93.7 157 C92.9 157 92.3 156.4 92.3 155.6 C92.3 154.9 92.9 154.3 93.7 154.3ZM93.7 154.3\"></path><path class=\"fp\" d=\"M93.4 163.8 L94.8 163.8 L94.8 162.4 L93.4 162.4ZM93.4 163.8\"></path><path class=\"fp\" d=\"M97.6 163.8 L99.1 163.8 L99.1 162.4 L97.6 162.4ZM97.6 163.8\"></path><path class=\"fp\" d=\"M101.9 163.8 L103.3 163.8 L103.3 162.4 L101.9 162.4ZM101.9 163.8\"></path><path class=\"n ln\" d=\"M8 176H170\"></path><g class=\"s-sp\"><path class=\"n lk\" d=\"M67.7 44.3L58.1 41.7\"></path><path class=\"n lk\" d=\"M72.1 35.9L64.5 29.4\"></path><path class=\"n lk\" d=\"M105.9 35.9L113.5 29.4\"></path><path class=\"n lk\" d=\"M110.3 44.3L119.9 41.7\"></path></g><path class=\"n ln\" d=\"M14 215H164\"></path><g clip-path=\"url(#ia-r)\"><g class=\"s-cr\"><path class=\"fw\" d=\"M119.6 209.6 C119.6 212.2 117.5 214.4 114.9 214.4 C112.3 214.4 110.2 212.2 110.2 209.6 C110.2 207 112.3 204.9 114.9 204.9 C117.5 204.9 119.6 207 119.6 209.6\"></path><path class=\"fp\" d=\"M114.9 209.7 L116.9 204.5 L112.9 204.5ZM114.9 209.7\"></path><path class=\"fp\" d=\"M114.9 209.7 L120.5 210 L119.2 206.2ZM114.9 209.7\"></path><path class=\"fp\" d=\"M114.9 209.7 L116.4 215.1 L119.6 212.7ZM114.9 209.7\"></path><path class=\"fp\" d=\"M114.9 209.7 L110.3 212.8 L113.5 215.1ZM114.9 209.7\"></path><path class=\"fp\" d=\"M114.9 209.7 L110.6 206.2 L109.4 210ZM114.9 209.7\"></path><path class=\"n ln\" d=\"M119.6 209.6 C119.6 212.2 117.5 214.4 114.9 214.4 C112.3 214.4 110.2 212.2 110.2 209.6 C110.2 207 112.3 204.9 114.9 204.9 C117.5 204.9 119.6 207 119.6 209.6ZM119.6 209.6\"></path><path class=\"fw\" d=\"M73.4 209.6 C73.4 212.2 71.3 214.4 68.7 214.4 C66.1 214.4 63.9 212.2 63.9 209.6 C63.9 207 66.1 204.9 68.7 204.9 C71.3 204.9 73.4 207 73.4 209.6\"></path><path class=\"fp\" d=\"M68.7 209.7 L70.7 204.5 L66.7 204.5ZM68.7 209.7\"></path><path class=\"fp\" d=\"M68.7 209.7 L74.2 210 L73 206.2ZM68.7 209.7\"></path><path class=\"fp\" d=\"M68.7 209.7 L70.1 215.1 L73.3 212.7ZM68.7 209.7\"></path><path class=\"fp\" d=\"M68.7 209.7 L64 212.8 L67.2 215.1ZM68.7 209.7\"></path><path class=\"fp\" d=\"M68.7 209.7 L64.3 206.2 L63.1 210ZM68.7 209.7\"></path><path class=\"n ln\" d=\"M73.4 209.6 C73.4 212.2 71.3 214.4 68.7 214.4 C66.1 214.4 63.9 212.2 63.9 209.6 C63.9 207 66.1 204.9 68.7 204.9 C71.3 204.9 73.4 207 73.4 209.6ZM73.4 209.6\"></path><path class=\"n ln\" d=\"M123.6 204.9 L123.6 200.1 L109.3 195.4 L100.1 189.2 C96.8 187 93.1 185.9 89.2 185.9 L73.5 185.9 C70.3 185.9 67.2 186.8 64.6 188.6 L55.3 194.8 C55 195 55.2 195.4 55.5 195.4 L59.2 195.4 L54.4 200.1 L54.4 202.7 C54.4 204 55.2 205.3 56.4 205.9 L61.9 208.6 C62.4 205.3 65.3 202.8 68.7 202.8 C72.5 202.8 75.6 205.8 75.6 209.6 L108 209.6 C108 205.8 111.1 202.8 114.9 202.8 C118.7 202.8 121.8 205.8 121.8 209.6 L123.6 209.6 L125 208.2 C126.2 207 125.3 204.9 123.6 204.9ZM123.6 204.9\"></path><path class=\"n ln\" d=\"M78.1 185.9 C78.2 186.1 78.1 195.4 78.1 195.4\"></path><path class=\"n ln\" d=\"M64 189.2 L63.9 195.4 L109.1 195.4\"></path><path class=\"fp\" d=\"M55.2 195.4 C55.2 196.6 55.7 197.6 56.5 198.4 L59.2 195.4ZM55.2 195.4\"></path><path class=\"n ln\" d=\"M123.5 204.9 C122.2 204.9 121.2 203.8 121.2 202.5 C121.2 201.2 122.2 200.2 123.5 200.2\"></path><path class=\"n ln\" d=\"M54.6 202.8 L60.9 202.8\"></path><path class=\"n ln\" d=\"M92.8 186.6 L92.8 195.4\"></path></g></g></svg><span>Sector</span><em class=\"cap\" aria-hidden=\"true\">Sector</em></button>"];
-const pad = n => String(n).padStart(2, '0');
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
-const CHEV2 = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 17 5-5-5-5M13 17l5-5-5-5"/></svg>';
-const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-const _hero = hero;
-const CK = () => { try { return (sessionStorage.getItem('ckpos') === 'top' ? 'top' : 'tm'); } catch (e) { return 'tm'; } };
-
-/* stories row: the app's Highlights cards */
-/* hover: the card under the mouse opens and shows what is inside, the others make room */
-function stCw(){
-  const row = document.querySelector('.hz .stories'); if (!row) return; const n = row.children.length, g = 12, w = row.clientWidth - g * (n - 1);
-  const sh = Math.round(Math.min(340, Math.max(220, w / n * 1.45)));
-  row.style.setProperty('--cw', Math.floor(w / (n - 1 + 1.7)) + 'px'); row.style.setProperty('--sh', sh + 'px'); row.style.setProperty('--rz', (sh / 150).toFixed(3));
+let scale = 1;
+/* Opened from the Home Screen (or with ?app): no drawn status bar, the opening plays, and language and theme stay as they were left.
+   Hold the profile photo to open the demo controls */
+const INSTALLED = navigator.standalone===true || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app');
+const KEEP = ['lang','dark','shade','rad'], appRead = () => { try{ const o = JSON.parse(localStorage.getItem('jusurApp'))||{}; delete o.role; delete o.wel; return o; }catch(e){ return {}; } }, appSave = () => { try{ localStorage.setItem('jusurApp',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])))); }catch(e){} };
+if(INSTALLED){
+ document.documentElement.classList.add('app');
+ let ht = 0, hx = 0, hy = 0; const off = () => clearTimeout(ht);
+ document.addEventListener('pointerdown', e => { off(); dragged = false; if(!e.target.closest('.greet')) return; hx = e.clientX; hy = e.clientY; ht = setTimeout(()=>{ dragged = true; navigator.vibrate?.(10); panel(); $('#panel').classList.add('open'); setTimeout(()=>{ dragged = false; },900); },650); });
+ document.addEventListener('pointermove', e => { if(Math.hypot(e.clientX-hx,e.clientY-hy)>10) off(); }); ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,off));
+ document.addEventListener('contextmenu', e => e.preventDefault());
+ document.addEventListener('visibilitychange', () => { if(document.hidden) appSave(); else { setTimeout(fit,50); if(v27()) greetNow(); } }); addEventListener('pagehide',appSave); document.addEventListener('click',()=>setTimeout(appSave,0));
+ document.addEventListener('focusout', () => setTimeout(()=>scrollTo(0,0),60)); [100,400,1200].forEach(n=>setTimeout(()=>fit(),n));
 }
-const stPanel = (h, i) => {
-  const st = i ? D.stories[i - 1] : null, sl = st ? st.slides || [] : [];
-  const top = i ? esc(st.role || '') : 'Only you can see this', big = i ? esc((sl[0] && sl[0].big) || '') : 'A look back at your year with Channels', n = i ? sl.length : 7;
-  const bars = Array.from({ length: n }, () => '<i></i>').join('');
-  return h.replace(/<\/button>$/, `<div class="sxp" aria-hidden="true"><div class="sxb">${bars}</div><small>${top}</small><b>${big}</b><em>${n} ${n > 1 ? 'stories' : 'story'} · Watch ${CHEV}</em></div></button>`);
-};
-const storyRow = () => {
-  const seen = D.stories.map(s => !!S.seen[s.id]);
-  const c = CARDS.map((h, i) => i === 0 ? (S.rc26 ? h.replace('story new rcs', 'story new rcs seen') : h) : seen[i - 1] ? h.replace('class="story new"', 'class="story new seen"') : h).join('');
-  return `<div class="az-st"><div class="screen s-v11 rd v24 v26"><div class="view"><div class="hero fold"><div class="row-scroll stories d1" role="list" aria-label="Highlights">${c}</div></div></div></div></div>`;
-};
-
-/* hold to check in: the app's bar */
-const attBar = () => {
-  const a = S.att, st = a.st, ok = S.fpOk;
-  const lab = ok ? (st === 'in' ? 'You’re checked in' : 'You’re checked out') : st === 'out' ? 'Hold to check in' : st === 'in' ? 'Hold to check out' : `Checked out at ${hm(a.outAt)}`;
-  return `<div class="hb-w"><button class="hb ${st} ${ok ? 'ok' : ''}" id="fpb" ${st === 'done' ? 'disabled' : ''} aria-label="${lab}, press and hold"><i class="hf"></i><span class="hi">${st === 'done' || ok ? ic('check') : FP}</span><s></s><b id="fpt" aria-live="polite">${lab}</b><span class="time" id="timer">${hms(worked())}</span></button></div>`;
-};
-
-/* check-in tab (option C): rises out of the white area; holding fills the whole tab with coral */
-const ckTab = () => {
-  const a = S.att, st = a.st, ok = S.fpOk, A0 = D.attendance;
-  const lab = ok ? (st === 'in' ? 'You’re checked in' : 'You’re checked out') : st === 'out' ? 'Hold to check in' : st === 'in' ? 'Hold to check out' : `Checked out at ${hm(a.outAt)}`;
-  const sub = st === 'out' ? `Shift ${A0.shift} – ${pad(A0.end)}:00` : st === 'in' ? `Checked in at ${hm(a.inAt)}` : 'See you tomorrow';
-  return `<button class="ck-tab ${st} ${ok ? 'ok' : ''}" id="fpb" ${st === 'done' ? 'disabled' : ''} aria-label="${lab}, press and hold"><i class="ck-fill"></i><span class="ck-ic">${st === 'done' || ok ? ic('check') : FP}</span><b id="fpt" aria-live="polite">${lab}</b><span class="ck-time" id="timer">${hms(worked())}</span><small>${sub}</small></button>`;
-};
-
-/* admin only: quick actions with the admin services */
-const adminDock = () => {
-  const qo = S.qdOpen !== false;
-  return `<nav class="qdock ${qo ? '' : 'shut'}" aria-label="Admin services"><div class="qd-items" id="qdItems" ${qo ? '' : 'inert'}>${D.adminQuick.map(([k, i, l, d], n) => `<button class="qd-b" data-act="compose" data-id="${k}" style="--d:${n * 50}ms"><span class="qd-ic">${ic(i)}</span><span class="qd-t"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div><button class="qd-tg" data-act="qdtg" aria-expanded="${qo}" aria-controls="qdItems" aria-label="Admin services" title="Admin services">${ic('grid')}</button></nav>`;
-};
-
-hero = function () {
-  if (S.page !== 'home') return _hero();
-  const ph = S.set.photo, exec = S.persona === 'exec';
-  return `<div class="canopy ap hz"><div class="wrap hero">
-    <div class="ap-row"><button class="ap-greet" data-pop="profile" aria-label="Profile: ${esc(D.user.name)}"><span class="me" style="${ph ? `background-image:url(${IMG('me')})` : ''}">${ph ? '' : 'FA'}</span><span class="gw">${greetWord()}, ${esc(D.user.first)}</span><i class="sun" aria-hidden="true">☀️</i></button></div>
-    ${exec || CK() !== 'top' ? '' : `<div class="ck-top">${attBar()}</div>`}
-    ${isOn('moments') ? `<div class="hl-row"><button class="hl" data-act="channels">Highlights ${CHEV}</button>${S.persona === 'admin' ? adminDock() : ''}</div>${storyRow()}` : S.persona === 'admin' ? `<div class="hl-row">${adminDock()}</div>` : ''}
-  </div></div>`;
-};
-
-/* Time Management: three figures with coloured lines, as in the app */
-const timeMgmt = () => {
-  const A0 = D.attendance, inTm = CK() === 'tm' && S.persona !== 'exec';
-  const c = (k, n, u, l1) => `<div class="${k}"><b>${n}</b><em>${u}</em><span>${l1}</span></div>`;
-  const figs = `<div class="tm24">${c('p', A0.week, `of ${A0.weekOf}`, 'Hours this week')}${c('c', '01', 'Day', 'Not adjusted · needs a fix')}${c('y', pad(A0.remote), 'Days', 'Remote work remaining')}${c('g', pad(A0.leave), 'Days', 'Annual leave balance')}</div>`;
-  if (CK() === 'tab' && S.persona !== 'exec') return `<section class="ck-c" aria-label="Attendance">${ckTab()}<div class="ck-b"><div class="ck-h"><h2 class="ap-t">Time Management</h2><small>${esc(D.today.greg)}</small></div>${figs}<button class="more" data-act="time">More ${CHEV2}</button></div></section>`;
-  if (inTm) return `<section class="ap-sec ov-sec"><h2 class="ap-t">Time Management</h2><div class="ap-ov ck">${attBar()}${figs}<button class="more" data-act="time">More ${CHEV2}</button></div></section>`;
-  return `<section class="ap-ov" aria-label="Attendance overview"><div class="ov-h"><h2 class="ap-t">Time Management</h2><small>${esc(D.today.greg)}</small></div>
-    ${figs}<button class="more" data-act="time">More ${CHEV2}</button></section>`;
-};
-
-/* Worklist cards, as in the app */
-const ST = { progress: 'o', done: 'g', rej: 'r', auto: 'm' };
-const wlCard = ([x, k], on) => {
-  const task = k === 'tasks', tl = x.tl || [], dn = tl.filter(s => s[1] === 'done').length;
-  const p = tl.length ? Math.max(12, Math.round(dn / tl.length * 100)) : 50;
-  const lab = task ? (x.todo ? 'Waiting for you' : 'Pending') : x.lab, cls = task ? 'o' : ST[x.st] || 'o';
-  const when = task ? (x.todo ? x.hint : x.ago) : x.d, ref = task ? taskRef(x) : x.ref;
-  return `<div class="c24${on ? ' on' : ''}" role="button" tabindex="0" aria-current="${on ? 'true' : 'false'}" data-act="wlopen" data-k="${k}" data-id="${x.id}"><div class="c-top"><span class="wt ${task ? '' : 'q'}">${task ? 'Task' : 'Request'}</span><span>${esc(when || '')}</span></div><h3>${esc(x.t)}</h3><div class="prog"><i style="width:${p}%"></i></div><div class="stg"><span class="${cls}">${CLOCK}${esc(lab)}</span><bdi>${esc(ref || '')}</bdi></div></div>`;
-};
-/* Worklist page: same list and detail, the list rows become the app's cards */
-wlRow = function (x, k, sel) { return wlCard([x, k], sel === x.id); };
-
-worklist = function () {
-  const all = wlAll(), n = all.length;
-  return `<section class="ap-sec wl"><h2 class="ap-t">Worklist</h2><div class="gp">${n ? `<div class="wl-grid">${wlPick(3).map(wlCard).join('')}</div>` : wlEmpty()}<button class="more" data-act="wlpage">More ${CHEV2}</button></div></section>`;
-};
-
-/* Events: one list, as in the app */
-
-const e24 = e => {
-  const hol = e.kind === 'hol', wd = (e.full || '').split(',')[0];
-  return `<button class="e24" data-act="${hol ? 'holiday' : 'event'}" data-id="${e.id}"><span class="dt"><b>${pad(e.day)}</b><small>${hol ? MON[e.mon].slice(0, 3) : 'Dec'}</small></span><span class="n"><b>${esc(e.t)}</b><small>${hol ? 'Holiday' : esc(e.loc)}</small></span><span class="dr"><b>${hol ? esc(wd.slice(0, 3)) : esc(e.time)}</b><small>${hol ? 'Nationwide' : esc(e.wd)}</small></span></button>`;
-};
-eventsCard = function () {
-  const list = [...D.events.slice(0, 3).map(e => ({ ...e, kind: 'co' })), ...D.holidays.slice(0, 2).map(h => ({ ...h, kind: 'hol' }))];
-  return `<section class="ap-sec evsec" id="events"><h2 class="ap-t">Events</h2><div class="gp">${list.map(e24).join('')}<button class="more" data-act="calendar">More ${CHEV2}</button></div></section>`;
-};
-
-render = function () {
-  const p = S.persona, pg = S.page;
-  let h = hero();
-  if (pg === 'ai') h += aiPage();
-  else if (pg === 'time') h += timePage();
-  else if (pg === 'worklist') h += wlPage();
-  else if (pg === 'about') h += aboutPage();
-  else {
-    const wide = (p === 'manager' || p === 'exec') && isOn('team') ? teamCard() : (p === 'hr' || p === 'admin') && isOn('studio') ? studioCard() : '';
-    h += `<div class="secs ap-home"><div class="wrap">${isOn('attendance') || p === 'exec' ? timeMgmt() : ''}<div class="ap-grid"><div class="col">${worklist()}</div><div class="col">${isOn('calendar') ? eventsCard() : ''}</div>${p === 'exec' ? `<div class="ap-wide">${timeCard()}</div>` : ''}${wide ? `<div class="ap-wide">${wide}</div>` : ''}</div></div></div>`;
-  }
-  $('#app').innerHTML = h;
-  document.body.classList.toggle('ap-on', pg === 'home');
-  document.body.classList.toggle('ck-tabmode', CK() === 'tab' && p !== 'exec');
-  fitStories();
-  updBadge(); navOn(pageNav()); renderDemo(); hdrSync(); topSync();
-  document.title = `Jusur | ${pg === 'home' ? 'Home' : PAGE_T[pg]}`;
-};
-
-/* Notifications: the redesign we did for the app (no tabs, no status; tinted icon tiles, section bands, full-width rows, coral dot, coral "Mark all as read") */
-const NK = n => n.k === 'task' ? ['t', 'clock'] : n.k === 'news' ? ['n', 'mega'] : n.k === 'offer' ? ['n', 'gift'] : n.st === 'rej' || n.st === 'auto' ? ['r', 'x'] : n.st === 'done' ? ['g', 'check'] : ['p', 'file'];
-POP.notifs = () => {
-  const V0 = ntVis(), V = V0.slice(0, S.ntShow), un = unread(), groups = [];
-  V.forEach(n => { const g = groups.find(z => z[0] === n.g); g ? g[1].push(n) : groups.push([n.g, [n]]); });
-  return `<div class="ph"><h3>Notifications</h3><button class="link" data-act="readall" ${un ? '' : 'disabled'}>Mark all as read</button></div>
-    ${groups.length ? groups.map(([g, xs], gi) => `<div class="jn-g"><div class="jn-h"><span>${esc(g)}</span>${gi === groups.length - 1 && groups.length > 1 && /earlier/i.test(g) ? `<button data-act="nclear" data-id="${esc(g)}">Clear</button>` : ''}</div>${xs.map(n => { const [c, i] = NK(n); return `<article class="jn ${n.read ? 'read' : ''}" data-act="ngo" data-id="${n.id}" role="button" tabindex="0"><span class="jn-ic ${c}">${ic(i)}</span><span class="jn-tx"><span class="jn-l1"><b>${esc(n.t)}</b>${n.read ? '' : '<i class="jn-dot" aria-label="Unread"></i>'}</span><small>${esc(n.what)}</small></span><time>${esc(n.tm)}</time></article>`; }).join('')}</div>`).join('')
-    : `<div class="empty"><b>You’re all caught up</b>New notifications will appear here.</div>`}
-    ${V0.length > V.length ? `<button class="sx-more nt-more" data-act="ntmore">Show older notifications · ${V0.length - V.length}</button>` : ''}`;
-};
-
-/* stories fill the row: six cards across the page width, never smaller than in the app (phones scroll) */
-function fitStories() {
-  const st = $('.az-st'); if (!st) return;
-  if (st.closest('.hz')) { st.style.setProperty('--stz', '1'); return stCw(); }
-  const row = st.querySelector('.stories'), last = row && row.lastElementChild; if (!last) return;
-  st.style.setProperty('--stz', '1');
-  const natural = last.offsetLeft + last.offsetWidth - row.firstElementChild.offsetLeft;
-  const pe = st.parentElement, cs = getComputedStyle(pe), w = pe.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  st.style.setProperty('--stz', String(Math.max(1, Math.floor(w / natural * 1000) / 1000)));
+/* iOS can report a height that leaves out the status bar at the first moment */
+function appInset(){ const p = document.createElement('i'); p.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top)'; document.body.append(p); const n = p.offsetHeight; p.remove(); return n; }
+function appHeight(){ const p = document.createElement('i'); p.style.cssText = 'position:absolute;visibility:hidden;height:100vh'; document.body.append(p); const vh = p.offsetHeight; p.remove(); const gap = screen.height-innerHeight; return Math.max(innerHeight, innerWidth<innerHeight&&gap>0&&gap<=appInset()+2?screen.height:0, vh); }
+let appSat = 0;
+function fit(){
+ const mob = innerWidth<=900, d = $('#device'), w = $('#wrap');
+ if(mob){ scale = Math.min(innerWidth/430, 1.3); const full = INSTALLED?appHeight():innerHeight, h = full/scale; if(INSTALLED) document.documentElement.style.setProperty('--full',full+'px'); d.style.setProperty('--vh',h+'px'); w.style.cssText = `width:${430*scale}px;height:${full}px;margin:0 auto`; if(INSTALLED){ const n = appInset()/scale; appSat = n; d.style.setProperty('--sat',n+'px'); d.style.setProperty('--nx',Math.max(0,n-52)+'px'); } }
+ else { scale = Math.min(1,(innerHeight-40)/956,(innerWidth-520)/454); w.style.cssText = `width:${454*scale}px;height:${956*scale}px`; }
+ d.style.transform = `scale(${scale})`;
 }
-addEventListener('resize', fitStories);
+addEventListener('resize', fit);
+$('#view').addEventListener('scroll', () => { chrome(); if(!layer) navScroll($('#view')); }, {passive:true});
+$('#nav').addEventListener('focusin', e => { if(navMini&&layer!=='ai'&&e.target.matches(':focus-visible')) navSet(false); });
+document.addEventListener('input', e => { const k = e.target.dataset?.sv; if(!k) return; if(e.target.type==='radio') svcV[k.split(':')[0]] = +k.split(':')[1]; else svcV[k] = e.target.type==='checkbox'?e.target.checked:e.target.value; });
+/* Stories turn from tall cards into circles over the first 76 px of scrolling. If the finger stops halfway, finish the nearer shape */
+let touching = false, settleT = 0;
+const finishMorph = () => { const v = $('#view'), s = v.scrollTop; if(S.nav!=='home' || touching || layer || calmNow() || s<=1 || s>=MORPH-1) return; v.scrollTo({top:s<MORPH/2?0:MORPH,behavior:'smooth'}); };
+$('#view').addEventListener('touchstart',()=>{ touching = true; clearTimeout(settleT); },{passive:true});
+['touchend','touchcancel'].forEach(e=>$('#view').addEventListener(e,()=>{ touching = false; settleT = setTimeout(finishMorph,180); },{passive:true}));
+$('#view').addEventListener('scroll',()=>{ clearTimeout(settleT); settleT = setTimeout(finishMorph,180); },{passive:true});
+let timeKey = ''; setInterval(() => { if(!v27()||S.tod!=='auto') return; const k = riyadh()+dayPart(); if(k===timeKey) return; const first = !timeKey, part = dayPart()!==timeKey.replace(/\d+/,''); timeKey = k; const e = $('#status span'); if(e) e.textContent = statusTime(); if(part&&!first) greetNow(); }, 2000);
+setInterval(() => { if(S.att==='work'||S.att==='sync'){ S.min++; const e=$('.time'); if(e) e.textContent=hm(S.min); chrome(); } }, 60000);
 
-/* Your 2026 Journey: the seven stories rebuilt with HR's feedback, played as in the app */
-const RCF = ['Story-01-Opening', 'Story-09-Training', 'Story-10-Annual-leave', 'Story-13-Newborn', 'Story-14-Graduation', 'Story-16-Promotion', 'Story-18-Closing'];
-const RCD = 7000, RCE = 'cubic-bezier(.16,1,.3,1)', RCIO = 'cubic-bezier(.7,0,.18,1)';
-A.recap26 = async () => {
-  if ($('#rc26')) return;
-  let svgs;
-  try { svgs = await Promise.all(RCF.map(n => fetch('rcfix/' + n + '.svg').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => t.replace(/<\?xml[^>]*\?>/, '')))); }
-  catch (e) { return toast('The story could not load. Try again.'); }
-  svgs = svgs.map((t, k) => t.replace(/id="([^"]+)"/g, (m, a) => `id="s${k}-${a}"`).replace(/url\(#([^)]+)\)/g, (m, a) => `url(#s${k}-${a})`).replace(/href="#([^"]+)"/g, (m, a) => `href="#s${k}-${a}"`));
-  const wrap = document.createElement('div'); wrap.id = 'rc26'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Your 2026 Journey');
-  wrap.innerHTML = `<div class="rc-frame"></div><button class="rc-x" aria-label="Close">${ic('x')}</button>`;
-  const x = wrap.querySelector('.rc-frame');
-  x.innerHTML = svgs.map(t => `<div class="rcf" style="position:absolute;inset:0;visibility:hidden">${t.replace('<svg ', '<svg preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;overflow:hidden" ')}</div>`).join('')
-    + `<div class="rcb" style="position:absolute;left:3.7%;right:3.7%;top:2.15%;display:flex;gap:3px;z-index:3;pointer-events:none">${RCF.map(() => '<span style="flex:1;height:2.5px;background:currentColor;opacity:.35;position:relative;overflow:hidden"><i style="position:absolute;inset:0;background:currentColor;transform-origin:left;transform:scaleX(0);display:block;opacity:1"></i></span>').join('')}</div>`;
-  document.body.append(wrap); document.body.style.overflow = 'hidden';
-  const pg = [...x.querySelectorAll('.rcf')], bars = [...x.querySelectorAll('.rcb i')], bw = x.querySelector('.rcb');
-  pg.forEach(p => { const c = p.querySelector('[id$="-Story chrome"]'); if (c) c.querySelectorAll(':scope > rect').forEach(r => r.style.display = 'none'); });
-  wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
-  let i = -1, an = [], t0 = 0, el = 0, paused = false, raf = 0, timers = [];
-  const tb = e => { try { return e.getBBox(); } catch (_) { return { x: 0, y: 0, width: 0, height: 0 }; } };
-  const Am = (e, kf, delay, dur, ease = RCE) => { e.style.transformBox = 'fill-box'; e.style.transformOrigin = '50% 50%'; const k = e.animate(kf, { delay, duration: dur, easing: ease, fill: 'both' }); an.push(k); return k; };
-  const count = (e, delay, dur) => { const n = parseInt(e.textContent, 10), s0 = e.textContent; if (!(n > 1)) return; e.textContent = '0'; timers.push({ at: delay, dur, f: p => e.textContent = p >= 1 ? s0 : String(Math.max(0, Math.round(n * (1 - Math.pow(1 - p, 3))))) }); };
-  const build = p => { an.forEach(k => k.cancel()); an = []; timers = []; const svg = p.querySelector('svg'), g = svg.querySelector('g[clip-path]'); const items = [];
-    [...g.children].forEach(c => { const id = (c.id || '').replace(/^s\d+-/, ''); if (id === 'Background' || id === 'Story chrome' || (c.tagName === 'rect' && /url/.test(c.getAttribute('fill') || ''))) return;
-      if (c.tagName === 'g' && !/logo|Buttons/.test(id)) [...c.children].forEach(k => items.push(k)); else items.push(c); });
-    items.sort((a, b) => tb(a).y - tb(b).y); let d = 250;
-    items.forEach(e => { const tag = e.tagName, fs = parseFloat(e.getAttribute('font-size') || 0), id = (e.id || '').replace(/^s\d+-/, '');
-      if (tag === 'svg') { Am(e, [{ clipPath: 'inset(100% 0 0 0)', transform: 'translateY(24px)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], d, 1400, RCIO); d += 200; return; }
-      if (id === 'Square') { Am(e, [{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'none' }], d + 500, 900, RCIO); return; }
-      if (id === 'Frame') { Am(e, [{ transform: 'scaleY(0)', transformOrigin: '50% 100%' }, { transform: 'none' }], d, 900, RCIO); d += 150; return; }
-      if (tag === 'text' && fs >= 200) { const ghost = e.getAttribute('fill') === 'none'; Am(e, [{ opacity: 0, transform: `translateY(${ghost ? 120 : 60}px)` }, { opacity: 1, transform: 'none' }], d, ghost ? 1700 : 1300); if (!ghost && e.textContent.length <= 2 && !/^(20|26|27)$/.test(e.textContent)) count(e, d, 1300); d += 160; return; }
-      if (e.getAttribute('transform')) { const k = e.animate([{ opacity: 0 }, { opacity: 1 }], { delay: d, duration: 900, easing: RCE, fill: 'both' }); an.push(k); d += 110; return; }
-      Am(e, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], d, 900); d += 110; });
-  };
-  const ink = p => { const bg = p.querySelector('[id$="-Background"]'); const f = (bg && bg.getAttribute('fill') || '').toLowerCase(); return f === '#ffffff' ? '#4F008C' : '#FFFFFF'; };
-  const show = k => { if (k < 0) k = 0; if (k >= pg.length) { close(); return; } const old = pg[i]; i = k; const p = pg[i]; p.style.visibility = 'visible'; p.style.zIndex = 2; build(p);
-    p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
-    if (old && old !== p) { old.style.zIndex = 1; old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }).onfinish = () => { if (pg[i] !== old) { old.style.visibility = 'hidden'; old.getAnimations().forEach(a => a.cancel()); } }; }
-    bw.style.color = ink(p); bars.forEach((b, j) => b.style.transform = `scaleX(${j < i ? 1 : 0})`); el = 0; t0 = performance.now(); if (paused) an.forEach(a => a.pause()); };
-  const loop = now => { raf = requestAnimationFrame(loop); if (paused) { t0 = now - el; return; } el = now - t0; bars[i].style.transform = `scaleX(${Math.min(1, el / RCD)})`; timers.forEach(q => { const pr = (el - q.at) / q.dur; if (pr >= 0) q.f(Math.min(1, pr)); }); if (el >= RCD && i < pg.length - 1) show(i + 1); };
-  const pause = v => { paused = v; an.forEach(a => v ? a.pause() : a.play()); };
-  const close = () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', key, true); S.rc26 = 1; x.animate([{ transform: 'none' }, { transform: 'translateX(106%)' }], { duration: 300, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }); wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => { wrap.remove(); document.body.style.overflow = ''; if (S.page === 'home') render(); }; };
-  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === ' ') { e.preventDefault(); pause(!paused); } };
-  document.addEventListener('keydown', key, true);
-  wrap.querySelector('.rc-x').onclick = close;
-  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
-  let pd = null;
-  x.addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, h: setTimeout(() => { if (pd) { pd.held = true; pause(true); } }, 200) }; });
-  x.addEventListener('pointerup', e => { if (!pd) return; const q = pd; pd = null; clearTimeout(q.h); const dx = e.clientX - q.x, r = x.getBoundingClientRect();
-    if (q.held) { pause(false); return; } if (Math.abs(dx) > 44) { dx < 0 ? show(i + 1) : show(i - 1); return; }
-    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
-    if (fy < .09 && fx > .9) { close(); return; } if (fy < .09 && fx > .82) { pause(!paused); return; }
-    if (i === pg.length - 1 && fy > .77 && fy < .84) { if (fx < .5) show(0); else close(); return; }
-    fx < .34 ? show(i - 1) : show(i + 1); });
-  show(0); raf = requestAnimationFrame(loop);
-};
-
-/* 2. Check-in: the app's scatter. Fine lines and small squares leave the end of the bar; coral in, green out */
-function scatterWeb(bar, out){
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  let box = document.getElementById('burst'); if (!box) { box = document.createElement('div'); box.id = 'burst'; document.body.append(box); }
-  const tones = out ? ['#00c48c','#00c48c','#00c48c','#3fdcae','#a3efd6'] : ['#ff375e','#ff375e','#ff375e','#ff6b87','#ffa3b4'];
-  const r = bar.getBoundingClientRect(), x0 = r.right, y0 = r.top, h = r.height, rnd = (a,b) => a + Math.random()*(b-a);
-  for (let i = 0; i < 54; i++) {
-    const e = document.createElement('i'), line = i%2, w = line ? 2 : [2,3,4,5][(i>>1)%4], l = line ? [7,10,13,16][(i>>1)%4] : w, back = i%4 ? rnd(10,250) : rnd(-14,30), up = rnd(30,170), fall = rnd(90,300), spin = rnd(-1,1)*220;
-    e.style.cssText = `left:${x0 - rnd(0,14) - w/2}px;top:${y0 + rnd(0,h) - l/2}px;width:${w}px;height:${l}px;background:${tones[i%5]}`; box.append(e);
-    e.animate([{transform:'translate(0,0) rotate(0) scale(.4)',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translate(${-back*.7}px,${-up}px) rotate(${spin*.5}deg) scale(1)`,opacity:1,offset:.38,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${-back}px,${fall-up}px) rotate(${spin}deg) scale(.7)`,opacity:0}],{duration:rnd(900,1500),delay:rnd(0,90),fill:'both'}).onfinish = () => e.remove();
-  }
+function boot(d){ const aw = EVENTS.indexOf(AWARD); if(aw>=0) EVENTS.splice(aw,1); chTab = chI = 0; S = {...structuredClone(DEFAULT), ...(d.S||{})}; D = d.D||freshData(); loadEvents(); }
+/* A link between the versions carries the version and the language */
+const QS_ = new URLSearchParams(location.search), FROM = {...(QS_.get('lang')==='ar'?{lang:'ar'}:{}), ...(/^2[56]$/.test(QS_.get('ver')||'')?{ver:QS_.get('ver')}:{}), ...(/^[1-6]$/.test(QS_.get('welcome')||'')?{wel:QS_.get('welcome')}:{}), ...({'1':'faisal','2':'sara','ceo':'ceo'}[QS_.get('p')]?{rp:{'1':'faisal','2':'sara','ceo':'ceo'}[QS_.get('p')]}:{})};
+const start = d => { boot(d||{S:INSTALLED?{...appRead(),...FROM}:FROM}); fit(); all(false); if(INSTALLED||v26()) launch(); };
+start();
 }
-const _punch = A.punch;
-A.punch = () => { const b = $('#fpb'), out = S.att.st === 'in'; if (b && S.att.st !== 'done') { b.classList.add('full'); scatterWeb(b, out); } _punch(); };
-
-
-
-history.scrollRestoration = "manual";
-render();
-setTimeout(() => $('#splash').classList.add('out'), 700);
-})();
