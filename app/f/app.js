@@ -1104,7 +1104,7 @@ setInterval(() => { if(S.att==='work'||S.att==='sync'){ S.min++; const e=$('.tim
 
 function boot(d){ const aw = EVENTS.indexOf(AWARD); if(aw>=0) EVENTS.splice(aw,1); chTab = chI = 0; S = {...structuredClone(DEFAULT), ...(d.S||{})}; D = d.D||freshData(); loadEvents(); }
 /* A link between the versions carries the version and the language */
-const QS_ = new URLSearchParams(location.search), FROM = {...(QS_.get('lang')==='ar'?{lang:'ar'}:{}), ...(/^2[56]$/.test(QS_.get('ver')||'')?{ver:QS_.get('ver')}:{}), ...(/^[1-6]$/.test(QS_.get('welcome')||'')?{wel:QS_.get('welcome')}:{}), ...({'1':'faisal','2':'sara','ceo':'ceo'}[QS_.get('p')]?{rp:{'1':'faisal','2':'sara','ceo':'ceo'}[QS_.get('p')]}:{})};
+const QS_ = new URLSearchParams(location.search), FROM = {...(QS_.get('lang')==='ar'?{lang:'ar'}:{}), ...(/^2[56]$/.test(QS_.get('ver')||'')?{ver:QS_.get('ver')}:{}), ...(/^[1-6]$/.test(QS_.get('welcome')||'')?{wel:QS_.get('welcome')}:{}), ...({'1':'faisal','2':'sara','ceo':'ceo'}[QS_.get('p')]?{rp:{'1':'faisal','2':'sara','ceo':'ceo'}[QS_.get('p')]}:{}), ...(/^(newborn|marriage|education|hajj)$/.test(QS_.get('life')||'')?{rlife:QS_.get('life')}:{})};
 const start = d => { boot(d||{S:INSTALLED?{...appRead(),...FROM}:FROM}); fit(); all(false); if(INSTALLED||v26()) launch(); };
 start();
 }
