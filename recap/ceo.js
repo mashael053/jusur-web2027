@@ -5,7 +5,7 @@
 const J = window.J26, { esc, lines, E } = J, { add, $, $$, css, sub, P, M, W, C, roll } = J.kit;
 const S7 = J.scenes27, L2 = '#E4D4F2', CO = '#FF375E';
 
-J.employees.push({ id: 'ceo', ceo: true, label: 'CEO', name: { en: 'Faisal', ar: 'فيصل' }, gender: 'm', join: '2021-01-01', life: [] });
+J.employees.push({ id: 'ceo', ceo: true, label: 'CEO', name: { en: 'Abu Nawaf', ar: 'أبو نواف' }, gender: 'm', join: '2021-01-01', life: [] });
 
 /* ---------- words, English and Arabic, as in the approved screens ---------- */
 const T = {
