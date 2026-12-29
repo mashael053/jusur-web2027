@@ -498,3 +498,6 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .mjz .ce .cen>span{display:flex;justify-content:space-between;align-items:baseline}
 .fyr button svg,[dir=rtl] .fyr button svg{transform:none!important}
 .fyr .lx{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* Employee voice (user, 18:42): lighter label and a thinner icon line, as the rest of the page */
+.fpg>.m3h:not(.fln) .m3c b{font-weight:500;font-size:14px}
+.fpg>.m3h:not(.fln) .m3c .lx{width:40px;height:40px;stroke-width:.9}
