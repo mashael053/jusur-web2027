@@ -9,8 +9,8 @@ const ST = {end:['End','منتهية'], live:['Active','قائمة'], soon:['Upc
 function commCard(c){
  return `<article class="cmc box"><div class="cmt"><span class="cmk">${c.code}</span><span class="cms ${c.st}">${T(ST[c.st])}</span></div>
  <div class="cmh"><h3>${T(c.n)}</h3><button class="cmb" data-a="mjsvc:${c.code}">${c.kind==='comm'?t('View commission','عرض العمولة'):t('View competition','عرض المسابقة')}${chev()}</button></div>
- <div class="cmd"><div><small>${t('Start date','تاريخ البداية')}</small><b>${dAr(c.s)}</b></div><div><small>${t('End date','تاريخ النهاية')}</small><b>${dAr(c.e)}</b></div></div>
- ${c.pay?`<div class="cmp">${mi('cal')}<small>${t('Expected payment date','تاريخ الصرف المتوقع')}</small><b>${dAr(c.pay)}</b></div>`:''}</article>`;
+ <div class="cmf"><div class="cmd"><div><small>${t('Start date','تاريخ البداية')}</small><b>${dAr(c.s)}</b></div><div><small>${t('End date','تاريخ النهاية')}</small><b>${dAr(c.e)}</b></div></div>
+ ${c.pay?`<div class="cmp">${mi('cal')}<small>${t('Expected payment date','تاريخ الصرف المتوقع')}</small><b>${dAr(c.pay)}</b></div>`:''}</div></article>`;
 }
 function commSec(){
  return `<section class="box mjc cmx" aria-label="${t('Competition & Direct Commission','المسابقات والعمولة المباشرة')}"><div class="mjh"><h2>${t('Competition & Direct Commission','المسابقات والعمولة المباشرة')}</h2><button class="more" data-a="mjsvc:comm">${t('More','المزيد')}${chev()}</button></div>

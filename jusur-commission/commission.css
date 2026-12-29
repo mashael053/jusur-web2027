@@ -1,4 +1,4 @@
-.cmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.cmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
 .cmc{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:10px;box-shadow:none}
 .cmt{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cmk{font-size:14px;font-weight:500;color:var(--pt);letter-spacing:.01em}
@@ -21,3 +21,5 @@
 .cmx .cmg>*{margin:0!important}
 @media(max-width:1100px){.cmg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.cmg{grid-template-columns:minmax(0,1fr)}}
+
+.cmf{margin-top:auto;display:flex;flex-direction:column;gap:10px}
