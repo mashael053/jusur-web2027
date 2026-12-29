@@ -1,0 +1,108 @@
+/* My jusur and My channels: today's web structure, Home's look */
+.mjt{font-size:26px;line-height:34px;font-weight:700;color:var(--pt);margin:4px 0 22px}
+.mjo .mjm{max-width:1420px;margin:-64px auto 0;padding:0 32px 120px;position:relative}
+.mjp{display:flex;flex-direction:column;gap:24px}
+.mjc{padding:22px 24px 24px}
+.mjh{display:flex;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--hair)}
+.mjh h2{font-size:18px;line-height:24px;font-weight:500;color:var(--pt);position:relative;padding-inline-start:16px}
+.mjh h2::before{content:"";position:absolute;inset-inline-start:0;top:8px;width:8px;height:8px;background:var(--c)}
+.mjh .more{margin-inline-start:auto}
+.mjeye{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--pt)}
+.mjeye:hover{background:var(--tint)}
+.mjeye .lx{width:20px;height:20px}
+.lx .k,.mji .k{stroke:var(--c)}
+.mjq{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--tint);color:var(--pt)}
+.mjq .lx{width:24px;height:24px}
+/* profile */
+.mjpr{display:grid;grid-template-columns:minmax(300px,1fr) minmax(260px,auto) auto;align-items:center;gap:28px}
+.mjpr .mjacts{display:grid;grid-template-columns:repeat(2,minmax(170px,auto))}
+.mjwho b{white-space:nowrap}
+.mjwho{display:flex;align-items:center;gap:16px}
+.mjwho img{width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line)}
+.mjwho b{display:flex;align-items:center;gap:8px;font-size:18px;line-height:26px;color:var(--pt)}
+.mjwho em{font:500 12px/20px "STC Forward";font-style:normal;padding:0 8px;border-radius:5px;background:var(--tint);color:var(--pt)}
+.mjwho span{display:block;color:var(--ink);margin-top:2px}
+.mjinfo{display:grid;gap:10px;padding-inline:28px;border-inline:1px solid var(--hair)}
+.mjinfo div{display:grid;grid-template-columns:80px 1fr;gap:12px}
+.mjinfo dt{color:var(--mute)}.mjinfo dd{font-weight:500;margin:0}
+.mjacts,.mjsvcs{display:flex;gap:10px;flex-wrap:wrap}
+.mjact{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:8px;background:var(--soft);font-weight:500;font-size:14px;transition:background .15s}
+[dir=rtl] .mjact{padding:6px 6px 6px 14px}
+.mjact:hover{background:var(--tint)}
+.mjact .mjq{width:36px;height:36px;background:var(--card)}
+.mjact .mjq .lx{width:20px;height:20px}
+.mjsvcs{justify-content:center;padding-top:20px;margin-top:22px;border-top:1px solid var(--hair)}
+/* month and year */
+.mjmo{display:flex;align-items:center;gap:6px;margin-inline:auto;height:38px;padding:0 6px;border-radius:8px;background:var(--soft)}
+.mjmo span{display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:500}
+.mjmo span .lx{width:18px;height:18px;color:var(--pt)}
+.mjmo button{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--pt)}
+.mjmo button:first-child .lx{transform:scaleX(-1)}
+[dir=rtl] .mjmo button:first-child .lx{transform:none}[dir=rtl] .mjmo button:last-child .lx{transform:scaleX(-1)}
+.mjmo button:disabled{opacity:.35}
+.mjmo.one{padding:0 4px}
+/* financial */
+.mjfin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.mjcol{display:flex;flex-direction:column;gap:14px}
+.mjcol+.mjcol{padding-inline-start:20px;border-inline-start:1px solid var(--hair)}
+.mjcol dl{display:grid;gap:8px;margin:0}
+.mjcol dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mjcol dt{color:var(--ink)}
+.mjcol dd{margin:0;font-weight:500;font-size:17px;display:flex;align-items:center;gap:8px}
+.mjcol dd::before{content:"";width:3px;height:16px;border-radius:2px;background:currentColor}
+.mjcol dd.p{color:var(--pt)}.mjcol dd.g{color:var(--gt)}.mjcol dd.c{color:var(--ct)}
+.mjdots{letter-spacing:2px}
+.mjtab{height:38px;border-radius:8px;background:var(--soft);font-weight:500;color:var(--pt)}
+.mjtab:hover{background:var(--tint)}
+/* performance */
+.mjperf{list-style:none;margin:0;padding:8px 0 0;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.mjperf::before{content:"";position:absolute;top:96px;inset-inline:16.6%;height:2px;background:var(--line)}
+.mjperf li{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;position:relative}
+.mjsi{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;background:var(--tint);color:var(--pt)}
+.mjsi .lx{width:24px;height:24px}
+.mjperf b{font-weight:500}
+.mjdot{width:14px;height:14px;background:var(--card);border:2px solid var(--line);margin:8px 0;position:relative;z-index:1}
+.mjperf li.on .mjdot{background:var(--c);border-color:var(--c)}
+.mjperf em{font:500 13px/18px "STC Forward";font-style:normal;color:var(--mute)}
+.mjperf li.on em{color:var(--ct)}
+.mjperf .btn{margin-top:6px;min-width:96px}
+.mjperf .btn:disabled{opacity:.4}
+/* loan and policies */
+.mjg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.mjtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mjtile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 10px 16px;border-radius:8px;background:var(--soft);text-align:center}
+.mjtile b{font-weight:500;min-height:40px;display:flex;align-items:center}
+.mjtile .btn{min-width:96px}
+.mjpols{display:flex;flex-direction:column;gap:10px}
+.mjpol{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--hair);border-radius:8px;text-align:start;transition:background .15s}
+.mjpol:hover{background:var(--soft)}
+.mjpol>span{flex:1}.mjpol b{font-weight:500}
+.mjpol small{display:block;color:var(--ct);font-size:12px;margin-top:2px}
+.mjpol .lx{width:22px;height:22px}
+.mjpol .lx.grn{color:var(--gt)}.mjpol .lx.red{color:var(--ct)}
+.mjpol.no{border-color:var(--c);background:color-mix(in srgb,var(--c) 5%,var(--card))}
+/* channels */
+.mjvoice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mjsup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mjv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:124px;padding:18px 10px;border-radius:8px;background:var(--soft);font-weight:500;text-align:center;transition:background .15s,transform .15s}
+.mjv:hover{background:var(--tint);transform:translateY(-2px)}
+.mjv .mjq{background:var(--card)}
+.mjmaak{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:center}
+.mjlogo{display:flex;flex-direction:column;align-items:center;gap:18px}
+.maak{font:800 64px/1 JY,"STC Forward";color:var(--pt);position:relative;padding-top:8px}
+.maak i{position:absolute;top:2px;inset-inline-end:34%;width:9px;height:9px;background:var(--c)}
+.mjmb{display:grid;gap:10px;width:100%}
+.mjmb button{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:8px;background:var(--soft);font-weight:500;text-align:start}
+.mjmb button:hover{background:var(--tint)}
+.mjmb button span{flex:1;padding-inline-start:12px;border-inline-start:1px solid var(--line)}
+.mjmb .lx{color:var(--pt)}
+.mjgoals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px;margin:0;padding:24px;border:1px solid var(--line);border-radius:8px}
+.mjgoals legend{padding:0 12px;margin:auto;color:var(--ct);font-weight:500;font-size:16px}
+.mjgoals div{display:flex;align-items:center;gap:12px;line-height:20px}
+.mjbig .mjbt{display:flex;align-items:center;gap:18px;padding:0;overflow:hidden;text-align:start;min-height:96px}
+.mjbt>i{align-self:stretch;width:96px;display:grid;place-items:center;background:var(--p);color:#fff}
+.mjbt>i .lx{width:36px;height:36px}.mjbt>i .k{stroke:#ff8fa3}
+.mjbt>span{flex:1}.mjbt b{display:block;font-size:17px;font-weight:500}.mjbt small{color:var(--mute)}
+.mjbt>.lx:last-child{margin-inline-end:22px}
+@media(max-width:1180px){.mjpr{grid-template-columns:1fr 1fr}.mjacts{grid-column:1/-1}.mjvoice,.mjsup{grid-template-columns:repeat(3,minmax(0,1fr))}.mjgoals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.mjpr,.mjfin,.mjg2,.mjmaak{grid-template-columns:1fr}.mjinfo{padding:0;border:0}.mjcol+.mjcol{padding:16px 0 0;border:0;border-top:1px solid var(--hair)}.mjvoice,.mjsup,.mjtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.mjgoals{grid-template-columns:1fr}.mjperf{grid-template-columns:1fr;gap:18px}.mjperf::before{display:none}}
