@@ -1,5 +1,5 @@
 /* Loan and benefit, per employee (user, 29 Dec 2026, 08:00): HR shows each employee only the services they can apply for, up to 11.
-   No scrolling (asked by the GM): up to 6 sit in one row; 7 to 11 sit in two rows, the first row taking the extra one (7 = 4+3 ... 11 = 6+5).
+   No scrolling (asked by the GM): up to 7 sit in one row; 8 to 11 sit in two rows, the first row taking the extra one (8 = 4+4 ... 11 = 6+5).
    Four personas for the developers: the full list, Fatimah (7), Abdullah (5) and a new joiner (3). The demo bar switches them; ?persona=1..4 */
 Object.assign(LART, {
  nursery:'<path class="n ln" d="M18 104H142"/><path class="fw ln" d="M44 54H112C112 78 96 90 78 90 60 90 44 78 44 54Z"/><path class="fp" d="M44 54A34 34 0 0 1 78 22V54Z"/><path class="n ln" d="M44 54A34 34 0 0 1 78 22V54M112 54H124L128 44"/><circle class="fw ln" cx="58" cy="98" r="7"/><circle class="fw ln" cx="100" cy="98" r="7"/><path class="n ln" d="M66 90 62 92M92 90 96 92"/><path class="fk mv2" d="M74 30H82V38H74Z"/>',
@@ -14,6 +14,6 @@ const PERSONAS = [{n:['Full list','القائمة كاملة'], s:LOANS.map(l =>
  {n:['Abdullah','عبدالله'], s:['NPL','CRL','EA','SHA','AH']},
  {n:['New joiner','موظف جديد'], s:['NPL','CRL','SHA']}];
 S.persona = Math.max(0, Math.min(3, (+new URLSearchParams(location.search).get('persona') || 1) - 1));
-const loanBlock = () => { const list = LOANS.filter(l => PERSONAS[S.persona].s.includes(l[0])), n = list.length, cols = n <= 6 ? n : Math.ceil(n / 2);
- return `<section class="m3h fln fl${n > 6 ? '2' : '1'}" aria-label="${t('Loan and benefit','القروض والمزايا')}"><h2>${t('Loan and benefit','القروض والمزايا')}</h2><div class="m3r" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(x => `<button class="m3c m3a" data-a="mjsvc:${x[0]}"><span class="m3art" aria-hidden="true"><svg class="ia" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet">${LART[x[1]]}</svg></span><b>${T(x[2])}</b></button>`).join('')}</div></section>`; };
+const loanBlock = () => { const list = LOANS.filter(l => PERSONAS[S.persona].s.includes(l[0])), n = list.length, cols = n <= 7 ? n : Math.ceil(n / 2); /* one row up to 7 (user, 08:10) */
+ return `<section class="m3h fln fl${n > 7 ? '2' : '1'}" aria-label="${t('Loan and benefit','القروض والمزايا')}"><h2>${t('Loan and benefit','القروض والمزايا')}</h2><div class="m3r" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(x => `<button class="m3c m3a" data-a="mjsvc:${x[0]}"><span class="m3art" aria-hidden="true"><svg class="ia" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet">${LART[x[1]]}</svg></span><b>${T(x[2])}</b></button>`).join('')}</div></section>`; };
 A.persona = i => { S.persona = +i; const u = new URL(location.href); S.persona ? u.searchParams.set('persona', S.persona + 1) : u.searchParams.delete('persona'); history.replaceState(null, '', u); draw(); };
