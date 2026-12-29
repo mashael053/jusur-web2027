@@ -392,3 +392,6 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .pfres .pfb{margin-top:18px}
 @media(max-width:900px){.pfr{grid-template-columns:auto 1fr}.pfr .pfb{grid-column:1/-1;width:100%}}
 [dir=rtl] .pfb svg{transform:none}
+.mjpf li.done::before{border-color:var(--p);background:var(--p)}
+.mjpf li.done div span{color:#00c48c;font-weight:500}
+.mjpfs .mjpf{margin-top:10px}
