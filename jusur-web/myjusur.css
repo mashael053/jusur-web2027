@@ -469,3 +469,9 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .facts button{height:40px;padding:0 16px;gap:12px;border-radius:6px;background:#f4f5f5;color:var(--ink);font-size:14px;font-weight:400}
 .facts button:hover{background:#fff}
 .facts .lx{width:22px;height:22px;stroke:var(--p)}.facts .lx .k{stroke:var(--p)}
+/* event-style cards on these pages, smaller inside (user, 07:06): less padding, smaller square */
+.mjz .ce{min-height:0;padding:12px 14px;gap:14px}
+.mjz .ce .dt{width:56px;height:56px;border-radius:6px}
+.mjz .ce .dt .lx{width:24px;height:24px}
+.mjz .ce .cen{height:auto;gap:4px;justify-content:center}
+.mjz .ab2av{font-size:16px}
