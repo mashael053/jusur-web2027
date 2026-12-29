@@ -271,3 +271,16 @@
 .m3mkc .m3mk{height:auto;padding:22px 0;margin:0 20px 16px;border-radius:8px;background:var(--tint)}
 .m3mkc .m3mk .maak{font-size:44px}
 .m3mb .cw{padding:8px 20px;gap:15px}
+/* review (29 Dec, 04:36): every icon in one colour only, no coral detail; the four profile cards two by two;
+   in Financial the green and the coral of the brand, as in the app (#00C48C and #FF375E, green text #00A876) */
+.lx .k,.mji .k,.mjbt>i .k,.mjft button[aria-selected=true] .lx .k,.m3white .m3c .mjq .lx .k{stroke:currentColor}
+.m3c .lx .k{stroke:#fff}
+.mjpol .lx.grn,.mjpol .lx.red,.m3dt.no{color:var(--pt)}
+.m3dt.no{background:var(--sq)}
+.mjfg .g{--k:#00c48c;color:#00a876}.mjfg .c{--k:#ff375e;color:#ff375e}
+.m3r5{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto)}
+.m3r5 .m3id{grid-row:span 2;height:auto;min-height:176px}
+.m3r5 .m3c:not(.m3id){height:auto;min-height:81px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:14px 16px}
+.m3white .m3c:not(.m3id) .mjq{width:48px;height:48px;flex:none}
+.m3r5 .m3c:not(.m3id) b{font-size:15px;line-height:20px}
+@media(max-width:1280px){.m3r5{grid-template-columns:repeat(2,minmax(0,1fr))}.m3r5 .m3id{grid-row:auto;grid-column:1/-1}}
