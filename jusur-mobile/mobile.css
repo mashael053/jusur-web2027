@@ -1,0 +1,33 @@
+/* mobile view (app-like) */
+.mtab{display:none}
+@media(max-width:760px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mtab{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:55;inset:auto 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#ffffffeb;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid #4f008c14;box-shadow:0 -6px 24px #21004012}
+ .mtab button{display:flex;flex-direction:column;align-items:center;gap:3px;height:58px;justify-content:center;border:0;background:none;color:#8a8494;font:inherit;font-size:11px;font-weight:500;cursor:pointer;border-radius:12px}
+ .mtab button .ic,.mtab button svg{width:24px;height:24px}
+ .mtab button[aria-current=page]{color:#4f008c}
+ .mtab button[aria-current=page]::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:#ff375e}
+ .mtab button{position:relative}
+ .clean .dmx{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .fb,.clean .fb{bottom:calc(88px + env(safe-area-inset-bottom))}
+ .top .nav{display:none!important}
+ /* profile */
+ .fpr{padding:18px 18px 20px}
+ .fprb{grid-template-columns:1fr!important;gap:16px}
+ .fwho{border:0!important;padding:0!important}
+ .fprb{grid-template-columns:minmax(0,1fr)!important}.fprb>*{min-width:0}
+ .fwho b{white-space:normal!important;overflow:visible!important}
+ .fprb dl{display:flex!important;flex-direction:column;gap:8px}.fprb dl>*{display:flex;gap:10px;align-items:baseline}
+ .fprb dl{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:14px 0 0!important;border:0!important;border-top:1px solid #ffffff2e!important}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.facts>*{min-width:0;padding-inline:10px!important;font-size:13px!important;gap:6px!important;align-items:center!important;display:flex!important}
+ /* loan and benefit: 3 per row, no empty space */
+ .flr{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .flr .m3r{display:contents}
+ .fln .m3a,.fl2 .m3a{height:128px!important;padding-bottom:10px}
+ .fln .m3a b{font-size:12px;line-height:15px;padding-inline:8px}
+ .fln .m3art{height:70px}
+ /* resources: one per row */
+ .cev.m3p>div{grid-template-columns:minmax(0,1fr)!important}
+ /* about */
+ .ab2c{height:auto!important;min-height:170px}
+}
