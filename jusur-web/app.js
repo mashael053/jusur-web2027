@@ -1,12 +1,12 @@
 /* Behaviour shared by the four options */
-const NAMES = {1:['Pulse','نبض'],2:['Focus','تركيز'],3:['Journey','رحلة'],4:['Brief','موجز'],5:['Glance','لمحة'],6:['Original','أوريجينال']};
+const NAMES = {1:['Pulse','نبض'],2:['Focus','تركيز'],3:['Journey','رحلة'],4:['Brief','موجز'],5:['Glance','لمحة'],6:['Original','أوريجينال'],7:['Current','الحالي']};
 /* earlier versions are kept whole in their own folder */
 const VER = '1.1', VERS = [['1.0','V1.0 27 Dec','v10/'],['1.1','V1.1 28 Dec','./']];
 const THEMES = [['light',['Light','فاتح']],['purple',['Purple','بنفسجي']],['black',['Black','أسود']]];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P = new URLSearchParams(location.search); const pageOf = q => /^(ai|cal|my|ch)$/.test(q.get('page'))?q.get('page'):null; S.page = pageOf(P);
 try{ const o = JSON.parse(localStorage.getItem('jusur-web')||'{}'); delete o.opt; Object.assign(S,o); }catch{} /* the plain link always opens Pulse */
-S.opt = 6; S.mv = P.get('mv')==='2'?2:1; if(/^(ar|en)$/.test(P.get('lang'))) S.lang = P.get('lang'); if(THEMES.some(x=>x[0]===P.get('theme'))) S.theme = P.get('theme'); if(P.has('clean')) S.clean = true;
+S.opt = 7; S.mv = P.get('mv')==='2'?2:1; if(/^(ar|en)$/.test(P.get('lang'))) S.lang = P.get('lang'); if(THEMES.some(x=>x[0]===P.get('theme'))) S.theme = P.get('theme'); if(P.has('clean')) S.clean = true;
 const keep = () => { try{ localStorage.setItem('jusur-web', JSON.stringify({lang:S.lang,theme:S.theme,side:S.side,dv:S.dv})); }catch{} };
 let over = null, back = null; /* what is open on top, and where focus returns */
 
@@ -32,7 +32,7 @@ function fab(){ const e = $('#fab'), on = (S.opt===1||S.opt===6)&&S.page!=='ai';
  p.innerHTML = `<header><img src="img/ai-cut.png" alt=""><div><b>${t('Musaed AI','مساعد')}</b><small>${t('Your assistant in jusur','مساعدك في جسور')}</small></div><button class="rnd" data-a="aiFull" aria-label="${t('Open full screen','افتح بملء الشاشة')}" title="${t('Full screen','ملء الشاشة')}">${ln(MI.full)}</button></header>${D.chat.length?`<div class="log" aria-live="polite">${D.chat.map(m=>`<p class="${m[0]}">${esc(msg(m[1]))}</p>${m[2]?`<button class="btn line sm" data-a="${m[2][1]}">${T(m[2][0])}</button>`:''}`).join('')}</div>`:`<h2>${t("What's happening today?",'كيف أساعدك اليوم؟')}</h2><div class="fq">${QS.map((q,i)=>`<button data-a="q:${i}">${T(q)}${chev()}</button>`).join('')}</div>`}${askForm()}`;
  const l = $('.log',p); if(l) l.scrollTop = 1e6; }
 /* the demo bar floats; its centre is kept as a share of the window, so it stays in view at any size */
-function dmPlace(){ const e = $('#dm'); if(!e||S.clean) return; const W = document.documentElement.clientWidth, H = innerHeight, far = S.opt===2||S.opt===4||S.opt===5||S.page==='ai'||W<=760, k = $('.dmb',e), m = $('#dmp');
+function dmPlace(){ const e = $('#dm'); if(!e||S.clean) return; const W = document.documentElement.clientWidth, H = innerHeight, far = S.opt===2||S.opt===4||S.opt===5||S.opt===7||S.page==='ai'||W<=760, k = $('.dmb',e), m = $('#dmp');
  const p = S.dv||{x:far!==ar()?1:0,y:S.opt===6&&W>900&&S.page!=='ai'?.75:S.opt===1&&W>760||S.page==='ai'?(VER==='1.0'?.56:.5):.42}, w = k.offsetWidth/2+5, h = k.offsetHeight/2+10, y = Math.max(h,Math.min(H-h,p.y*H)), x = Math.max(w,Math.min(W-w,p.x*W)); e.style.left = x+'px'; e.style.top = y+'px';
  /* the panel opens beside the bar, towards the middle of the page */
  const l = x>W/2; e.classList.toggle('lft',l); m.style.maxWidth = (l?x:W-x)-w-14+'px'; m.style.maxHeight = H-24+'px'; if(S.dmo) m.style.top = Math.max(12,Math.min(H-12-m.offsetHeight,y-m.offsetHeight/2))-y+'px'; }
@@ -176,7 +176,7 @@ const A = {
  panel(n){ over = null; openOver('panel',n); }, item(id){ openOver('panel','item',id); }, event(i){ openOver('panel','event',+i); }, form(k){ chips = {}; openOver('panel','form',k); }, close,
  ltab(k){ ltab = k; drawOver(); }, filt(k){ filt = k; drawOver(); }, chip(i,j){ chips[i] = +j; $$(`[data-a^="chip:${i}:"]`).forEach((b,n)=>b.setAttribute('aria-pressed',n===+j)); },
  readAll(){ D.notes.forEach(n=>n.un=false); if(S.notif==='many') S.notif = 'few'; draw(); drawOver(); }, note(i){ const n = D.notes[i]; n.un = false; draw(); over = null; drawOver(); if(n.k==='news') return svOpen(0); if(n.k==='task') return A.item(D.work.tasks[0].id); ltab = 'reqs'; if(S.wl!=='reqs') S.wl = 'both'; draw(); A.panel('list'); },
- pref(k){ S[k] = !S[k]; drawOver(); }, nextTheme(){ const i = THEMES.findIndex(x=>x[0]===S.theme); A.theme(THEMES[(i+1)%3][0]); drawOver(); }, later(){ toast(t('Team contact: not designed yet','التواصل مع الفريق: لم يُصمم بعد')); }, logout(){ toast(t('This is a demo, so you stay signed in','هذا نموذج تجريبي، ستبقى مسجّلًا')); },
+ pref(k){ S[k] = !S[k]; drawOver(); }, nextTheme(){ const i = THEMES.findIndex(x=>x[0]===S.theme); A.theme(THEMES[(i+1)%3][0]); drawOver(); }, cLink(){ toast(t('Not linked in the prototype','غير مربوط في النموذج')); }, later(){ toast(t('Team contact: not designed yet','التواصل مع الفريق: لم يُصمم بعد')); }, logout(){ toast(t('This is a demo, so you stay signed in','هذا نموذج تجريبي، ستبقى مسجّلًا')); },
  ask(st,id){ over = null; ask(id,st); }, go2(st,id){ decide(id,st==='rej'?'rej':'done'); }, done(id){ decide(id,'done'); }, sel(id){ S.sel = id; draw(); $('#wsl')?.focus({preventScroll:true}); }, side(){ S.side = !S.side; keep(); draw(); },
  retry(){ S.att = 'ready'; draw(); $('#hb')?.focus(); }, out, q(i){ reply(T(QS[i])); },
  go(k){ const e = document.getElementById(k); e.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'}); e.classList.remove('lit'); void e.offsetWidth; e.classList.add('lit'); },
@@ -212,7 +212,7 @@ document.addEventListener('pointermove', e => { if(dmD) dmMove((e.clientX-dmD.dx
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{ if(dmD){ dmD = null; $('#dm')?.classList.remove('drag'); keep(); } }));
 document.addEventListener('keydown', e => { if(e.target.id!=='dmh') return; const d = {ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.06],ArrowDown:[0,.06]}[e.key]; if(!d) return; e.preventDefault(); const p = S.dv||{x:($('#dm').offsetLeft)/document.documentElement.clientWidth,y:($('#dm').offsetTop)/innerHeight}; dmMove(p.x+d[0],p.y+d[1]); keep(); });
 document.addEventListener('click', e => { if(S.dmo&&!e.composedPath().includes($('#demo'))){ S.dmo = false; demo(); } });
-addEventListener('popstate', () => { const q = new URLSearchParams(location.search); S.page = pageOf(q); S.opt = 6; S.mv = q.get('mv')==='2'?2:1; draw(); });
+addEventListener('popstate', () => { const q = new URLSearchParams(location.search); S.page = pageOf(q); S.opt = 7; S.mv = q.get('mv')==='2'?2:1; draw(); });
 addEventListener('resize', () => { dmPlace(); if(over?.[0]==='pop') drawOver(); });
 /* a minute passes: the greeting and the hours move with it */
 setInterval(()=>{ if(isIn()) S.min++; if(!over&&!hT&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) draw(); },6e4);

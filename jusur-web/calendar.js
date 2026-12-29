@@ -35,7 +35,7 @@ function calPage(){ const v = S.calV, m = S.calM, y = yOf(m), now = v==='year'?y
  const ch = `<div class="ch"><button class="rnd gl pv" data-a="calBack" aria-label="${t('Back to Home','العودة للرئيسية')}">${chev()}</button><h1>${t('Calendar','التقويم')}</h1>
  <div class="cseg gl" role="group" aria-label="${t('View','طريقة العرض')}">${views.map(x=>`<button data-a="calView:${x[0]}" aria-pressed="${v===x[0]}">${ln(CI[x[0]])}<span>${x[1]}</span></button>`).join('')}</div><button class="ctd gl" data-a="calToday" ${now?'disabled':''}>${t('Today','اليوم')}</button>${step(-1)}${step(1)}</div>`,
  main = `<section class="box cc" id="tm"><h2 aria-live="polite">${v==='year'?y:`${mName(m)} <span>${y}</span>`}</h2>${CAL[v]()}</section><aside class="box sec cs">${calSide()}</aside>`;
- if(S.opt===6) return oShell(ch.replace(/ gl\b/g,'')+`<div class="cg">${main}</div>`).replace('aria-current="page"','aria-current="true"');
+ if(S.opt===6||S.opt===7) return (S.opt===7?cShell:oShell)(ch.replace(/ gl\b/g,'')+`<div class="cg">${main}</div>`).replace('aria-current="page"','aria-current="true"');
  return `<div class="o1 pls calp"><div class="hero">${topbar('on',false).replace('aria-current="page"','aria-current="true"')}${ch}</div><main class="cg">${main}</main></div>`; }
 
 const calSet = (m,d) => { S.calM = m; S.calD = Math.min(d,days(m)); };

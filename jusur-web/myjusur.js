@@ -119,7 +119,7 @@ A.nav = n => { if (n === 'my' || n === 'ch') { S.page = n; S.ai = false; pageUrl
 function mjShell(){
  const body = S.page === 'my' ? myPage() : chPage(), title = S.page === 'my' ? t('My jusur','جسوري') : t('My channels','قنواتي');
  const cur = h => h.replace(/ aria-current="page"/g, '').replace(`data-a="nav:${S.page}"`, `data-a="nav:${S.page}" aria-current="page"`);
- return cur(oShell(S.mv === 2 ? v2(body) : `<h1 class="mjt">${title}</h1>${body}`));
+ return cur(cShell(S.mv === 2 ? v2(body) : `<h1 class="mjt">${title}</h1>${body}`));
 }
 
 /* Version 2 (user, 29 Dec): as in the app, the top of each page sits on purple. My jusur: the person on the purple and an

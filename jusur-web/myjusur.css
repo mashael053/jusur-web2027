@@ -122,13 +122,13 @@
 .mjfs .mjq{width:60px;height:60px}.mjfs .mjq .lx{width:30px;height:30px}
 @media(max-width:900px){.mjfg{gap:12px}.mjfg b{font-size:18px}}
 /* Version 2: the top of the page on purple, as in the app */
-.o6 .om .v2h{background:var(--p);color:#fff;border-radius:12px;padding:30px 32px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:end;margin-top:4px}
+.o7 .v2h{background:var(--p);color:#fff;border-radius:12px;padding:30px 32px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:end;margin-top:4px}
 .v2r{display:flex;flex-direction:column;gap:24px;margin-top:84px}
 .v2r .mjp{display:contents}
 .g5who{display:flex;align-items:center;gap:22px;padding-bottom:96px}
 .g5ph{flex:none;width:116px;height:116px;border-radius:50%;padding:4px;background:rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .g5ph img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.o6 .om .g5who h1,.o6 .om .g5vt h1{display:flex;align-items:center;gap:10px;font-size:30px;line-height:38px;font-weight:700;color:#fff}
+.o7 .g5who h1,.o7 .g5vt h1{display:flex;align-items:center;gap:10px;font-size:30px;line-height:38px;font-weight:700;color:#fff}
 .g5who h1 em{font:500 14px/22px "STC Forward";font-style:normal;padding:0 9px;border-radius:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
 .g5who p{font-size:18px;line-height:26px;color:rgba(255,255,255,.85);margin-top:4px}
 .g5ov{padding:22px 26px 0;margin-bottom:-60px;position:relative;z-index:2;color:var(--ink)}
@@ -141,7 +141,7 @@
 .g5q .mjq{width:56px;height:56px}.g5q .mjq .lx{width:28px;height:28px}
 .g5more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;border-top:1px solid var(--hair);font-weight:500;color:var(--pt)}
 .g5more:hover{background:var(--soft)}
-.o6 .om .v2h.ch{grid-template-columns:minmax(0,1fr);gap:20px}
+.o7 .v2h.ch{grid-template-columns:minmax(0,1fr);gap:20px}
 .g5vo h2{font-size:18px;font-weight:500;color:#fff;margin-bottom:14px;position:relative;padding-inline-start:16px}
 .g5vo h2::before{content:"";position:absolute;inset-inline-start:0;top:8px;width:8px;height:8px;background:var(--c)}
 .g5vo .mjvoice{grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -149,6 +149,11 @@
 .g5vo .mjv:hover{background:rgba(255,255,255,.18)}
 .g5vo .mjv .mjq{background:#fff;color:var(--p)}
 .g5mk{padding:22px 24px 24px;margin-bottom:-60px;position:relative;z-index:2;color:var(--ink)}
-@media(max-width:1280px){.o6 .om .v2h{grid-template-columns:1fr}.g5who{padding-bottom:0}.g5vo .mjvoice{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1280px){.o7 .v2h{grid-template-columns:1fr}.g5who{padding-bottom:0}.g5vo .mjvoice{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.g5ov dl,.g5q{grid-template-columns:repeat(2,minmax(0,1fr))}.g5vo .mjvoice{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [dir=rtl] .mjfg b{text-align:right}
+/* in the approved Current (7) shell: its headings and cards. No coral square on titles, 10 px corners, page title as Events */
+.o7 .mjt{font-size:20px;line-height:28px;font-weight:500;margin:0 0 14px}
+.o7 .mjh h2,.o7 .g5vo h2{padding-inline-start:0}.o7 .mjh h2::before,.o7 .g5vo h2::before{display:none}
+.o7 .mjc,.o7 .g5ov,.o7 .g5mk,.o7 .mjbt{border-radius:10px}
+.o7 .v2h{border-radius:10px}
