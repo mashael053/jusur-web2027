@@ -398,3 +398,69 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .mjperf li.done .mjdot{background:var(--p);border-color:var(--p)}
 .mjperf li.done em{color:#00c48c}
 .mjpfs .mjperf{margin-top:0}
+/* the agreed version */
+.fpg{display:flex;flex-direction:column;gap:32px}
+.fpg>.m3h{margin:0}
+/* profile: today's jusur card on purple */
+.fpr{background:var(--p);color:#fff;border:0;border-radius:10px;padding:22px 28px 28px}
+.fpr .mjh{border-bottom-color:#ffffff2e}
+.fpr .mjh h2{color:#fff;padding-inline-start:0}.fpr .mjh h2::before{display:none}
+.fpr .more{color:#fff}
+.fprb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;align-items:center;gap:28px;padding-top:8px}
+.fwho{display:flex;align-items:center;gap:18px;padding-inline-end:28px;border-inline-end:1px solid #ffffff2e}
+.fwho img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #ffffff40;flex:none}
+.fwho>div{flex:1;min-width:0}.fwho b{display:block;font-size:20px;line-height:28px;font-weight:500;text-transform:uppercase}
+.fwho span{display:block;font-size:15px;color:#ffffffd9;margin-top:4px}
+.fwho em{font:500 14px/28px "STC Forward";font-style:normal;padding:0 10px;border-radius:6px;background:#ffffff26;align-self:flex-start;margin-top:4px}
+.fprb dl{display:grid;gap:14px;margin:0;padding-inline-end:28px;border-inline-end:1px solid #ffffff2e}
+.fprb dl div{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:baseline}
+.fprb dt{color:#ffffffb3;font-size:14px}.fprb dd{margin:0;font-size:16px;font-weight:500}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.facts button{display:flex;align-items:center;gap:12px;height:52px;padding:0 18px;border-radius:8px;background:#ffffff1f;color:#fff;font-weight:500;font-size:15px;white-space:nowrap}
+.facts button:hover{background:#ffffff33}
+.facts .lx{width:24px;height:24px;stroke:#fff}.facts .lx .k{stroke:#fff}
+/* financial: today's jusur */
+.ffin .mjh{position:relative}
+.fmo{margin-inline:auto;position:relative}
+.fmob{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;min-width:260px;border-radius:6px;background:var(--soft);color:var(--ink)}
+.fmob span{flex:1;text-align:start}.fmob .lx{width:20px;height:20px;color:var(--pt)}.fmob>svg:last-child{width:18px;height:18px}
+.fmol{position:absolute;top:48px;inset-inline:0;z-index:5;background:var(--card);border-radius:8px;box-shadow:var(--sh);padding:6px;display:grid}
+.fmol button{height:40px;padding:0 12px;border-radius:6px;text-align:start}
+.fmol button:hover{background:var(--soft)}.fmol button[aria-selected=true]{color:var(--pt);font-weight:500;background:var(--tint)}
+.ffin .mjh .more{margin-inline-start:0}
+.fcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.fcol{display:flex;flex-direction:column;gap:16px;padding:0 24px}
+.fcol:first-child{padding-inline-start:0}.fcol:last-child{padding-inline-end:0}
+.fcol+.fcol{border-inline-start:1px solid var(--hair)}
+.fcol dl{display:grid;gap:10px;margin:0}
+.fcol dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fcol dt{font-size:15px;color:var(--ink)}
+.fcol dd{margin:0;display:flex;align-items:baseline;gap:6px;font-weight:500}
+.fcol dd small{color:var(--mute);font-size:12px;font-weight:400}
+.fcol dd b{font-size:16px;font-weight:500}
+.fcol dd.p b{color:var(--pt)}.fcol dd.g b{color:#00c48c}.fcol dd.c b{color:#ff375e}
+.ftab{height:46px;border-radius:8px;background:var(--soft);font-size:16px;font-weight:500;color:var(--ink)}
+.ftab:hover{background:var(--tint);color:var(--pt)}
+.fsvc{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:22px;padding-top:22px;border-top:1px solid var(--hair)}
+.fsvc button{display:flex;align-items:center;gap:12px;height:48px;padding:0 18px;border-radius:8px;background:var(--soft);font-weight:500}
+.fsvc button:hover{background:var(--tint)}
+.fsvc .lx{width:24px;height:24px;color:var(--pt)}
+/* performance year arrows */
+.fyr{display:flex;justify-content:center;gap:12px;margin:2px 0 4px}
+.fyr button,.fyr span{height:44px;display:grid;place-items:center;border-radius:6px;background:var(--soft)}
+.fyr button{width:48px;color:var(--ink)}.fyr button:hover:not(:disabled){background:var(--tint);color:var(--pt)}
+.fyr button:disabled{opacity:.35}
+.fyr button:first-child svg{transform:scaleX(-1)}[dir=rtl] .fyr button:first-child svg{transform:none}[dir=rtl] .fyr button:last-child svg{transform:scaleX(-1)}
+.fyr span{min-width:300px;font-size:18px;font-weight:500;color:var(--ink)}
+/* loan and benefit on white, art in purple and coral */
+.fln .m3c{background:var(--card);color:var(--ink);border:1px solid var(--hair);box-shadow:var(--sh);border-radius:10px}
+.fln .m3c:hover{background:var(--card);border-color:var(--violet)}
+.fln .m3c b{color:var(--ink);font-weight:500}
+.fln .ia{--il:var(--p);--iw:var(--card);--ip:var(--tint);--ilw:var(--p)}
+@media(max-width:1180px){.fprb{grid-template-columns:1fr 1fr}.facts{grid-column:1/-1}.fprb dl{border:0}}
+@media(max-width:900px){.fprb,.fcols{grid-template-columns:1fr}.fwho{border:0}.fcol{padding:16px 0}.fcol+.fcol{border:0;border-top:1px solid var(--hair)}}
+.fprb{grid-template-columns:minmax(0,1fr) auto auto}
+.fwho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fprb dl div{grid-template-columns:auto 1fr;gap:16px}
+.fprb dd{white-space:nowrap}
+.ftab{text-align:center;justify-content:center}

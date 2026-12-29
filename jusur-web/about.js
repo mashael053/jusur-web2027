@@ -56,4 +56,3 @@ function aboutPage2(){
  return `${row}<div class="og">${grp}${side}</div>${lead}`;
 }
 
-if (S.page === 'about') draw();
