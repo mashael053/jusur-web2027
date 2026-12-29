@@ -34,4 +34,26 @@ Object.assign(A, {
  abc(i){ S.abC = +i; draw(); $(`.abtabs [data-a="abc:${i}"]`)?.focus({preventScroll:true}); },
  abt(i){ S.abT = +i; draw(); $(`.abtabs [data-a="abt:${i}"]`)?.focus({preventScroll:true}); }
 });
+
+/* About us, Option 2 (user, 04:56): its own design, in Home's pieces as Option 2 of My jusur.
+   One purple row like Highlights (About channels wide, Vision and VR small, with art in the Highlights style), then the countries as worklist rows
+   beside the map as the narrow card, then the leadership as the Events grid */
+const ABA = {
+ about:'<path class="fw ln" d="M30 18H74V112H30ZM86 18H130V112H86Z"/><path class="n ln" d="M30 28H74M86 28H130M46 23H58M102 23H114"/><path class="fp" d="M62 60H98V88H62Z"/><path class="n lw" d="M72 60V54A8 8 0 0 1 88 54V60"/><path class="fk mv2" d="M70 72H90V77H70Z"/><path class="n ln ds" d="M44 50C48 66 56 70 62 74M116 84C112 92 104 94 98 86"/><circle class="n ln" cx="44" cy="44" r="5"/><circle class="n ln" cx="116" cy="78" r="5"/>',
+ vision:'<path class="fk" d="M34 58H82V116H34Z"/><path class="fp" d="M44 72 104 40 112 56 52 88Z"/><path class="n ln" d="M30 80 44 72 52 88 38 96Z"/><path class="n ln" d="M74 88 62 116M74 88 86 116"/><circle class="fw ln" cx="74" cy="86" r="4"/><g class="m3sl"><path class="n ln" d="M84 24 118 6"/><path class="fp" d="M118 6 110 7 114 13Z"/></g>',
+ vr:'<path class="n ln" d="M22 14H118V72H22Z"/><path class="fp" d="M30 20H110V66H30Z"/><path class="n lw" d="M36 26H45V35H36ZM49 26H58V35H49ZM36 39H45V48H36ZM49 39H58V48H49ZM36 52H45V61H36ZM49 52H58V61H49Z"/><path class="n lw" d="M66 52C72 40 80 58 92 40 98 32 102 44 104 40"/><path class="fk mv2" d="M112 8H122V18H112Z"/><path class="fw ln" d="M44 88H96A6 6 0 0 1 102 94V106A6 6 0 0 1 96 112H82L76 104H64L58 112H44A6 6 0 0 1 38 106V94A6 6 0 0 1 44 88Z"/><path class="n lk" d="M50 98H60M80 98H90"/>'};
+const abCard = (k, h, p, wide) => `<div class="m3c m3a ab2c ${wide ? 'w' : ''}"><span class="m3art" aria-hidden="true"><svg class="ia" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet">${ABA[k]}</svg></span><span class="ab2t"><b>${h}</b><small>${p}</small></span></div>`;
+function aboutPage2(){
+ const c = CTRY[S.abC], m = GMAP;
+ const row = `<section class="m3h"><h2>${t('About us','من نحن')}</h2><div class="ab2r">
+  ${abCard('about', t('About channels','عن قنوات'), t('The sales and distribution arm of stc group, and the first partner for the major telecom companies in the region, in Saudi Arabia, Bahrain, Oman and Kuwait.','ذراع المبيعات والتوزيع لمجموعة stc، والشريك الأول لكبرى شركات الاتصالات في المنطقة، في السعودية والبحرين وعُمان والكويت.'), true)}
+  ${abCard('vision', t('Our vision','رؤيتنا'), t('A leading force in digital and physical retail.','قوة رائدة في البيع الرقمي والمباشر.'))}
+  ${abCard('vr', t('VR experience','تجربة الواقع الافتراضي'), t('A 3D tour of channels Riyadh HQ.','جولة ثلاثية الأبعاد في مقر قنوات بالرياض.'))}</div></section>`;
+ const map = `<svg class="abmap" viewBox="60 40 430 400" role="img" aria-label="${t('Map of the channels group countries','خريطة دول مجموعة قنوات')}">${['iq','jo','ye','ae','qa','kw','bh','om','sa'].map(k => `<path d="${m[k]}" class="${CTRY.some(x => x[1] === k) ? 'ch' : ''} ${k === c[1] ? 'on' : ''}" ${CTRY.some(x => x[1] === k) ? `data-a="abc:${CTRY.findIndex(x => x[1] === k)}"` : ''}/>`).join('')}${['bh','kw'].includes(c[1]) ? `<circle class="pin" cx="${m[c[1] + '_c'][0]}" cy="${m[c[1] + '_c'][1]}" r="9"/>` : ''}</svg>`;
+ const grp = `<section class="box cwl m3w ab2g"><div class="hd"><h2>${t('channels group','مجموعة قنوات')}</h2></div><div class="m3s">${CTRY.map((x, i) => `<button class="cw ${i === S.abC ? 'on' : ''}" data-a="abc:${i}" aria-pressed="${i === S.abC}"><i>${mi('pin')}</i><span class="cwt"><b>${T(x[0])}</b><small>${t('Headquarter','المقر الرئيسي')} · ${T(x[2])}</small></span>${chev()}</button>`).join('')}</div></section>`;
+ const side = `<section class="box cwl m3mkc ab2m"><div class="hd"><h2>${T(c[0])}</h2></div><div class="ab2map">${map}</div><div class="m3mb"><a class="cw" href="mailto:Employeescare@channels.com.sa"><i>${mi('mail')}</i><span class="cwt"><b>${t('Email','البريد الإلكتروني')}</b><small>Employeescare@channels.com.sa</small></span>${chev()}</a></div></section>`;
+ const lead = `<section class="cev ab2l"><h2>${t('Board members','أعضاء مجلس الإدارة')}</h2><div>${BOARD.map((p, i) => `<div class="box ce"><span class="dt ab2av">${ini(p[0][0])}</span><span class="cen"><b>${T(p[0])}</b><span><small>${i ? t('Board Member','عضو مجلس الإدارة') : t('Chairman of the Board','رئيس مجلس الإدارة')}</small></span></span></div>`).join('')}<button class="box ce all" data-a="mjsvc:mgmt"><span class="dt">${mi('members')}</span><span class="cen"><b>${t('Management teams','فرق الإدارة')}</b><small>${t('channels leadership','قيادة قنوات')}</small></span>${chev()}</button></div></section>`;
+ return `${row}<div class="og">${grp}${side}</div>${lead}`;
+}
+
 if (S.page === 'about') draw();

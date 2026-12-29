@@ -117,7 +117,7 @@ const mjNav = A.nav;
 A.nav = n => { if (n === 'my' || n === 'ch' || n === 'about') { S.page = n; S.ai = false; pageUrl(true); draw(); scrollTo(0,0); if (!calm()) $('#app').animate([{opacity:.2},{opacity:1}],{duration:240}); return; }
  if (n === 'home' && (S.page === 'my' || S.page === 'ch' || S.page === 'about')) { S.page = null; pageUrl(true); draw(); scrollTo(0,0); return; } mjNav(n); };
 function mjShell(){
- if (S.page === 'about') { const h = cShell(aboutPage()); return h.replace(/ aria-current="page"/g, '').replace('data-a="nav:about"', 'data-a="nav:about" aria-current="page"'); }
+ if (S.page === 'about') { const h = cShell(S.mv === 2 ? aboutPage2() : aboutPage()); return h.replace(/ aria-current="page"/g, '').replace('data-a="nav:about"', 'data-a="nav:about" aria-current="page"'); }
  const body = S.page === 'my' ? myPage() : chPage(), title = S.page === 'my' ? t('My jusur','جسوري') : t('My channels','قنواتي');
  const cur = h => h.replace(/ aria-current="page"/g, '').replace(`data-a="nav:${S.page}"`, `data-a="nav:${S.page}" aria-current="page"`);
  if (S.mv === 2) return cur(cShell(S.page === 'my' ? myPage2() : `<h1 class="mjt">${title}</h1>${chPage2()}`)); /* Option 2: aligned with the app */
