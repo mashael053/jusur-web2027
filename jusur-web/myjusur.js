@@ -50,13 +50,17 @@ const SAR = n => t(`${n} SAR`,`${n} ريال`);
 const hideN = (on, v) => on ? '<span class="mjdots" aria-label="hidden">••••••</span>' : v;
 const MJ_MONTHS = [['October 2026','أكتوبر 2026'],['November 2026','نوفمبر 2026'],['December 2026','ديسمبر 2026']];
 const MJ_PAY = [[37300,42100,4800],[37300,41800,4500],[38100,42900,4800]];
-Object.assign(S, {mjM: 2, mjFin: false, mjPerf: false});
+Object.assign(S, {mjM: 2, mjT: 0, mjFin: false, mjPerf: false});
+/* the app's financial card: the three tabs share the month bar, the figures follow the tab (as in the app, V1.1) */
+const MJ_FT = [{n:['Payments','المدفوعات'], i:'card', f:[['Net','الصافي'],['Earning','الدخل'],['Deduction','الخصم']], v:m => MJ_PAY[m]},
+ {n:['Installment','الأقساط'], i:'bank', f:[['Paid','المدفوع'],['Total','الإجمالي'],['Remaining','المتبقي']], v:m => [130000 + 2000*(m-2), 214000, 84000 - 2000*(m-2)]},
+ {n:['Etisalaty Flex','اتصالاتي فلكس'], i:'phone', f:[['Compensation','التعويض'],['Total','الإجمالي'],['Invoices','الفواتير']], v:m => [1000, [1550,1480,1600][m], [550,480,600][m]]}];
 const eyeB = (k, on) => `<button class="mjeye" data-a="mjeye:${k}" aria-pressed="${on}" aria-label="${on ? t('Show figures','إظهار الأرقام') : t('Hide figures','إخفاء الأرقام')}">${mi(on ? 'eyeoff' : 'eye')}</button>`;
 const mjHead = (h, extra = '', act = '', label = '') => `<div class="mjh"><h2>${h}</h2>${extra}${act ? `<button class="more" data-a="${act}">${label || t('More','المزيد')}${chev()}</button>` : ''}</div>`;
 const mjAct = (k, n, a) => `<button class="mjact" data-a="${a}">${sqi(k)}<span>${n}</span></button>`;
 
 function myPage(){
- const m = S.mjM, p = MJ_PAY[m], hf = S.mjFin, hp = S.mjPerf;
+ const m = S.mjM, hf = S.mjFin, hp = S.mjPerf, ft = MJ_FT[S.mjT], fv = ft.v(m);
  const fig = (n, v, c) => `<div><dt>${n}</dt><dd class="${c}">${hideN(hf, SAR(v.toLocaleString('en-US')))}</dd></div>`;
  const col = (rows, name, act) => `<div class="mjcol"><dl>${rows}</dl><button class="mjtab" data-a="${act}">${name}</button></div>`;
  const step = (k, n, st, cls, btn) => `<li class="${cls}"><span class="mjsi">${mi(k)}</span><b>${n}</b><i class="mjdot"></i><em>${hp ? '••••' : st}</em>${btn}</li>`;
@@ -67,11 +71,11 @@ function myPage(){
   <div class="mjpr"><div class="mjwho"><img src="img/employee.jpg" alt=""><div><b>${t('Faisal Al-Harbi','فيصل الحربي')} <em>L5</em></b><span>${t('Senior product specialist, Digital Channels','أخصائي منتجات أول، القنوات الرقمية')}</span></div></div>
   <dl class="mjinfo"><div><dt>${t('Sector','القطاع')}</dt><dd>${t('Digital Channels','القنوات الرقمية')}</dd></div><div><dt>${t('Manager','المدير')}</dt><dd>${t('Faisal Al-Qahtani','فيصل القحطاني')}</dd></div></dl>
   <div class="mjacts">${mjAct('card', t('Employee cards','بطاقات الموظف'), 'mjsvc:cards')}${mjAct('bcard', t('Business card','بطاقة العمل'), 'mjsvc:bcard')}${mjAct('org', t('Organization','الهيكل التنظيمي'), 'mjsvc:org')}${mjAct('exit', t('Resignation','الاستقالة'), 'mjsvc:resign')}</div></div></section>
- <section class="box mjc">${mjHead(t('Financial','المالية'), eyeB('fin', hf) + `<div class="mjmo"><button data-a="mjmo:-1" ${m <= 0 ? 'disabled' : ''} aria-label="${t('Previous month','الشهر السابق')}">${chev()}</button><span>${mi('cal')}<b>${T(MJ_MONTHS[m])}</b></span><button data-a="mjmo:1" ${m >= 2 ? 'disabled' : ''} aria-label="${t('Next month','الشهر التالي')}">${chev()}</button></div>`, 'mjsvc:fin')}
-  <div class="mjfin">${col(fig(t('Income','الدخل'), p[0], 'p') + fig(t('Earning','المستحقات'), p[1], 'g') + fig(t('Deduction','الاستقطاعات'), p[2], 'c'), t('Payments','المدفوعات'), 'mjsvc:pay')}
-  ${col(fig(t('Paid','المدفوع'), 130000, 'p') + fig(t('Total','الإجمالي'), 214000, 'g') + fig(t('Remaining','المتبقي'), 84000, 'c'), t('Installments','الأقساط'), 'mjsvc:inst')}
-  ${col(fig(t('Flex','فلكس'), 1800, 'p') + fig(t('Cap','الحد'), 1800, 'g') + fig(t('Bills','الفواتير'), 2350, 'c'), t('Etisalaty Flex','اتصالاتي فلكس'), 'mjsvc:flex')}</div>
-  <div class="mjsvcs">${mjAct('cert', t('Salary certificate','شهادة راتب'), 'form:letter')}${mjAct('conf', t('Salary confirmation','تثبيت راتب'), 'mjsvc:conf')}${mjAct('bank', t('IBAN update','تحديث الآيبان'), 'mjsvc:iban')}${mjAct('phone', t('stc pay account','حساب stc pay'), 'mjsvc:stcpay')}</div></section>
+ <section class="box mjc mjfc">${mjHead(t('Financial','المالية'), eyeB('fin', hf), 'mjsvc:fin', t('Details','التفاصيل'))}
+  <div class="mjmo2"><button data-a="mjmo:-1" ${m <= 0 ? 'disabled' : ''} aria-label="${t('Previous month','الشهر السابق')}">${chev()}</button><span>${mi('cal')}<b aria-live="polite">${T(MJ_MONTHS[m])}</b></span><button data-a="mjmo:1" ${m >= 2 ? 'disabled' : ''} aria-label="${t('Next month','الشهر التالي')}">${chev()}</button></div>
+  <div class="mjfg" aria-live="polite">${ft.f.map((n, k) => `<div class="${'pgc'[k]}"><b dir="ltr">${hf ? '••••••' : fv[k].toLocaleString('en-US')}</b><span>${T(n)} · ${t('SAR','ريال')}</span></div>`).join('')}</div>
+  <div class="mjft" role="tablist" aria-label="${t('Financial','المالية')}">${MJ_FT.map((x, k) => `<button role="tab" aria-selected="${k === S.mjT}" data-a="mjtab:${k}" ${k === S.mjT ? '' : `aria-label="${T(x.n)}"`}>${mi(x.i)}<span>${T(x.n)}</span></button>`).join('')}</div>
+  <div class="mjfs">${[['cert', t('Salary certificate','شهادة راتب'), 'form:letter'], ['conf', t('Salary confirmation','تثبيت راتب'), 'mjsvc:conf'], ['bank', t('Manage bank accounts','إدارة الحسابات البنكية'), 'mjsvc:iban']].map(x => `<button data-a="${x[2]}">${sqi(x[0])}<span>${x[1]}</span></button>`).join('')}</div></section>
  <section class="box mjc">${mjHead(t('Performance','الأداء'), eyeB('perf', hp) + `<div class="mjmo one"><span>${mi('cal')}<b>2026</b></span></div>`, 'mjsvc:team', t('Team performance','أداء الفريق'))}
   <ol class="mjperf">${step('target', t('Objective setting','تحديد الأهداف'), t('Not submitted','لم يُقدّم'), 'on', `<button class="btn line co sm" data-a="mjsvc:obj">${t('Add','إضافة')}</button>`)}${step('cal', t('Mid-year evaluation','تقييم منتصف العام'), t('Not started yet','لم يبدأ بعد'), '', `<button class="btn line sm" disabled>${t('Add','إضافة')}</button>`)}${step('cal', t('End-year evaluation','تقييم نهاية العام'), t('Not started yet','لم يبدأ بعد'), '', `<button class="btn line sm" disabled>${t('Add','إضافة')}</button>`)}</ol></section>
  <div class="mjg2"><section class="box mjc">${mjHead(t('Loan and benefit','القروض والمزايا'))}
@@ -101,6 +105,8 @@ document.addEventListener('submit', e => { const f = e.target; if (!f.dataset.f?
 
 Object.assign(A, {
  mjeye(k){ if (k === 'fin') S.mjFin = !S.mjFin; else S.mjPerf = !S.mjPerf; draw(); $(`[data-a="mjeye:${k}"]`)?.focus({preventScroll:true}); },
+ mjtab(k){ S.mjT = +k; draw(); $(`[data-a="mjtab:${k}"]`)?.focus({preventScroll:true}); },
+ mv(n){ S.mv = +n; const u = new URL(location.href); u.searchParams.delete('opt'); S.mv === 2 ? u.searchParams.set('mv', 2) : u.searchParams.delete('mv'); history.replaceState(null, '', u); draw(); },
  mjmo(d){ S.mjM = Math.max(0, Math.min(2, S.mjM + +d)); draw(); },
  mjsvc(k){ if (MJ_SVC[k]) return openOver('panel','mjsvc',k); if (k === 'policy') { S.mjPol = true; draw(); return toast(t('Policy acknowledged','تم الإقرار بالسياسة')); }
   toast(t('This page comes in the next sprint','هذه الصفحة في السبرنت القادم')); }
@@ -113,26 +119,24 @@ A.nav = n => { if (n === 'my' || n === 'ch') { S.page = n; S.ai = false; pageUrl
 function mjShell(){
  const body = S.page === 'my' ? myPage() : chPage(), title = S.page === 'my' ? t('My jusur','جسوري') : t('My channels','قنواتي');
  const cur = h => h.replace(/ aria-current="page"/g, '').replace(`data-a="nav:${S.page}"`, `data-a="nav:${S.page}" aria-current="page"`);
- if (S.opt === 6) return cur(oShell(`<h1 class="mjt">${title}</h1>${body}`));
- if (S.opt === 5) return cur(glance5(body));
- return cur(`<div class="o1 pls calp mjo"><div class="hero">${topbar('on',false)}<div class="ch"><h1>${title}</h1></div></div><main class="mjm">${body}</main></div>`);
+ return cur(oShell(S.mv === 2 ? v2(body) : `<h1 class="mjt">${title}</h1>${body}`));
 }
 
-/* Glance (option 5) only, an extra take for the review (user, 29 Dec): as in the app, the top of each page sits on the purple.
-   My jusur: the person on the purple and an overview card across its edge. My channels: Employee voice on the purple, Maak across the edge */
-function glance5(body){
- const top = s => `<div class="o1 g5"><div class="hero">${topbar('on',true)}<div class="g5h">${s}</div></div><main class="g5m">`;
+/* Version 2 (user, 29 Dec): as in the app, the top of each page sits on purple. My jusur: the person on the purple and an
+   overview card across its edge. My channels: Employee voice on the purple, Maak across the edge. Both inside Original 6 */
+function v2(body){
+ const top = s => `<div class="v2h">${s}</div><div class="v2r">`;
  if (S.page === 'my') {
   const tile = (k, n, a) => `<button data-a="${a}">${sqi(k)}<span>${n}</span></button>`;
   return top(`<div class="g5who"><button class="g5ph" data-a="mjsvc:photo" aria-label="${t('Change photo','تغيير الصورة')}"><img src="img/employee.jpg" alt=""></button><div><h1>${t('Faisal Al-Harbi','فيصل الحربي')} <em>L5</em></h1><p>${t('Senior product specialist','أخصائي منتجات أول')}</p></div></div>
-  <section class="box g5ov" aria-label="${t('Overview','نظرة عامة')}"><dl><div><dt>${t('Sector','القطاع')}</dt><dd>${t('Digital Channels','القنوات الرقمية')}</dd></div><div><dt>${t('Manager','المدير')}</dt><dd>${t('Faisal Al-Qahtani','فيصل القحطاني')}</dd></div><div><dt>${t('Employee ID','الرقم الوظيفي')}</dt><dd dir="ltr">11552150</dd></div></dl>
+  <section class="box g5ov" aria-label="${t('Overview','نظرة عامة')}"><dl><div><dt>${t('Sector','القطاع')}</dt><dd>${t('Digital Channels','القنوات الرقمية')}</dd></div><div><dt>${t('Manager','المدير')}</dt><dd>${t('Faisal Al-Qahtani','فيصل القحطاني')}</dd></div></dl>
   <div class="g5q">${tile('card', t('Employee cards','بطاقات الموظف'), 'mjsvc:cards')}${tile('bcard', t('Business card','بطاقة العمل'), 'mjsvc:bcard')}${tile('org', t('Organization','الهيكل التنظيمي'), 'mjsvc:org')}${tile('exit', t('Resignation','الاستقالة'), 'mjsvc:resign')}</div>
-  <button class="g5more" data-a="mjsvc:profile">${t('My profile','ملفي الشخصي')}${chev()}</button></section>`) + body.replace(/<section class="box mjc mjprof">[\s\S]*?<\/section>/, '') + '</main></div>';
+  <button class="g5more" data-a="mjsvc:profile">${t('My profile','ملفي الشخصي')}${chev()}</button></section>`) + body.replace(/<section class="box mjc mjprof">[\s\S]*?<\/section>/, '') + '</div>';
  }
  const voice = body.match(/<div class="mjvoice">[\s\S]*?<\/div><\/section>/)[0].replace('</section>', ''), maak = body.match(/<div class="mjmaak">[\s\S]*?<\/fieldset><\/div>/)[0];
- return top(`<div class="g5vt"><h1>${t('My channels','قنواتي')}</h1><p>${t('Your voice, your committee and the services that support you.','صوتك ولجنتك والخدمات اللي تدعمك.')}</p></div>
+ return top(`<div class="g5vt"><h1>${t('My channels','قنواتي')}</h1></div>
   <section class="g5vo" aria-label="${t('Employee voice','صوت الموظف')}"><h2>${t('Employee voice','صوت الموظف')}</h2>${voice}</section>
-  <section class="box g5mk">${mjHead(t('Maak committee','لجنة معك'))}${maak}</section>`) + body.replace(/<section class="box mjc mjvo">[\s\S]*?<\/section>/, '').replace(/<section class="box mjc mjmk">[\s\S]*?<\/section>/, '') + '</main></div>';
+  <section class="box g5mk">${mjHead(t('Maak committee','لجنة معك'))}${maak}</section>`).replace('class="v2h"', 'class="v2h ch"') + body.replace(/<section class="box mjc mjvo">[\s\S]*?<\/section>/, '').replace(/<section class="box mjc mjmk">[\s\S]*?<\/section>/, '') + '</div>';
 }
 
 if (S.page === 'my' || S.page === 'ch') draw();
