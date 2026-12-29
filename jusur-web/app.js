@@ -4,7 +4,7 @@ const NAMES = {1:['Pulse','نبض'],2:['Focus','تركيز'],3:['Journey','رح�
 const VER = '1.1', VERS = [['1.0','V1.0 27 Dec','v10/'],['1.1','V1.1 28 Dec','./']];
 const THEMES = [['light',['Light','فاتح']],['purple',['Purple','بنفسجي']],['black',['Black','أسود']]];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const P = new URLSearchParams(location.search); const pageOf = q => /^(ai|cal|my|ch)$/.test(q.get('page'))?q.get('page'):null; S.page = pageOf(P);
+const P = new URLSearchParams(location.search); const pageOf = q => /^(ai|cal|my|ch|about)$/.test(q.get('page'))?q.get('page'):null; S.page = pageOf(P);
 try{ const o = JSON.parse(localStorage.getItem('jusur-web')||'{}'); delete o.opt; Object.assign(S,o); }catch{} /* the plain link always opens Pulse */
 S.opt = 7; S.mv = P.get('mv')==='2'?2:1; if(/^(ar|en)$/.test(P.get('lang'))) S.lang = P.get('lang'); if(THEMES.some(x=>x[0]===P.get('theme'))) S.theme = P.get('theme'); if(P.has('clean')) S.clean = true;
 const keep = () => { try{ localStorage.setItem('jusur-web', JSON.stringify({lang:S.lang,theme:S.theme,side:S.side,dv:S.dv})); }catch{} };
@@ -14,7 +14,7 @@ function draw(){
  const h = document.documentElement, y = scrollY, f = document.activeElement, fa = f?.dataset?.a, fid = f?.id;
  h.lang = S.lang; h.dir = ar()?'rtl':'ltr'; h.dataset.theme = S.theme; h.dataset.opt = S.opt; h.classList.toggle('clean',!!S.clean);
  document.title = 'jusur Web Prototype';
- h.classList.toggle('aip-on',S.page==='ai'); $('#app').innerHTML = (S.page==='my'||S.page==='ch') && window.mjShell ? mjShell() : S.page==='ai' ? aiPage() : S.page==='cal' ? calPage() : OPTS[S.opt](); fab(); demo(); $$('#app .gl').forEach(e=>glass(e)); onScroll(); oSync('new'); scrollTo(0,y);
+ h.classList.toggle('aip-on',S.page==='ai'); $('#app').innerHTML = (S.page==='my'||S.page==='ch'||S.page==='about') && window.mjShell ? mjShell() : S.page==='ai' ? aiPage() : S.page==='cal' ? calPage() : OPTS[S.opt](); fab(); demo(); $$('#app .gl').forEach(e=>glass(e)); onScroll(); oSync('new'); scrollTo(0,y);
  if(f&&!f.isConnected&&!over){ const n = (fid&&document.getElementById(fid)) || (fa&&$(`[data-a="${fa}"]`)); n?.focus({preventScroll:true}); }
  const lg = $('#log'); if(lg) lg.scrollTop = lg.scrollHeight;
 }
