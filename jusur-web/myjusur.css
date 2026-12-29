@@ -51,7 +51,7 @@
 .mjdot{width:14px;height:14px;background:var(--card);border:2px solid var(--line);margin:8px 0;position:relative;z-index:1}
 .mjperf li.on .mjdot{background:var(--c);border-color:var(--c)}
 .mjperf em{font:500 13px/18px "STC Forward";font-style:normal;color:var(--mute)}
-.mjperf li.on em{color:#ff375e}
+.mjperf li.on em{color:var(--ct)}
 .mjperf .btn{margin-top:6px;min-width:96px}
 .mjperf .btn:disabled{opacity:.4}
 /* loan and policies */
@@ -64,9 +64,9 @@
 .mjpol{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--hair);border-radius:8px;text-align:start;transition:background .15s}
 .mjpol:hover{background:var(--soft)}
 .mjpol>span{flex:1}.mjpol b{font-weight:500}
-.mjpol small{display:block;color:#ff375e;font-size:12px;margin-top:2px}
+.mjpol small{display:block;color:var(--ct);font-size:12px;margin-top:2px}
 .mjpol .lx{width:22px;height:22px}
-.mjpol .lx.grn{color:#00a876}.mjpol .lx.red{color:#ff375e}
+.mjpol .lx.grn{color:var(--g)}.mjpol .lx.red{color:var(--c)}
 .mjpol.no{border-color:var(--c);background:color-mix(in srgb,var(--c) 5%,var(--card))}
 /* channels */
 .mjvoice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -84,11 +84,11 @@
 .mjmb button span{flex:1;padding-inline-start:12px;border-inline-start:1px solid var(--line)}
 .mjmb .lx{color:var(--pt)}
 .mjgoals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px;margin:0;padding:24px;border:1px solid var(--line);border-radius:8px}
-.mjgoals legend{padding:0 12px;margin:auto;color:#ff375e;font-weight:500;font-size:16px}
+.mjgoals legend{padding:0 12px;margin:auto;color:var(--ct);font-weight:500;font-size:16px}
 .mjgoals div{display:flex;align-items:center;gap:12px;line-height:20px}
 .mjbig .mjbt{display:flex;align-items:center;gap:18px;padding:0;overflow:hidden;text-align:start;min-height:96px}
 .mjbt>i{align-self:stretch;width:96px;display:grid;place-items:center;background:var(--p);color:#fff}
-.mjbt>i .lx{width:36px;height:36px}.mjbt>i .k{stroke:#ff8fa3}
+.mjbt>i .lx{width:36px;height:36px}.mjbt>i .k{stroke:var(--c)}
 .mjbt>span{flex:1}.mjbt b{display:block;font-size:17px;font-weight:500}.mjbt small{color:var(--mute)}
 .mjbt>.lx:last-child{margin-inline-end:22px}
 @media(max-width:1180px){.mjpr{grid-template-columns:1fr 1fr}.mjacts{grid-column:1/-1}.mjvoice,.mjsup{grid-template-columns:repeat(3,minmax(0,1fr))}.mjgoals{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -105,11 +105,11 @@
 .mjfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:24px 0}
 .mjfg div{position:relative;padding-inline-start:16px;min-height:54px}
 .mjfg div::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--k)}
-.mjfg .p{--k:var(--p);color:var(--pt)}.mjfg .g{--k:#00c48c;color:#00a876}.mjfg .c{--k:#ff375e;color:#ff375e}
+.mjfg .p{--k:var(--p);color:var(--pt)}.mjfg .g{--k:var(--g);color:var(--gt)}.mjfg .c{--k:var(--c);color:var(--ct)}
 .mjfg b{display:block;font-size:24px;line-height:30px;font-weight:500;text-align:start}
 .mjfg span{display:block;font-size:14px;line-height:20px;color:var(--ink);margin-top:2px}
 .mjft{display:flex;gap:4px;height:60px;padding:4px;border-radius:10px 10px 0 0;background:var(--soft)}
-.mjft button{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:8px;color:#8e9aa0;transition:flex .35s ease,background .2s}
+.mjft button{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:8px;color:var(--mute);transition:flex .35s ease,background .2s}
 .mjft button .lx{width:26px;height:26px;flex:none}.mjft button .lx .k{stroke:currentColor}
 .mjft button span{display:none;font-size:17px;font-weight:500;white-space:nowrap}
 .mjft button[aria-selected=true]{flex:2.6;background:var(--card);color:var(--pt);box-shadow:0 1px 4px #4f008c14}
