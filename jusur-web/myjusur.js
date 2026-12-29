@@ -86,8 +86,8 @@ function chPage(){
  const goals = [['health', t('Improve health level','تحسين المستوى الصحي')], ['prod', t('Increase productivity and efficiency','رفع الإنتاجية والكفاءة')], ['heart', t('Improve the work environment','تحسين بيئة العمل')], ['safety', t('Provide safety means','توفير وسائل السلامة')], ['train', t('Develop training programs','تطوير البرامج التدريبية')], ['culture', t('Improve the cultural and social level','تحسين المستوى الثقافي والاجتماعي')]];
  const sup = [['it', t('IT support','الدعم التقني')], ['facility', t('Facility management','إدارة المرافق')], ['hr', t('HR support','دعم الموارد البشرية')], ['sales', t('Sales support','دعم المبيعات')]];
  return `<div class="mjp">
- <section class="box mjc">${mjHead(t('Employee voice','صوت الموظف'))}<div class="mjvoice">${voice.map(v => `<button class="mjv" data-a="mjsvc:${v[2]}">${sqi(v[0])}<span>${v[1]}</span></button>`).join('')}</div></section>
- <section class="box mjc">${mjHead(t('Maak committee','لجنة معك'))}<div class="mjmaak"><div class="mjlogo"><b class="maak" dir="rtl">معك<i></i></b><div class="mjmb"><button data-a="mjsvc:members">${mi('members')}<span>${t('Members','الأعضاء')}</span>${chev()}</button><button data-a="mjsvc:maak">${mi('apply')}<span>${t('Apply','قدّم طلب')}</span>${chev()}</button></div></div>
+ <section class="box mjc mjvo">${mjHead(t('Employee voice','صوت الموظف'))}<div class="mjvoice">${voice.map(v => `<button class="mjv" data-a="mjsvc:${v[2]}">${sqi(v[0])}<span>${v[1]}</span></button>`).join('')}</div></section>
+ <section class="box mjc mjmk">${mjHead(t('Maak committee','لجنة معك'))}<div class="mjmaak"><div class="mjlogo"><b class="maak" dir="rtl">معك<i></i></b><div class="mjmb"><button data-a="mjsvc:members">${mi('members')}<span>${t('Members','الأعضاء')}</span>${chev()}</button><button data-a="mjsvc:maak">${mi('apply')}<span>${t('Apply','قدّم طلب')}</span>${chev()}</button></div></div>
   <fieldset class="mjgoals"><legend>${t('Committee objectives','أهداف اللجنة')}</legend>${goals.map(g => `<div>${sqi(g[0])}<span>${g[1]}</span></div>`).join('')}</fieldset></div></section>
  <section class="box mjc">${mjHead(t('Support services','خدمات الدعم'))}<div class="mjsup">${sup.map(s => `<button class="mjv" data-a="mjsvc:sup">${sqi(s[0])}<span>${s[1]}</span></button>`).join('')}</div></section>
  <div class="mjg2 mjbig">${[['docs', t('Document center','مركز المستندات'), t('Here you can find channels documents','هنا تجد مستندات قنوات')], ['apps', t('Applications','التطبيقات'), t('Navigate all channels applications','تصفّح جميع تطبيقات قنوات')]].map(b => `<button class="box mjbt" data-a="mjsvc:${b[0]}"><i>${mi(b[0])}</i><span><b>${b[1]}</b><small>${b[2]}</small></span>${chev()}</button>`).join('')}</div>
@@ -114,7 +114,25 @@ function mjShell(){
  const body = S.page === 'my' ? myPage() : chPage(), title = S.page === 'my' ? t('My jusur','جسوري') : t('My channels','قنواتي');
  const cur = h => h.replace(/ aria-current="page"/g, '').replace(`data-a="nav:${S.page}"`, `data-a="nav:${S.page}" aria-current="page"`);
  if (S.opt === 6) return cur(oShell(`<h1 class="mjt">${title}</h1>${body}`));
+ if (S.opt === 5) return cur(glance5(body));
  return cur(`<div class="o1 pls calp mjo"><div class="hero">${topbar('on',false)}<div class="ch"><h1>${title}</h1></div></div><main class="mjm">${body}</main></div>`);
+}
+
+/* Glance (option 5) only, an extra take for the review (user, 29 Dec): as in the app, the top of each page sits on the purple.
+   My jusur: the person on the purple and an overview card across its edge. My channels: Employee voice on the purple, Maak across the edge */
+function glance5(body){
+ const top = s => `<div class="o1 g5"><div class="hero">${topbar('on',true)}<div class="g5h">${s}</div></div><main class="g5m">`;
+ if (S.page === 'my') {
+  const tile = (k, n, a) => `<button data-a="${a}">${sqi(k)}<span>${n}</span></button>`;
+  return top(`<div class="g5who"><button class="g5ph" data-a="mjsvc:photo" aria-label="${t('Change photo','تغيير الصورة')}"><img src="img/employee.jpg" alt=""></button><div><h1>${t('Faisal Al-Harbi','فيصل الحربي')} <em>L5</em></h1><p>${t('Senior product specialist','أخصائي منتجات أول')}</p></div></div>
+  <section class="box g5ov" aria-label="${t('Overview','نظرة عامة')}"><dl><div><dt>${t('Sector','القطاع')}</dt><dd>${t('Digital Channels','القنوات الرقمية')}</dd></div><div><dt>${t('Manager','المدير')}</dt><dd>${t('Faisal Al-Qahtani','فيصل القحطاني')}</dd></div><div><dt>${t('Employee ID','الرقم الوظيفي')}</dt><dd dir="ltr">11552150</dd></div></dl>
+  <div class="g5q">${tile('card', t('Employee cards','بطاقات الموظف'), 'mjsvc:cards')}${tile('bcard', t('Business card','بطاقة العمل'), 'mjsvc:bcard')}${tile('org', t('Organization','الهيكل التنظيمي'), 'mjsvc:org')}${tile('exit', t('Resignation','الاستقالة'), 'mjsvc:resign')}</div>
+  <button class="g5more" data-a="mjsvc:profile">${t('My profile','ملفي الشخصي')}${chev()}</button></section>`) + body.replace(/<section class="box mjc mjprof">[\s\S]*?<\/section>/, '') + '</main></div>';
+ }
+ const voice = body.match(/<div class="mjvoice">[\s\S]*?<\/div><\/section>/)[0].replace('</section>', ''), maak = body.match(/<div class="mjmaak">[\s\S]*?<\/fieldset><\/div>/)[0];
+ return top(`<div class="g5vt"><h1>${t('My channels','قنواتي')}</h1><p>${t('Your voice, your committee and the services that support you.','صوتك ولجنتك والخدمات اللي تدعمك.')}</p></div>
+  <section class="g5vo" aria-label="${t('Employee voice','صوت الموظف')}"><h2>${t('Employee voice','صوت الموظف')}</h2>${voice}</section>
+  <section class="box g5mk">${mjHead(t('Maak committee','لجنة معك'))}${maak}</section>`) + body.replace(/<section class="box mjc mjvo">[\s\S]*?<\/section>/, '').replace(/<section class="box mjc mjmk">[\s\S]*?<\/section>/, '') + '</main></div>';
 }
 
 if (S.page === 'my' || S.page === 'ch') draw();
