@@ -134,8 +134,7 @@ function v2(body){
   <button class="g5more" data-a="mjsvc:profile">${t('My profile','ملفي الشخصي')}${chev()}</button></section>`) + body.replace(/<section class="box mjc mjprof">[\s\S]*?<\/section>/, '') + '</div>';
  }
  const voice = body.match(/<div class="mjvoice">[\s\S]*?<\/div><\/section>/)[0].replace('</section>', ''), maak = body.match(/<div class="mjmaak">[\s\S]*?<\/fieldset><\/div>/)[0];
- return top(`<div class="g5vt"><h1>${t('My channels','قنواتي')}</h1></div>
-  <section class="g5vo" aria-label="${t('Employee voice','صوت الموظف')}"><h2>${t('Employee voice','صوت الموظف')}</h2>${voice}</section>
+ return `<h1 class="mjt">${t('My channels','قنواتي')}</h1>` + top(`  <section class="g5vo" aria-label="${t('Employee voice','صوت الموظف')}"><h2>${t('Employee voice','صوت الموظف')}</h2>${voice}</section>
   <section class="box g5mk">${mjHead(t('Maak committee','لجنة معك'))}${maak}</section>`).replace('class="v2h"', 'class="v2h ch"') + body.replace(/<section class="box mjc mjvo">[\s\S]*?<\/section>/, '').replace(/<section class="box mjc mjmk">[\s\S]*?<\/section>/, '') + '</div>';
 }
 
