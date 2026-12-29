@@ -50,7 +50,15 @@ const SAR = n => t(`${n} SAR`,`${n} ريال`);
 const hideN = (on, v) => on ? '<span class="mjdots" aria-label="hidden">••••••</span>' : v;
 const MJ_MONTHS = [['October 2026','أكتوبر 2026'],['November 2026','نوفمبر 2026'],['December 2026','ديسمبر 2026']];
 const MJ_PAY = [[37300,42100,4800],[37300,41800,4500],[38100,42900,4800]];
-Object.assign(S, {mjM: 2, mjT: 0, mjFin: false, mjPerf: false});
+Object.assign(S, {mjM: 2, mjT: 0, mjFin: false, mjPerf: false, pfR: 'auto'});
+/* Performance as the app now has it (user, 29 Dec 17:18, HRIS): the year, then the 2026 result. Before Your 2026 Journey is watched the
+   result waits behind it; after, the rating and what it means, with Grievance while the window is open. The demo bar can set each state */
+const pfState = () => S.pfR === 'auto' ? (isSeen(-1) ? 'open' : 'ready') : S.pfR;
+const pfSec = hp => { const st = pfState();
+ const body = st === 'ready' ? `<div class="pfr"><i class="pf26" dir="ltr"><b>20</b><b>26</b><u></u></i><div><h3>${t('Your 2026 result is ready','نتيجتك لعام 2026 جاهزة')}</h3><p>${t('It is revealed only in Your 2026 Journey. Watch your year to see it.','استعرض نتيجة الأداء من خلال رحلتك لسنة 2026.')}</p></div><button class="btn pfb" data-a="recap"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>${t('Watch my journey','شاهد رحلتي')}</button></div>`
+  : `<div class="pfres"><h3>${hp ? '••••••' : t('Leading','رائد')}</h3><p>${hp ? '•••• •••• •••• ••••' : t('Proactive in taking advantage of opportunities, agile and flexible at work and open to challenges, inventive in finding better ways to carry out tasks, fresh and embracing change.','استباقي في اغتنام الفرص، مرن في العمل ويتقبل التحديات، مبتكر في إيجاد طرق أفضل لإنجاز المهام، متجدد ويتبنى التغيير.')}</p>${st === 'open' ? `<button class="btn pfb" data-a="mjsvc:griev">${t('Grievance','تظلّم')}</button>` : ''}</div>`;
+ return `<section class="box mjc mjpfs">${mjHead(t('Performance','الأداء'), eyeB('perf', hp), 'mjsvc:team', t('Team performance','أداء الفريق'))}<button class="mjmo2 pfy" data-a="mjsvc:year" aria-label="${t('Year 2026, choose another year','سنة 2026، اختر سنة أخرى')}"><span>${mi('cal')}<b>2026</b></span>${ln(L.down)}</button>${body}</section>`; };
+A.pfR = v => { S.pfR = v; draw(); };
 /* the app's financial card: the three tabs share the month bar, the figures follow the tab (as in the app, V1.1) */
 const MJ_FT = [{n:['Payments','المدفوعات'], i:'card', f:[['Net','الصافي'],['Earning','الدخل'],['Deduction','الخصم']], v:m => MJ_PAY[m]},
  {n:['Installment','الأقساط'], i:'bank', f:[['Paid','المدفوع'],['Total','الإجمالي'],['Remaining','المتبقي']], v:m => [130000 + 2000*(m-2), 214000, 84000 - 2000*(m-2)]},
@@ -76,12 +84,11 @@ function myPage(){
   <div class="mjfg" aria-live="polite">${ft.f.map((n, k) => `<div class="${'pgc'[k]}"><b dir="ltr">${hf ? '••••••' : fv[k].toLocaleString('en-US')}</b><span>${T(n)} · ${t('SAR','ريال')}</span></div>`).join('')}</div>
   <div class="mjft" role="tablist" aria-label="${t('Financial','المالية')}">${MJ_FT.map((x, k) => `<button role="tab" aria-selected="${k === S.mjT}" data-a="mjtab:${k}" ${k === S.mjT ? '' : `aria-label="${T(x.n)}"`}>${mi(x.i)}<span>${T(x.n)}</span></button>`).join('')}</div>
   <div class="mjfs">${[['cert', t('Salary certificate','شهادة راتب'), 'form:letter'], ['conf', t('Salary confirmation','تثبيت راتب'), 'mjsvc:conf'], ['bank', t('Manage bank accounts','إدارة الحسابات البنكية'), 'mjsvc:iban']].map(x => `<button data-a="${x[2]}">${sqi(x[0])}<span>${x[1]}</span></button>`).join('')}</div></section>
- <section class="box mjc">${mjHead(t('Performance','الأداء'), eyeB('perf', hp), 'mjsvc:team', t('Team performance','أداء الفريق'))}
-  <div class="mjmo2"><span>${mi('cal')}<b>2026</b></span></div><ol class="mjpf">${[['target', t('Objective setting','تحديد الأهداف'), 1], ['cal', t('Mid-year evaluation','تقييم منتصف العام'), 0], ['cal', t('End-year evaluation','تقييم نهاية العام'), 0]].map(x => `<li class="${x[2] ? 'on' : ''}">${sqi(x[0])}<div><b>${x[1]}</b><span>${hp ? '••••' : x[2] ? t('Not submitted','لم يُقدّم') : t('Not started yet','لم يبدأ بعد')}</span></div><button class="btn line ${x[2] ? 'co' : ''} sm" ${x[2] ? 'data-a="mjsvc:obj"' : 'disabled'}>${t('Add','إضافة')}</button></li>`).join('')}</ol></section>
+ ${pfSec(hp)}
  <div class="mjg2"><section class="box mjc">${mjHead(t('Loan and benefit','القروض والمزايا'))}
   <div class="mjtiles">${loan('house', t('Home loan','القرض السكني'), t('Apply','تقديم'), 'mjsvc:home')}${loan('hand', t('Interest-free loan','قرض بدون فوائد'), t('Apply','تقديم'), 'mjsvc:free')}${loan('car', t('Car loan','قرض السيارة'), t('Apply','تقديم'), 'mjsvc:car')}${loan('grad', t('Education allowance','بدل التعليم'), t('Apply','تقديم'), 'mjsvc:edu')}${loan('baby', t('Nursery allowance','بدل الحضانة'), t('Register','تسجيل'), 'mjsvc:nursery')}${loan('gift', t('Marriage gift','هدية الزواج'), t('Register','تسجيل'), 'mjsvc:marriage')}</div></section>
  <section class="box mjc">${mjHead(t('Policies','السياسات'))}
-  <div class="mjpols">${pol(t('Cybersecurity acceptable usage','الاستخدام المقبول للأمن السيبراني'), !S.mjPol)}${pol(t('Confidentiality','السرية'))}${pol(t('Fraud management','إدارة الاحتيال'))}${pol(t('Conflict of interest','تعارض المصالح'))}${pol(t('Code of ethics and business conduct','ميثاق الأخلاقيات والسلوك المهني'))}${pol(t('Contributing rules in social media','قواعد المشاركة في وسائل التواصل'))}</div></section></div>
+  <div class="mjpols">${pol(t('Cybersecurity Acceptable Usage','الاستخدام المقبول للأمن السيبراني'), !S.mjPol)}${pol(t('Code of Ethics and Business Conduct','مدونة الأخلاق وقواعد السلوك المهني'))}${pol(t('Conflict of Interest and Related Parties Transactions','تعارض المصالح وتعاملات الأطراف ذات العلاقة'))}${pol(t('Anti-fraud, Corruption and Bribery','مكافحة الاحتيال والفساد والرشوة'))}${pol(t('Whistle Blowing','الإبلاغ عن المخالفات'))}${pol(t('Data Privacy','خصوصية البيانات'))}</div></section></div>
  </div>`;
 }
 
