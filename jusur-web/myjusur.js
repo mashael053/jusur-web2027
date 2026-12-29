@@ -119,6 +119,7 @@ A.nav = n => { if (n === 'my' || n === 'ch') { S.page = n; S.ai = false; pageUrl
 function mjShell(){
  const body = S.page === 'my' ? myPage() : chPage(), title = S.page === 'my' ? t('My jusur','جسوري') : t('My channels','قنواتي');
  const cur = h => h.replace(/ aria-current="page"/g, '').replace(`data-a="nav:${S.page}"`, `data-a="nav:${S.page}" aria-current="page"`);
+ if (S.mv === 2) return cur(cShell(S.page === 'my' ? v2(myPage2()) : `<h1 class="mjt">${title}</h1>${chPage2()}`)); /* Option 2: aligned with the app */
  return cur(cShell(S.page === 'my' ? v2(body) : `<h1 class="mjt">${title}</h1>${body}`)); /* one version (user, 29 Dec 02:36): My jusur from Option 2, My channels from Option 1 */
 }
 
