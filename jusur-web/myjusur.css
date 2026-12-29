@@ -395,3 +395,6 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .mjpf li.done::before{border-color:var(--p);background:var(--p)}
 .mjpf li.done div span{color:#00c48c;font-weight:500}
 .mjpfs .mjpf{margin-top:10px}
+.mjperf li.done .mjdot{background:var(--p);border-color:var(--p)}
+.mjperf li.done em{color:#00c48c}
+.mjpfs .mjperf{margin-top:0}
