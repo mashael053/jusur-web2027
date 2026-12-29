@@ -475,3 +475,7 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .mjz .ce .dt .lx{width:24px;height:24px}
 .mjz .ce .cen{height:auto;gap:4px;justify-content:center}
 .mjz .ab2av{font-size:16px}
+/* on the purple: see-through chips with a thin white edge, white text and icons, the same low height (user, 07:13) */
+.facts button{background:#ffffff14;border:1px solid #ffffff33;color:#fff;font-weight:500}
+.facts button:hover{background:#ffffff26;border-color:#ffffff59}
+.facts .lx,.facts .lx .k{stroke:#fff}
