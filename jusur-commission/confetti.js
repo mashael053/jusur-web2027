@@ -1,22 +1,14 @@
-/* confetti burst when the employee checks in (brand colours). Skipped when the user asks for reduced motion. */
-function confetti(from){
+/* simple check-in feedback: one soft ring and a small pop on the icon, in the colour of the new state
+   (Working = purple, Day complete = green, Failed = coral). Skipped for reduced motion. */
+const ATT_C = {work:'#4F008C', done:'#00C48C', failed:'#FF375E'};
+let _att = S.att;
+function attPulse(st){
  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
- const r = from ? from.getBoundingClientRect() : {left:innerWidth/2,top:innerHeight/2,width:0,height:0};
- const x0 = r.left + r.width/2, y0 = r.top + r.height/2;
- const c = document.createElement('canvas'); c.setAttribute('aria-hidden','true');
- c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999';
- const dpr = Math.min(devicePixelRatio||1, 2); c.width = innerWidth*dpr; c.height = innerHeight*dpr; document.body.appendChild(c);
- const g = c.getContext('2d'); g.scale(dpr,dpr);
- const COL = ['#4F008C','#FF375E','#00C48C','#A54EE1','#FFC2CE','#FFD166'];
- const P = Array.from({length:140}, () => { const a = -Math.PI/2 + (Math.random()-.5)*Math.PI*1.1, v = 7 + Math.random()*9;
-  return {x:x0, y:y0, vx:Math.cos(a)*v, vy:Math.sin(a)*v, w:6+Math.random()*6, h:4+Math.random()*5, r:Math.random()*6, vr:(Math.random()-.5)*.35, c:COL[Math.random()*COL.length|0], s:Math.random()<.3}; });
- const t0 = performance.now(), D = 2200;
- (function f(now){ const k = (now - t0)/D; g.clearRect(0,0,innerWidth,innerHeight);
-  for (const p of P){ p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-   g.save(); g.globalAlpha = Math.max(0, 1 - Math.max(0, k - .6)/.4); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle = p.c;
-   if (p.s){ g.beginPath(); g.arc(0,0,p.h/1.6,0,7); g.fill(); } else g.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))+1);
-   g.restore(); }
-  if (k < 1) requestAnimationFrame(f); else c.remove(); })(t0);
+ const ic = document.querySelector('.hb .hi'); if (!ic) return; const col = ATT_C[st]; if (!col) return;
+ const r = ic.getBoundingClientRect(), d = document.createElement('i'); d.setAttribute('aria-hidden','true');
+ d.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:10px;pointer-events:none;z-index:60;box-shadow:0 0 0 0 ${col}66`;
+ document.body.appendChild(d);
+ d.animate([{boxShadow:`0 0 0 0 ${col}59`},{boxShadow:`0 0 0 14px ${col}00`}],{duration:700,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => d.remove();
+ ic.animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'});
 }
-const _hEnd = hEnd;
-hEnd = function(){ const was = isIn(); const r = _hEnd.apply(this, arguments); if (!was && isIn()) requestAnimationFrame(() => confetti(document.querySelector('.hb .hi') || document.querySelector('.hb'))); return r; };
+const _drawA = draw; draw = function(){ const r = _drawA.apply(this, arguments); if (S.att !== _att){ const st = S.att; _att = st; requestAnimationFrame(() => attPulse(st)); } return r; };
