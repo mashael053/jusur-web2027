@@ -11,6 +11,7 @@
  .clean .dmx{bottom:calc(84px + env(safe-area-inset-bottom))}
  .fb,.clean .fb{bottom:calc(88px + env(safe-area-inset-bottom))}
  .top .nav{display:none!important}
+ button.rnd[data-a=oside],.os-sh,.cn7,.os{display:none!important}
  /* profile */
  .fpr{padding:18px 18px 20px}
  .fprb{grid-template-columns:1fr!important;gap:16px}
