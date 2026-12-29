@@ -230,3 +230,30 @@
 .m3dt.no{color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card))}
 #pol .cen em.no{color:var(--ct)}
 @media(max-width:1280px){.m3r5{grid-template-columns:repeat(2,minmax(0,1fr))}.m3id{grid-column:1/-1}}
+/* round 3: white profile row, loan covers, old performance */
+.m3white .m3c{background:var(--card);color:var(--ink);border:1px solid var(--hair);box-shadow:0 8px 32px #1f29331a;border-radius:10px}
+.m3white .m3c:hover{background:var(--card);border-color:var(--violet)}
+.m3white .m3c b{color:var(--ink);font-weight:500;font-size:14px}
+.m3white .m3c .mjq{width:52px;height:52px}.m3white .m3c .mjq .lx{width:28px;height:28px}
+.m3white .m3id img{box-shadow:0 0 0 3px var(--tint)}
+.m3white .m3nm b{color:var(--pt)}.m3white .m3nm b em{background:var(--tint);color:var(--pt)}
+.m3white .m3nm>span{color:var(--ink)}
+.m3white .m3id dl{border-top-color:var(--hair)}
+.m3white .m3id dt{color:var(--mute)}.m3white .m3id dd{color:var(--pt)}
+.m3st{display:flex;flex-direction:column;gap:24px;margin:36px 0}
+.m3full{min-height:0}
+.m3a{height:210px;padding:0 0 14px;justify-content:flex-end;overflow:hidden}
+.m3a b{padding-inline:14px}
+.m3art{position:relative;flex:1;width:100%;display:block}
+.m3art .ia{position:absolute;inset:6px 0 0;width:100%;height:calc(100% - 6px);background:none}
+.m3art .ia *{stroke-width:1.1px}
+.m3art .mv{animation:m3mv 5s cubic-bezier(.4,0,.2,1) infinite}
+.m3art .mv2{animation:m3bl 5s ease-in-out infinite}
+.m3a:nth-child(2) .mv,.m3a:nth-child(2) .mv2{animation-delay:-.8s}.m3a:nth-child(3) .mv,.m3a:nth-child(3) .mv2{animation-delay:-1.6s}
+.m3a:nth-child(4) .mv2{animation-delay:-2.4s}.m3a:nth-child(5) .mv,.m3a:nth-child(5) .mv2{animation-delay:-3.2s}.m3a:nth-child(6) .mv2{animation-delay:-4s}
+@keyframes m3mv{0%,15%{transform:translateX(0)}55%,70%{transform:translateX(var(--d,32px))}100%{transform:translateX(0)}}
+@keyframes m3bl{0%,100%{opacity:1}50%{opacity:.35}}
+.m3a:nth-child(1) .mv{--d:34px}.m3a:nth-child(2) .mv{--d:62px}.m3a:nth-child(3) .mv{--d:55px}.m3a:nth-child(5) .mv{--d:70px}
+[dir=rtl] .m3art svg{direction:ltr}
+@media (prefers-reduced-motion:reduce){.m3art .mv,.m3art .mv2{animation:none}}
+.m3white .m3c .mjq .lx{stroke:currentColor;width:28px;height:28px;stroke-width:1.5}.m3white .m3c .mjq .lx .k{stroke:var(--c)}
