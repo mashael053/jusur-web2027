@@ -506,3 +506,4 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .fl2 .m3a{height:172px}
 .fl2 .m3art .ia{inset:4px 0 0}
 .fln .m3a b{line-height:18px}
+.flr{display:flex;flex-direction:column;gap:14px}

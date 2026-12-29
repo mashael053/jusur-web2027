@@ -14,6 +14,9 @@ const PERSONAS = [{n:['Full list','القائمة كاملة'], s:LOANS.map(l =>
  {n:['Abdullah','عبدالله'], s:['NPL','CRL','EA','SHA','AH']},
  {n:['New joiner','موظف جديد'], s:['NPL','CRL','SHA']}];
 S.persona = Math.max(0, Math.min(3, (+new URLSearchParams(location.search).get('persona') || 1) - 1));
-const loanBlock = () => { const list = LOANS.filter(l => PERSONAS[S.persona].s.includes(l[0])), n = list.length, cols = n <= 7 ? n : Math.ceil(n / 2); /* one row up to 7 (user, 08:10) */
- return `<section class="m3h fln fl${n > 7 ? '2' : '1'}" aria-label="${t('Loan and benefit','القروض والمزايا')}"><h2>${t('Loan and benefit','القروض والمزايا')}</h2><div class="m3r" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(x => `<button class="m3c m3a" data-a="mjsvc:${x[0]}"><span class="m3art" aria-hidden="true"><svg class="ia" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet">${LART[x[1]]}</svg></span><b>${T(x[2])}</b></button>`).join('')}</div></section>`; };
+const loanCard = x => `<button class="m3c m3a" data-a="mjsvc:${x[0]}"><span class="m3art" aria-hidden="true"><svg class="ia" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet">${LART[x[1]]}</svg></span><b>${T(x[2])}</b></button>`;
+/* two rows fill the full width each (user, 08:12: no empty place): the first row takes the extra card, the second row's cards are a little wider */
+const loanBlock = () => { const list = LOANS.filter(l => PERSONAS[S.persona].s.includes(l[0])), n = list.length;
+ const rows = n <= 7 ? [list] : [list.slice(0, Math.ceil(n / 2)), list.slice(Math.ceil(n / 2))];
+ return `<section class="m3h fln fl${n > 7 ? '2' : '1'}" aria-label="${t('Loan and benefit','القروض والمزايا')}"><h2>${t('Loan and benefit','القروض والمزايا')}</h2><div class="flr">${rows.map(r => `<div class="m3r" style="grid-template-columns:repeat(${r.length},minmax(0,1fr))">${r.map(loanCard).join('')}</div>`).join('')}</div></section>`; };
 A.persona = i => { S.persona = +i; const u = new URL(location.href); S.persona ? u.searchParams.set('persona', S.persona + 1) : u.searchParams.delete('persona'); history.replaceState(null, '', u); draw(); };
