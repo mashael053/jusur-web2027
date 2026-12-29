@@ -354,3 +354,6 @@
 a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 /* identity colours (user, 05:21): green and coral exactly as the brand, numbers and lines alike */
 .mjfg .g{--k:#00c48c;color:#00c48c}.mjfg .c{--k:#ff375e;color:#ff375e}
+/* identity coral and green everywhere in My jusur, My channels and About us (user, 05:25): buttons, statuses, titles, numbers. Home keeps its own */
+.mjz{display:contents;--ct:#ff375e;--gt:#00c48c}
+.mjz .btn.co{color:#ff375e;border-color:#ff375e}

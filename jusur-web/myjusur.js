@@ -117,11 +117,11 @@ const mjNav = A.nav;
 A.nav = n => { if (n === 'my' || n === 'ch' || n === 'about') { S.page = n; S.ai = false; pageUrl(true); draw(); scrollTo(0,0); if (!calm()) $('#app').animate([{opacity:.2},{opacity:1}],{duration:240}); return; }
  if (n === 'home' && (S.page === 'my' || S.page === 'ch' || S.page === 'about')) { S.page = null; pageUrl(true); draw(); scrollTo(0,0); return; } mjNav(n); };
 function mjShell(){
- if (S.page === 'about') { const h = cShell(S.mv === 2 ? aboutPage2() : aboutPage()); return h.replace(/ aria-current="page"/g, '').replace('data-a="nav:about"', 'data-a="nav:about" aria-current="page"'); }
+ if (S.page === 'about') { const h = cShell(`<div class="mjz">${S.mv === 2 ? aboutPage2() : aboutPage()}</div>`); return h.replace(/ aria-current="page"/g, '').replace('data-a="nav:about"', 'data-a="nav:about" aria-current="page"'); }
  const body = S.page === 'my' ? myPage() : chPage(), title = S.page === 'my' ? t('My jusur','جسوري') : t('My channels','قنواتي');
  const cur = h => h.replace(/ aria-current="page"/g, '').replace(`data-a="nav:${S.page}"`, `data-a="nav:${S.page}" aria-current="page"`);
- if (S.mv === 2) return cur(cShell(S.page === 'my' ? myPage2() : `<h1 class="mjt">${title}</h1>${chPage2()}`)); /* Option 2: aligned with the app */
- return cur(cShell(S.page === 'my' ? v2(body) : `<h1 class="mjt">${title}</h1>${body}`)); /* one version (user, 29 Dec 02:36): My jusur from Option 2, My channels from Option 1 */
+ if (S.mv === 2) return cur(cShell(`<div class="mjz">${S.page === 'my' ? myPage2() : `<h1 class="mjt">${title}</h1>${chPage2()}`}</div>`)); /* Option 2: aligned with the app */
+ return cur(cShell(`<div class="mjz">${S.page === 'my' ? v2(body) : `<h1 class="mjt">${title}</h1>${body}`}</div>`)); /* one version (user, 29 Dec 02:36): My jusur from Option 2, My channels from Option 1 */
 }
 
 /* Version 2 (user, 29 Dec): as in the app, the top of each page sits on purple. My jusur: the person on the purple and an
