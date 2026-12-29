@@ -464,3 +464,8 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .fprb dl div{grid-template-columns:auto 1fr;gap:16px}
 .fprb dd{white-space:nowrap}
 .ftab{text-align:center;justify-content:center}
+/* the four actions as today's jusur (user, 07:05): light chips, dark text, purple icons, lower */
+.facts{gap:10px 12px}
+.facts button{height:40px;padding:0 16px;gap:12px;border-radius:6px;background:#f4f5f5;color:var(--ink);font-size:14px;font-weight:400}
+.facts button:hover{background:#fff}
+.facts .lx{width:22px;height:22px;stroke:var(--p)}.facts .lx .k{stroke:var(--p)}
