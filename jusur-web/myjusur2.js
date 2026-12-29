@@ -8,6 +8,11 @@ const narrow = (h, b, act) => `<section class="box otm m3n">${title(h)}${b}${act
 const tile3 = (k, n, sub, a, right = '') => `<button class="box ce all m3e" data-a="${a}"><span class="dt">${mi(k)}</span><span class="cen"><b>${n}</b><small>${sub}</small></span>${right || chev()}</button>`;
 const tmRow = (k, cls, big, unit, lab) => `<div class="oti"><span class="m3i">${mi(k)}</span><div class="tmc ${cls}"><p><b>${big}</b> <em>${unit}</em></p><span>${lab}</span></div></div>`;
 
+/* the top as Home's Highlights (user, 02:53): one wide purple card with the person, then the profile actions as small purple cards */
+const meRow = () => `<section class="m3h m3me" aria-label="${t('My profile','ملفي الشخصي')}"><h2>${t('My profile','ملفي الشخصي')}</h2><div class="m3r m3r5">
+ <button class="m3c m3id" data-a="mjsvc:profile"><img src="img/employee.jpg" alt=""><span class="m3nm"><b>${t('Faisal Al-Harbi','فيصل الحربي')} <em>L5</em></b><span>${t('Senior product specialist','أخصائي منتجات أول')}</span></span>
+  <dl><div><dt>${t('Sector','القطاع')}</dt><dd>${t('Digital Channels','القنوات الرقمية')}</dd></div><div><dt>${t('Manager','المدير')}</dt><dd>${t('Faisal Al-Qahtani','فيصل القحطاني')}</dd></div></dl></button>
+ ${[['card', t('Employee cards','بطاقات الموظف'), 'mjsvc:cards'], ['bcard', t('Business card','بطاقة العمل'), 'mjsvc:bcard'], ['org', t('Organization','الهيكل التنظيمي'), 'mjsvc:org'], ['exit', t('Resignation','الاستقالة'), 'mjsvc:resign']].map(x => `<button class="m3c" data-a="${x[2]}"><svg class="lx" viewBox="0 0 24 24" aria-hidden="true">${MJI[x[0]]}</svg><b>${x[1]}</b></button>`).join('')}</div></section>`;
 function myPage2(){
  const hf = S.mjFin, hp = S.mjPerf, m = S.mjM, ft = MJ_FT[S.mjT], fv = ft.v(m);
  const loans = hlRow(t('Loan and benefit','القروض والمزايا'), [['house', t('Home loan','القرض السكني'), 'mjsvc:home'], ['car', t('Car loan','قرض السيارة'), 'mjsvc:car'], ['hand', t('Interest free','بدون فوائد'), 'mjsvc:free'], ['grad', t('Education allowance','بدل التعليم'), 'mjsvc:edu'], ['phone', t('Sharekaty','شركتي'), 'mjsvc:share'], ['card', t('Etisalaty Flex','اتصالاتي فلكس'), 'mjtab:2']]);
@@ -18,8 +23,8 @@ function myPage2(){
  const perf = narrow(t('Performance','الأداء'), `<button class="hb m3hb" data-a="mjsvc:obj"><i class="hi">${mi('target')}</i><s></s><b>${t('Add objective','إضافة هدف')}</b><span class="tm">2026</span></button>
   <div class="tmv">${tmRow('target', 'c', hp ? '••' : '00', t('Objectives','أهداف'), t('Objective setting · Not submitted','تحديد الأهداف · لم يُقدّم'))}${tmRow('cal', 'y', hp ? '••' : t('Jul','يوليو'), '', t('Mid-year evaluation · Not started','تقييم منتصف العام · لم يبدأ'))}${tmRow('cal', 'g', hp ? '••' : t('Dec','ديسمبر'), '', t('End-year evaluation · Not started','تقييم نهاية العام · لم يبدأ'))}</div>`, 'mjsvc:team');
  const pols = [[t('Cybersecurity acceptable usage','الاستخدام المقبول للأمن السيبراني'), !S.mjPol], [t('Confidentiality','السرية')], [t('Fraud management','إدارة الاحتيال')], [t('Conflict of interest','تعارض المصالح')], [t('Code of ethics and business conduct','ميثاق الأخلاقيات والسلوك المهني')], [t('Contributing rules in social media','قواعد المشاركة في وسائل التواصل')]];
- const pol = `<section class="cev m3p"><h2>${t('Policies','السياسات')}</h2><div>${pols.map(p => tile3(p[1] ? 'alert' : 'ok', p[0], p[1] ? `<em class="no">${t('Needs your acknowledgement','تحتاج إقرارك')}</em>` : t('Acknowledged','تم الإقرار'), 'mjsvc:policy')).join('')}</div></section>`;
- return `${loans}<div class="og">${fin}${perf}</div>${pol}`;
+ const pol = `<section id="pol" class="cev"><h2>${t('Policies','السياسات')}</h2><div>${pols.slice(0, 5).map(p => `<button class="box ce" data-a="mjsvc:policy"><span class="dt m3dt ${p[1] ? 'no' : ''}">${mi(p[1] ? 'alert' : 'ok')}</span><span class="cen"><b>${p[0]}</b><span><small>${t('Policy','سياسة')}</small><em class="${p[1] ? 'no' : ''}">${p[1] ? t('Needs acknowledgement','تحتاج إقرار') : t('Acknowledged','تم الإقرار')}</em></span></span></button>`).join('')}<button class="box ce all" data-a="mjsvc:pols"><span class="dt">${mi('docs')}</span><span class="cen"><b>${t('All policies','كل السياسات')}</b><small>${pols.length} ${t('policies','سياسات')}</small></span>${chev()}</button></div></section>`;
+ return `${meRow()}<div class="og">${fin}${perf}</div>${loans}${pol}`;
 }
 
 const SUP2 = [['it', ['IT support','الدعم التقني'], [['Applications access','صلاحيات التطبيقات'], ['Remote services','الخدمات عن بُعد'], ['Security services','خدمات الأمن'], ['Office automation','أتمتة المكاتب'], ['Email services','خدمات البريد']]],
