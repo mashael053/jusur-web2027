@@ -2,7 +2,7 @@
 const $ = (s,e=document) => e.querySelector(s), $$ = (s,e=document) => [...e.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S = {opt:1, lang:'en', theme:'light', att:'ready', min:0, inAt:null, tod:'auto', sel:null, side:true, wl:'both', notif:'few'}, D = freshData();
-const EVENTS = EV24, HOLS = EV24.filter(e => e.hol);
+let EVENTS = EV24, HOLS = EV24.filter(e => e.hol);
 const ar = () => S.lang === 'ar';
 const RY = '\u20c1', ryl = x => { if(typeof x!=='string'||!/SAR|ريال|ر\.س/.test(x)) return x; const a = (m,n)=>`\u2066${RY}\u00a0${n}\u2069`; return x.replace(/\bSAR (\d[\d,.]*\d|\d)/g,a).replace(/(\d[\d,.]*\d|\d) (?:SAR\b|ريال|ر\.س)/g,a).replace(/\bSAR\b|ريال|ر\.س/g,RY); };
 const t = (en, a) => ryl(ar() ? a : en), T = p => ryl(Array.isArray(p) ? p[ar()?1:0] : p);
