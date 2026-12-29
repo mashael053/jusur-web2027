@@ -352,3 +352,5 @@
 .ab2l .ce .cen>span{justify-content:flex-start}
 @media(max-width:1280px){.ab2r{grid-template-columns:1fr 1fr}.ab2c.w{grid-column:1/-1}}
 a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
+/* identity colours (user, 05:21): green and coral exactly as the brand, numbers and lines alike */
+.mjfg .g{--k:#00c48c;color:#00c48c}.mjfg .c{--k:#ff375e;color:#ff375e}
