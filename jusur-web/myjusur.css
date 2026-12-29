@@ -479,3 +479,16 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .facts button{background:#ffffff14;border:1px solid #ffffff33;color:#fff;font-weight:500}
 .facts button:hover{background:#ffffff26;border-color:#ffffff59}
 .facts .lx,.facts .lx .k{stroke:#fff}
+/* Maak committee, today's jusur */
+.fmk h2{font-size:22px;line-height:30px;font-weight:700;color:var(--ink);margin:0 0 20px}
+.fmkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:16px}
+.fmkl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 20px;border-radius:6px}
+.fmkl .maak{font-size:56px}
+.fmkm{min-width:84px;height:36px;padding:0 20px;border:1px solid #ff375e;border-radius:3px;color:#ff375e;font-size:15px}
+.fmkm:hover{background:#ff375e0f}
+.fmkr{padding:24px;border-radius:6px}
+.fmkr fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 24px;margin:0;padding:28px 16px 18px;border:1px solid var(--line);border-radius:0}
+.fmkr legend{padding:0 10px;margin:auto;color:#ff375e;font-size:18px}
+.fmkr fieldset div{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:20px;color:var(--ink)}
+.fmkr fieldset .lx{width:26px;height:26px;flex:none;color:var(--pt)}
+@media(max-width:1100px){.fmkg{grid-template-columns:1fr}.fmkr fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}}

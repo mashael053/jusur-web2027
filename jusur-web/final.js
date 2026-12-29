@@ -32,7 +32,10 @@ function myPageF(){
 function chPageF(){
  const voice = (chPage2().match(/<section class="m3h"[\s\S]*?<\/section>/) || [''])[0];
  const one = chPage();
- const maak = (one.match(/<section class="box mjc mjmk">[\s\S]*?<\/fieldset><\/div><\/section>/) || [''])[0];
+ /* Maak committee copied from today's jusur, nothing changed (user, 07:15): the title, the logo card with More, the objectives card */
+ const goals = [['health', t('Improve health level.','تحسين المستوى الصحي.')], ['prod', t('Increase productivity efficiency.','رفع الإنتاجية والكفاءة.')], ['heart', t('Improv work environment.','تحسين بيئة العمل.')], ['safety', t('Provide safety means.','توفير وسائل السلامة.')], ['train', t('Develop training programs.','تطوير البرامج التدريبية.')], ['culture', t('Improve cultural & social level.','تحسين المستوى الثقافي والاجتماعي.')]];
+ const maak = `<section class="fmk"><h2>${t('MAAK Committee','لجنة معك')}</h2><div class="fmkg"><div class="box fmkl"><b class="maak" dir="rtl">معك<i></i></b><button class="fmkm" data-a="mjsvc:maak">${t('More','المزيد')}</button></div>
+  <div class="box fmkr"><fieldset><legend>${t('Committee Objective','أهداف اللجنة')}</legend>${goals.map(g => `<div>${mi(g[0])}<span>${g[1]}</span></div>`).join('')}</fieldset></div></div></section>`;
  const sup = (one.match(/<section class="box mjc"><div class="mjh"><h2>[^<]*<\/h2>[\s\S]*?<div class="mjsup">[\s\S]*?<\/div><\/section>/) || [''])[0];
  const res = (chPage2().match(/<section class="cev m3p">[\s\S]*?<\/section>/) || [''])[0].replace(/<h2>[^<]*<\/h2>/, '');
  return `<div class="fpg">${voice}${maak}${sup}${res}</div>`;
