@@ -501,3 +501,8 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 /* Employee voice (user, 18:42): lighter label and a thinner icon line, as the rest of the page */
 .fpg>.m3h:not(.fln) .m3c b{font-weight:500;font-size:14px}
 .fpg>.m3h:not(.fln) .m3c .lx{width:40px;height:40px;stroke-width:.9}
+/* Loan and benefit by persona: one row up to 6, two lower rows from 7 to 11, never a scroll */
+.fln .m3r{gap:14px}
+.fl2 .m3a{height:172px}
+.fl2 .m3art .ia{inset:4px 0 0}
+.fln .m3a b{line-height:18px}

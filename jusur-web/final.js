@@ -26,7 +26,7 @@ function fPerf(){
  return h.replace(/<button class="mjmo2 pfy"[\s\S]*?<\/button>/, yr).replace(/<div class="mjmo one">[\s\S]*?<\/div>/, '');
 }
 function myPageF(){
- const loans = loanRow([['home', t('Home loan','القرض السكني'), 'mjsvc:home'], ['car', t('Car loan','قرض السيارة'), 'mjsvc:car'], ['free', t('Interest free','بدون فوائد'), 'mjsvc:free'], ['edu', t('Education allowance','بدل التعليم'), 'mjsvc:edu'], ['share', t('Sharekaty','شركتي'), 'mjsvc:share'], ['flex', t('Etisalaty Flex','اتصالاتي فلكس'), 'mjsvc:flex']]).replace('class="m3h"', 'class="m3h fln"');
+ const loans = loanBlock();
  const pol = (myPage2().match(/<section id="pol"[\s\S]*?<\/section>/) || [''])[0];
  return `<div class="fpg">${fProfile()}${fFinancial()}${fPerf()}${loans}${pol}</div>`;
 }
