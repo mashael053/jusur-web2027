@@ -35,7 +35,7 @@ const MJI = { /* line icons, 24 px, purple with a coral detail */
  train:'<path d="M6 3.500h9l3 3v14H6z"/><path d="M9 8.500h6M9 11.500h4"/><circle class="k" cx="13.500" cy="15.500" r="2"/><path class="k" d="m12.500 17.200-.5 3 1.500-1 1.500 1-.5-3"/>',
  culture:'<circle cx="6" cy="6.500" r="1.800"/><circle cx="12" cy="6.500" r="1.800"/><circle cx="18" cy="6.500" r="1.800"/><path d="M4 20v-8.500h4V20M10 20v-8.500h4V20M16 20v-8.500h4V20"/><path class="k" d="M3 20h18"/>',
  it:'<path d="M3.500 5h12v9h-12zM7 17.500h5M9.500 14v3.500"/><path class="k" d="M17.500 8h3v11h-3z"/>',
- facility:'<path d="M5 20V9l5-3v14M10 20V4h6v16M16 20v-9h3.500v9"/><path class="k" d="M3 20h18"/>',
+ legal:'<path d="M12 4v15M7 19h10M5 7h14"/><path d="M7 7l-3 6.500c0 1.400 1.300 2.500 3 2.500s3-1.100 3-2.500L7 7ZM17 7l-3 6.500c0 1.400 1.300 2.500 3 2.500s3-1.100 3-2.500L17 7Z"/><path class="k" d="M4 13.500h6M14 13.500h6"/>', facility:'<path d="M5 20V9l5-3v14M10 20V4h6v16M16 20v-9h3.500v9"/><path class="k" d="M3 20h18"/>',
  hr:'<circle cx="6.500" cy="7.500" r="2"/><circle cx="12" cy="6.500" r="2"/><circle cx="17.500" cy="7.500" r="2"/><path d="M3.500 14c0-1.700 1.300-3 3-3s3 1.300 3 3M14.500 14c0-1.700 1.300-3 3-3s3 1.300 3 3"/><path class="k" d="M9 20c0-2 1.300-3.500 3-3.500s3 1.500 3 3.500"/>',
  sales:'<path d="M4 4.500h16v10H4zM12 14.500V18M8 20.500l4-2.500 4 2.500"/><path class="k" d="M8 11.500l2.500-2.500 2 1.500L16 7.500"/>',
  admin:'<path d="M6 4.500h12v16H6z"/><path d="M9 3.500h6v2.500H9zM9 10h6M9 13h6"/><path class="k" d="M9 16h3.500"/>',
@@ -101,7 +101,7 @@ function myPage(){
 function chPage(){
  const voice = [['ceo', t('Contact CEO','تواصل مع الرئيس'), 'ceo'], ['touch', t('Let’s keep in touch','خلك قريب'), 'touch'], ['idea', t('My suggestions','اقتراحاتي'), 'idea'], ['griev', t('Grievance','تظلّم'), 'griev'], ['inq', t('Inquiries','استفسارات'), 'inq'], ['comm', t('Commission objection','اعتراض على العمولة'), 'comm'], ['itissue', t('IT issue','مشكلة تقنية'), 'itissue']];
  const goals = [['health', t('Improve health level','تحسين المستوى الصحي')], ['prod', t('Increase productivity and efficiency','رفع الإنتاجية والكفاءة')], ['heart', t('Improve the work environment','تحسين بيئة العمل')], ['safety', t('Provide safety means','توفير وسائل السلامة')], ['train', t('Develop training programs','تطوير البرامج التدريبية')], ['culture', t('Improve the cultural and social level','تحسين المستوى الثقافي والاجتماعي')]];
- const sup = [['it', t('IT support','الدعم التقني')], ['facility', t('Facility management','إدارة المرافق')], ['hr', t('HR support','دعم الموارد البشرية')], ['sales', t('Sales support','دعم المبيعات')]];
+ const sup = [['it', t('IT support','الدعم التقني')], ['facility', t('Facility management','إدارة المرافق')], ['hr', t('HR support','دعم الموارد البشرية')], ['sales', t('Sales support','دعم المبيعات')], ['legal', t('Legal services','الخدمات القانونية')]];
  return `<div class="mjp">
  <section class="box mjc mjvo">${mjHead(t('Employee voice','صوت الموظف'))}<div class="mjvoice">${voice.map(v => `<button class="mjv" data-a="mjsvc:${v[2]}">${sqi(v[0])}<span>${v[1]}</span></button>`).join('')}</div></section>
  <section class="box mjc mjmk">${mjHead(t('Maak committee','لجنة معك'))}<div class="mjmaak"><div class="mjlogo"><b class="maak" dir="rtl">معك<i></i></b><div class="mjmb"><button data-a="mjsvc:members">${mi('members')}<span>${t('Members','الأعضاء')}</span>${chev()}</button><button data-a="mjsvc:maak">${mi('apply')}<span>${t('Apply','قدّم طلب')}</span>${chev()}</button></div></div>

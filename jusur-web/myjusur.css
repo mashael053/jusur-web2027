@@ -507,3 +507,4 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .fl2 .m3art .ia{inset:4px 0 0}
 .fln .m3a b{line-height:18px}
 .flr{display:flex;flex-direction:column;gap:14px}
+.mjsup{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1180px){.mjsup{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.mjsup{grid-template-columns:repeat(2,minmax(0,1fr))}}
