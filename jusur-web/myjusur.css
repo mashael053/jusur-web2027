@@ -496,3 +496,5 @@ a.cw{text-decoration:none;color:var(--ink)}a.cw .cwt b{color:var(--ink)}
 .mjz .ce .cen{display:flex;flex-direction:column;align-items:stretch;justify-content:center;justify-items:start;text-align:start;gap:6px}
 .mjz .ce .cen>b,.mjz .ce .cen>span,.mjz .ce .cen>small{width:100%;justify-self:start}
 .mjz .ce .cen>span{display:flex;justify-content:space-between;align-items:baseline}
+.fyr button svg,[dir=rtl] .fyr button svg{transform:none!important}
+.fyr .lx{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}

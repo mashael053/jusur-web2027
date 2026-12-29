@@ -21,7 +21,8 @@ function fFinancial(){
 }
 function fPerf(){
  const h = pfSec(S.mjPerf);
- const yr = `<div class="fyr"><button data-a="fyr:-1" ${S.fyr <= 2024 ? 'disabled' : ''} aria-label="${t('Previous year','السنة السابقة')}">${chev()}</button><span aria-live="polite">${S.fyr}</span><button data-a="fyr:1" ${S.fyr >= 2026 ? 'disabled' : ''} aria-label="${t('Next year','السنة التالية')}">${chev()}</button></div>`;
+ const cv = d => `<svg class="lx" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, toS = cv('M15 5.500 8.500 12l6.500 6.500'), toE = cv('M9 5.500l6.500 6.500L9 18.500'); /* drawn per direction, so the arrow needs no flipping (it stays right in Figma too) */
+ const yr = `<div class="fyr"><button data-a="fyr:-1" ${S.fyr <= 2024 ? 'disabled' : ''} aria-label="${t('Previous year','السنة السابقة')}">${ar() ? toE : toS}</button><span aria-live="polite">${S.fyr}</span><button data-a="fyr:1" ${S.fyr >= 2026 ? 'disabled' : ''} aria-label="${t('Next year','السنة التالية')}">${ar() ? toS : toE}</button></div>`;
  return h.replace(/<button class="mjmo2 pfy"[\s\S]*?<\/button>/, yr).replace(/<div class="mjmo one">[\s\S]*?<\/div>/, '');
 }
 function myPageF(){
