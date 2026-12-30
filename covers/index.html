@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story covers · 30 Dec</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#f6f4f9;color:#1f1a24;padding:28px}h1{font-size:22px;color:#4f008c;margin:0 0 4px}h2{font-size:16px;color:#4f008c;margin:28px 0 12px}p{margin:0;color:#6f6a78;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:18px}.c{background:#fff;border-radius:12px;padding:12px;box-shadow:0 4px 18px #1f293314;text-align:center;font-size:13px}.c img,.c .l{width:180px;height:227px;display:block;border-radius:8px;margin-bottom:8px}.wide img{width:100%;max-width:1100px;height:auto}</style></head><body>
+<h1>Highlights covers · Story option 2 (channels)</h1><p>30 December 2026 · GIF 690×870, Lottie 276×348, 14 s loop. Lotties start at their own frame so the covers take turns.</p>
+<h2>The whole row</h2><div class="c wide"><img src="GIF/highlights-row.gif" alt="Highlights row"></div>
+<h2>GIF</h2><div class="row" id="g"></div><h2>Lottie</h2><div class="row" id="l"></div>
+<script>const N=[['news',0,'News'],['offers',84,'Offers'],['corporate-communications',168,'Corporate communications'],['people-experience',252,'People experience'],['sector',336,'Sector']];
+g.innerHTML=N.map(n=>`<div class="c"><img src="GIF/highlight-${n[0]}.gif" alt="${n[2]}">${n[2]}</div>`).join('');
+l.innerHTML=N.map(n=>`<div class="c"><div class="l" id="L${n[0]}"></div>${n[2]} · starts at ${n[1]}</div>`).join('');
+N.forEach(n=>{const a=lottie.loadAnimation({container:document.getElementById('L'+n[0]),renderer:'svg',loop:true,autoplay:false,path:`Lottie/highlight-${n[0]}.json`});a.addEventListener('DOMLoaded',()=>a.goToAndPlay(n[1],true));});</script></body></html>
