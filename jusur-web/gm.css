@@ -77,3 +77,12 @@
 .mjz .cev.m3p .ce .dt .lx,.mjz .cev.m3p .ce .dt .lx *{stroke:#fff!important}
 .mjz .cev.m3p .ce>.lx.fl{stroke:#ff375e!important;color:#ff375e!important}
 .mjz .cev.m3p .ce>.lx.fl path{stroke:#ff375e!important}
+@media(max-width:760px){
+ .mjh:has(.fyr){flex-wrap:wrap;row-gap:12px}
+ .mjh .fyr{order:3;flex:1 0 100%;margin:0!important;max-width:none}
+ .gwho{min-height:130px;padding:20px 20px 34px}
+ .gact{min-height:76px}
+ .gvr button{height:140px}
+ .mjz #pol .ce{min-height:60px!important}
+}
+@media(max-width:760px){.mjh .fyr{width:100%!important;display:flex!important}.mjh .fyr span{flex:1;min-width:0;width:auto!important}}
