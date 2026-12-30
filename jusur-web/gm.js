@@ -1,11 +1,12 @@
 /* GM comments (30 Dec 2026), as in Abdulaziz's Figma "jusur 27 WEB":
    My jusur: profile = three purple blocks (person, level/sector/manager, four action tiles with an arrow); Loan and benefit shows one row and More opens the next rows below; Policies in two columns with bigger icons.
    My channels: Employee voice as purple cards with a line illustration and an arrow; Support services as white cards with a coral chevron after the name */
+const GCH = '<svg class="gch2" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>';
 const GARR = '<svg class="garr" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9.500 8H16v6.500"/></svg>';
 function fProfile(){
- const tile = (k, n, a) => `<button class="gact" data-a="${a}">${GARR}<svg class="lx" viewBox="0 0 24 24" aria-hidden="true">${MJI[k]}</svg><span>${n}</span></button>`;
+ const tile = (k, n, a) => `<button class="gact" data-a="${a}"><svg class="lx" viewBox="0 0 24 24" aria-hidden="true">${MJI[k]}</svg><i class="gln1" aria-hidden="true"></i><span>${n}${GCH}</span></button>`;
  return `<section class="gprs"><h2 class="gh"><button data-a="mjsvc:profile">${t('My profile','ملفي الشخصي')}${chev()}</button></h2><div class="gpr">
- <div class="gwho"><img src="img/employee.jpg" alt=""><div><b>${t('Faisal Al-Harbi','فيصل الحربي')}</b><span>${t('Senior product specialist','أخصائي منتجات أول')}</span></div><i class="gbar" aria-hidden="true"></i></div>
+ <div class="gwho"><img src="img/employee.jpg" alt=""><div><b>${t('Faisal Al-Harbi','فيصل الحربي')}</b><span>${t('Senior product specialist','أخصائي منتجات أول')}</span></div><i class="gbar" aria-hidden="true"><u></u></i></div>
  <dl class="ginfo"><div><dt>${t('Level','المستوى')}</dt><dd>L5</dd></div><div><dt>${t('Sector','القطاع')}</dt><dd>${t('Digital Channels','القنوات الرقمية')}</dd></div><div><dt>${t('Manager','المدير')}</dt><dd>${t('Faisal Al-Qahtani','فيصل القحطاني')}</dd></div></dl>
  <div class="gacts">${tile('card', t('Employee cards','بطاقات الموظف'), 'mjsvc:cards')}${tile('bcard', t('Business card','بطاقة العمل'), 'mjsvc:bcard')}${tile('org', t('Organization','الهيكل التنظيمي'), 'mjsvc:org')}${tile('exit', t('Resignation','الاستقالة'), 'mjsvc:resign')}</div></div></section>`;
 }
@@ -22,7 +23,7 @@ const GV = {
 const GVL = [['ceo','ceo',['Contact CEO','تواصل مع الرئيس']],['touch','kit',['Keep in touch','خلك قريب']],['idea','idea',['My suggestions','اقتراحاتي']],['griev','griev',['Grievance','تظلّم']],['inq','inq',['Inquiry','استفسار']],['comm','comm',['Commission objection','اعتراض على العمولة']]];
 const _chPageF = chPageF;
 chPageF = function(){
- const voice = `<section class="gvo" aria-label="${t('Employee voice','صوت الموظف')}"><h2>${t('Employee voice','صوت الموظف')}</h2><div class="gvr">${GVL.map(v => `<button data-a="mjsvc:${v[0]}">${GARR}<svg class="gvi" viewBox="30 10 70 62" aria-hidden="true">${GV[v[1]]}</svg><b>${T(v[2])}</b></button>`).join('')}</div></section>`;
+ const voice = `<section class="gvo" aria-label="${t('Employee voice','صوت الموظف')}"><h2>${t('Employee voice','صوت الموظف')}</h2><div class="gvr">${GVL.map(v => `<button data-a="mjsvc:${v[0]}"><span class="gvi"><img src="img/voice/${v[0]}.png" alt=""></span><b>${T(v[2])}${GCH}</b></button>`).join('')}</div></section>`;
  return _chPageF().replace(/<section class="m3h"[\s\S]*?<\/section>/, voice).replace(/(<button class="mjv"[^>]*>[\s\S]*?<span>[^<]*)(<\/span>)/g, '$1<svg class="gch" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>$2');
 };
 /* Performance: the year arrows sit in the header line, between the title and Team performance */

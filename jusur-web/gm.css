@@ -53,3 +53,20 @@
 .ffin~.box .mjh .fyr,.mjh .fyr{margin:0 auto!important}
 .mjz #pol .ce .cen small,.mjz #pol .ce .cen em{display:none!important}
 .fln.gln .m3a{height:150px!important}
+/* fixes 30 Dec (2): bar with the coral square after its end, chevrons like Figma, voice art from Figma */
+.gbar{inset-inline:18px!important;bottom:22px!important;height:5px!important;background:none!important}
+.gbar::after{display:none!important}
+.gbar u{position:absolute;inset-inline-start:0;inset-inline-end:22px;top:0;height:5px;border-radius:1px;background:#fff}
+.gbar::before{content:"";position:absolute;inset-inline-end:0;top:5px;width:9px;height:9px;background:#ff375e}
+.gact .garr{display:none}
+.gact{justify-content:flex-start!important;gap:8px!important}
+.gln1{display:block;width:100%;height:1px;background:#ff375e59;margin-top:2px}
+.gact span{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;line-height:18px}
+.gch2{flex:none;width:16px;height:16px;fill:none;stroke:#ff375e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .gch2{transform:scaleX(-1)}
+.gvr button{padding:14px 16px 16px!important;background:linear-gradient(160deg,#55168f,#4b1288)!important}
+.gvr button>.garr{display:none}
+.gvi{display:grid!important;place-items:center;height:92px!important;width:100%}
+.gvi img{max-height:92px;max-width:100%;object-fit:contain}
+.gvr b{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;font-size:14px!important;line-height:18px!important}
+.gvr b .gch2{margin-bottom:1px}
