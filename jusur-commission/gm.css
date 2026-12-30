@@ -71,3 +71,4 @@
 .gvr b{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;font-size:14px!important;line-height:18px!important}
 .gvr b .gch2{margin-bottom:1px}
 .gln1{display:none!important}.gact{justify-content:space-between!important}
+.gbar u{inset-inline-end:9px!important;border-radius:1px 0 0 1px}[dir=rtl] .gbar u{border-radius:0 1px 1px 0}.gbar::before{top:0!important;height:9px}
