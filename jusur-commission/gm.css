@@ -72,3 +72,8 @@
 .gvr b .gch2{margin-bottom:1px}
 .gln1{display:none!important}.gact{justify-content:space-between!important}
 .gbar u{inset-inline-end:9px!important;border-radius:1px 0 0 1px}[dir=rtl] .gbar u{border-radius:0 1px 1px 0}.gbar::before{top:0!important;height:9px}
+/* Document center and Applications (GM, 30 Dec): solid purple icon square with a white icon, coral chevron */
+.mjz .cev.m3p .ce .dt{background:#4f008c!important;border:0!important;border-radius:6px!important}
+.mjz .cev.m3p .ce .dt .lx,.mjz .cev.m3p .ce .dt .lx *{stroke:#fff!important}
+.mjz .cev.m3p .ce>.lx.fl{stroke:#ff375e!important;color:#ff375e!important}
+.mjz .cev.m3p .ce>.lx.fl path{stroke:#ff375e!important}
