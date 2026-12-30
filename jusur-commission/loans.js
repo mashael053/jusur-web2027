@@ -14,9 +14,14 @@ const PERSONAS = [{n:['Full list','القائمة كاملة'], s:LOANS.map(l =>
  {n:['Abdullah','عبدالله'], s:['NPL','CRL','EA','SHA','AH']},
  {n:['New joiner','موظف جديد'], s:['NPL','CRL','SHA']}];
 S.persona = Math.max(0, Math.min(3, (+new URLSearchParams(location.search).get('persona') || 1) - 1));
+S.lnMore = false;
 const loanCard = x => `<button class="m3c m3a" data-a="mjsvc:${x[0]}"><span class="m3art" aria-hidden="true"><svg class="ia" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet">${LART[x[1]]}</svg></span><b>${T(x[2])}</b></button>`;
 /* two rows fill the full width each (user, 08:12: no empty place): the first row takes the extra card, the second row's cards are a little wider */
-const loanBlock = () => { const list = LOANS.filter(l => PERSONAS[S.persona].s.includes(l[0])), n = list.length;
- const rows = n <= 7 ? [list] : [list.slice(0, Math.ceil(n / 2)), list.slice(Math.ceil(n / 2))];
- return `<section class="m3h fln fl${n > 7 ? '2' : '1'}" aria-label="${t('Loan and benefit','القروض والمزايا')}"><h2>${t('Loan and benefit','القروض والمزايا')}</h2><div class="flr">${rows.map(r => `<div class="m3r" style="grid-template-columns:repeat(${r.length},minmax(0,1fr))">${r.map(loanCard).join('')}</div>`).join('')}</div></section>`; };
+/* Loan and benefit: six per row; More opens the next rows below it */
+const loanBlock = () => { const list = LOANS.filter(l => PERSONAS[S.persona].s.includes(l[0])), n = list.length, rows = [];
+ for (let i = 0; i < n; i += 6) rows.push(list.slice(i, i + 6));
+ const shown = S.lnMore ? rows : rows.slice(0, 1), cols = Math.min(6, n);
+ return `<section class="m3h fln gln" aria-label="${t('Loan and benefit','القروض والمزايا')}"><h2>${t('Loan and benefit','القروض والمزايا')}</h2><div class="flr">${shown.map(r => `<div class="m3r" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${r.map(loanCard).join('')}</div>`).join('')}</div>
+ ${rows.length > 1 ? `<button class="glm" data-a="lnMore" aria-expanded="${S.lnMore}">${S.lnMore ? t('Less','أقل') : t('More','المزيد')}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${S.lnMore ? 'M5 12.500l5-5 5 5' : 'M5 7.500l5 5 5-5'}"/></svg></button>` : ''}</section>`; };
+
 A.persona = i => { S.persona = +i; const u = new URL(location.href); S.persona ? u.searchParams.set('persona', S.persona + 1) : u.searchParams.delete('persona'); history.replaceState(null, '', u); draw(); };
