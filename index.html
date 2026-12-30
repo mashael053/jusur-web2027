@@ -70,8 +70,9 @@ details{background:#f6f5fa;border-radius:10px;margin-top:16px}summary{padding:12
 <script>
 addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden"; }, true);
 const J = window.J26; J.use(true);
-const P = ['faisal', 'sara', 'ceo'], NAMES = { faisal: ['ينطبق', 'كل القصص ببياناتها'], sara: ['لا ينطبق', 'القصص السبع بنسخة لا ينطبق'], ceo: ['الرئيس التنفيذي', 'عامه 2026 بعيون قنوات'] };
-const q = new URLSearchParams(location.search); let who = q.get('p') === '2' ? 'sara' : q.get('p') === 'ceo' ? 'ceo' : 'faisal', lang = q.get('lang') === 'ar' ? 'ar' : 'en', pl = null, leave = q.get('leave') === 'used' ? 'used' : 'none', life = ['newborn', 'marriage', 'education', 'hajj'].includes(q.get('life')) ? q.get('life') : 'newborn', jump = 0;
+const SHOW_CEO = false; /* CEO hidden from this link (30 Dec). Set to true to bring it back */
+const P = SHOW_CEO ? ['faisal', 'sara', 'ceo'] : ['faisal', 'sara'], NAMES = { faisal: ['ينطبق', 'كل القصص ببياناتها'], sara: ['لا ينطبق', 'القصص السبع بنسخة لا ينطبق'], ceo: ['الرئيس التنفيذي', 'عامه 2026 بعيون قنوات'] };
+const q = new URLSearchParams(location.search); let who = q.get('p') === '2' ? 'sara' : (SHOW_CEO && q.get('p') === 'ceo') ? 'ceo' : 'faisal', lang = q.get('lang') === 'ar' ? 'ar' : 'en', pl = null, leave = q.get('leave') === 'used' ? 'used' : 'none', life = ['newborn', 'marriage', 'education', 'hajj'].includes(q.get('life')) ? q.get('life') : 'newborn', jump = 0;
 const emp = () => { const e = J.employees.find(x => x.id === who); if (!e.ceo) e.life = [life]; if (e.id === 'sara') { if (e._lv === undefined) e._lv = [e.leave, e.leaveTaken]; if (leave === 'used') { e.leave = 0; e.leaveTaken = 21; e.leaveBalance = 21; } else { e.leave = e._lv[0]; e.leaveTaken = e._lv[1]; } } return e; }, $ = s => document.querySelector(s);
 const draw = () => {
   $('#who').innerHTML = P.map(id => `<button data-w="${id}" aria-pressed="${id === who}"><b>${NAMES[id][0]}</b><span>${NAMES[id][1]}</span></button>`).join('');
