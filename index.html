@@ -54,6 +54,7 @@ details{background:#f6f5fa;border-radius:10px;margin-top:16px}summary{padding:12
   <h2>الدور والحالة</h2><div class="roles" id="who"></div>
   <h2>لغة القصة</h2><div class="pills" id="lang"><button data-l="en">English</button><button data-l="ar">العربية</button></div>
   <div id="lifeBox"><h2>القصة: لحظة الحياة</h2><div class="pills" id="life"><button data-life="newborn">مولود جديد</button><button data-life="marriage">زواج</button><button data-life="education">تخرج</button><button data-life="hajj">حج</button></div></div>
+  <div id="leaveBox"><h2>القصة: الإجازة السنوية</h2><div class="pills" id="leave"><button data-lv="none">ما أخذ إجازة</button><button data-lv="used">استنفذ رصيده</button></div></div>
   <div class="btns"><button class="dark" id="go"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 9.8a6.5 6.5 0 1 1-1.9-4.4L16.5 7.3M16.5 3.3v4h-4"/></svg>شغّل القصة من البداية</button></div>
   <details><summary>القصص في هذي الحالة</summary><div class="list" id="list"></div></details>
   <p class="note">بيانات تجريبية. الافتتاحية والقفلة وباقي القصص كما هي في نسخة 27 ديسمبر. اضغط مطوّلًا لإيقاف القصة، واسحب لليمين أو اليسار للتنقل.</p></aside>
@@ -64,28 +65,28 @@ details{background:#f6f5fa;border-radius:10px;margin-top:16px}summary{padding:12
 <script src="recap/engine.js?v=1228c"></script>
 <script src="recap/scenes.js?v=1228c"></script>
 <script src="recap/scenes27.js?v=1228c"></script>
-<script src="recap/persona2.js?v=1228c"></script>
+<script src="recap/persona2.js?v=1230a"></script>
 <script src="recap/ceo.js?v=1228c"></script>
 <script>
 addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden"; }, true);
 const J = window.J26; J.use(true);
 const P = ['faisal', 'sara', 'ceo'], NAMES = { faisal: ['ينطبق', 'كل القصص ببياناتها'], sara: ['لا ينطبق', 'القصص السبع بنسخة لا ينطبق'], ceo: ['الرئيس التنفيذي', 'عامه 2026 بعيون قنوات'] };
-const q = new URLSearchParams(location.search); let who = q.get('p') === '2' ? 'sara' : q.get('p') === 'ceo' ? 'ceo' : 'faisal', lang = q.get('lang') === 'ar' ? 'ar' : 'en', pl = null, life = ['newborn', 'marriage', 'education', 'hajj'].includes(q.get('life')) ? q.get('life') : 'newborn', jump = 0;
-const emp = () => { const e = J.employees.find(x => x.id === who); if (!e.ceo) e.life = [life]; return e; }, $ = s => document.querySelector(s);
+const q = new URLSearchParams(location.search); let who = q.get('p') === '2' ? 'sara' : q.get('p') === 'ceo' ? 'ceo' : 'faisal', lang = q.get('lang') === 'ar' ? 'ar' : 'en', pl = null, leave = q.get('leave') === 'used' ? 'used' : 'none', life = ['newborn', 'marriage', 'education', 'hajj'].includes(q.get('life')) ? q.get('life') : 'newborn', jump = 0;
+const emp = () => { const e = J.employees.find(x => x.id === who); if (!e.ceo) e.life = [life]; if (e.id === 'sara') { if (e._lv === undefined) e._lv = [e.leave, e.leaveTaken]; if (leave === 'used') { e.leave = 0; e.leaveTaken = 21; e.leaveBalance = 21; } else { e.leave = e._lv[0]; e.leaveTaken = e._lv[1]; } } return e; }, $ = s => document.querySelector(s);
 const draw = () => {
   $('#who').innerHTML = P.map(id => `<button data-w="${id}" aria-pressed="${id === who}"><b>${NAMES[id][0]}</b><span>${NAMES[id][1]}</span></button>`).join('');
-  document.querySelectorAll('#life button').forEach(b => b.setAttribute('aria-pressed', b.dataset.life === life)); $('#lifeBox').style.display = who === 'ceo' ? 'none' : '';
+  document.querySelectorAll('#life button').forEach(b => b.setAttribute('aria-pressed', b.dataset.life === life)); $('#lifeBox').style.display = who === 'ceo' ? 'none' : ''; $('#leaveBox').style.display = who === 'sara' ? '' : 'none'; document.querySelectorAll('#leave button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lv === leave));
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
   const s = J.sequence(emp(), J.policy); $('#list').innerHTML = s.seq.map((x, i) => `${i + 1}. ${J.copy.chapter[x.ch][1]} <i>${x.v !== 'yes' ? '· لا ينطبق' : who === 'sara' && x.ch === 'services' ? '· جزئي' : ''}</i>`).join('<br>');
-  try { history.replaceState(null, '', `?p=${who === 'sara' ? 2 : who === 'ceo' ? 'ceo' : 1}${lang === 'ar' ? '&lang=ar' : ''}${who !== 'ceo' && life !== 'newborn' ? '&life=' + life : ''}`); } catch (x) {}
+  try { history.replaceState(null, '', `?p=${who === 'sara' ? 2 : who === 'ceo' ? 'ceo' : 1}${lang === 'ar' ? '&lang=ar' : ''}${who !== 'ceo' && life !== 'newborn' ? '&life=' + life : ''}${who === 'sara' && leave === 'used' ? '&leave=used' : ''}`); } catch (x) {}
 };
 const play = async () => {
   if (pl) pl.destroy(); const e = emp(), seq = J.sequence(e, J.policy).seq;
   try { await J.loadIll(J.illFor(e, seq)); } catch (x) {}
-  const st = jump ? Math.max(0, seq.findIndex(x => x.ch === 'life')) : 0; jump = 0;
+  const st = jump === 2 ? Math.max(0, seq.findIndex(x => x.ch === 'leave')) : jump ? Math.max(0, seq.findIndex(x => x.ch === 'life')) : 0; jump = 0;
   pl = new J.Player({ host: $('#phone'), emp: e, lang, start: st, onclose: p => { p.destroy(); pl = null; } }); pl.start();
 };
-document.addEventListener('click', ev => { const b = ev.target.closest('[data-w],[data-l],[data-life]'); if (!b) return; if (b.dataset.life) { life = b.dataset.life; jump = 1; } if (b.dataset.w) who = b.dataset.w; if (b.dataset.l) lang = b.dataset.l; draw(); play(); });
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-w],[data-l],[data-life],[data-lv]'); if (!b) return; if (b.dataset.lv) { leave = b.dataset.lv; jump = 2; } if (b.dataset.life) { life = b.dataset.life; jump = 1; } if (b.dataset.w) who = b.dataset.w; if (b.dataset.l) lang = b.dataset.l; draw(); play(); });
 $('#panelBtn').onclick = () => $('#panel').classList.toggle('open');
 $('#go').onclick = play; $('#cover').onclick = play; draw();
 </script>

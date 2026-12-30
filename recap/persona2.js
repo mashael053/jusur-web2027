@@ -30,8 +30,8 @@ const T = (k, L, d) => { const A = L === 'ar', n = d.n; return ({
     : { h: ['Your next step is', 'waiting.'], k: 'channels Academy', a: 'has courses ready for you', s: 'Start with one course in 2027.' },
   'leave.none': A ? { h: ['تستاهل', 'إجازة.'], u: ar(n, 'يوم بانتظارك', 'يومان بانتظارك', 'أيام بانتظارك', 'يومًا بانتظارك'), s: 'ما أخذت إجازتك السنوية هالسنة. خذ وقتك لنفسك في 2027.' }
     : { h: ['You’ve earned a', 'break.'], u: 'days waiting', s: 'You didn’t take annual leave this year. Take time for yourself in 2027.' },
-  'leave.used': A ? { h: ['كل يوم', 'كان في محله.'], u: ar(n, 'يوم استمتعت فيه', 'يومان استمتعت فيهما', 'أيام استمتعت فيها', 'يومًا استمتعت فيه'), s: 'استخدمت كامل إجازتك السنوية هالسنة.' }
-    : { h: ['Every day, well', 'spent.'], u: 'days enjoyed', s: 'You used all your annual leave this year.' },
+  'leave.used': A ? { h: ['رصيدك خلص،', 'وراحتك كملت.'], u: ar(n, 'يوم استمتعت فيه', 'يومان استمتعت فيهما', 'أيام استمتعت فيها', 'يومًا استمتعت فيه'), s: 'استخدمت كامل رصيد إجازتك السنوية هالسنة. وازنت بين الشغل ونفسك، وهذا بالضبط اللي نبيه. ورصيد 2027 يبدأ من جديد.' }
+    : { h: ['Balance used,', 'rest well taken.'], u: 'days enjoyed', s: 'You used your full annual leave this year. You balanced work and yourself, exactly as we hoped. Your 2027 balance starts fresh.' },
   'benefits.no': A ? { h: ['حنا', 'سندك.'], k: 'تستاهل تشوفها', s: 'اكتشفها في جسور وشوف وش يناسبك.' }
     : { h: ['We’ve got your', 'back.'], k: 'Worth checking out', s: 'Explore them in jusur and see what fits you.' }
 })[k]; };
