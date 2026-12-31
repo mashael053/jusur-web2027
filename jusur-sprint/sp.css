@@ -90,3 +90,16 @@
 .spv+.mk{margin-top:12px}
 .spj-l{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:4px}.spj-l small{word-break:break-word}.spj-l b{font-size:12.5px}
 .spj-l{display:flex!important}.spj-l>div{flex:1 1 0;min-width:0}
+/* v3: calmer. One accent (coral) only where something needs you; everything else purple and grey */
+.spm-c span{color:var(--mute,#8a8494)}.spm-c b{color:#1f1a24!important;font-weight:500}
+.spm .more{margin-top:4px}
+.spel .card.spec{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:150px;width:150px}
+.spel .card.spec h3{font-size:14px;line-height:19px;margin:4px 0 0}.spel .card.spec .d{font-size:12px;color:var(--mute,#8a8494)}
+.spj-l .jn i{background:#4f008c;border-color:#4f008c;box-shadow:0 0 0 4px #4f008c26}
+.spj-l::before{background:#4f008c26!important}
+.pc-acc{background:linear-gradient(140deg,#ffffff2e,#ffffff0d)}
+.pcx>*{background:#ffffff14}
+.spsy span.g,.spsy span.y{color:var(--mute,#8a8494)!important}
+.spas .card.c24 h3{font-size:15px}.spas .stg span{color:var(--mute,#8a8494)}
+.spd-h span{color:var(--mute,#8a8494)}
+.spol .more,.spj .more,.spsy .more,.spd .more{margin-top:2px}
