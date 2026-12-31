@@ -114,3 +114,39 @@
 .sprg-t b{display:block;font-size:15px;font-weight:500}.sprg-t span{display:block;margin-top:2px;font-size:12px;color:var(--mute,#8a8494);line-height:16px}
 .sprg .more{grid-column:1/-1}
 .spid .idf{position:relative!important;inset:auto!important;height:auto;min-height:372px;padding:30px 16px 92px}.spid .idf img{width:104px;height:104px;margin:14px 0 12px}.spid .idf .idb{position:absolute;inset-inline:0;bottom:0}
+/* ===== v5: one rhythm. Sections 28px apart, title 12px above its card, one card radius, collections scroll and end with See all ===== */
+.tabx .hero.sph3{height:auto!important;padding-bottom:22px}
+.v26.v24 .sph3+.secs,.sph3+.secs{padding-top:24px!important}
+.spx>section,.spx>.sec2,.spx>*{margin-bottom:0}
+.spx{display:flex;flex-direction:column;gap:28px}
+.spx .st{margin-bottom:12px}
+/* wallet */
+.fws{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 16px 4px;scrollbar-width:none}.fws::-webkit-scrollbar{display:none}
+.fw{position:relative;flex:0 0 300px;height:188px;box-sizing:border-box;scroll-snap-align:center;border-radius:16px;padding:16px 18px;border:0;font:inherit;text-align:start;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 28px #1a003a40}
+.fw-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;opacity:.85}.fw-l{width:58px;height:15px}
+.fw-ov{background:linear-gradient(135deg,#6a12b8 0%,#4f008c 55%,#2f0057 100%);color:#fff}
+.fw-ov::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:#ffffff0f}
+.fw-h em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#ffffff26;opacity:1}
+.fw-n{margin-top:14px}.fw-n b{display:block;font-size:19px;line-height:24px;font-weight:700}.fw-n span{font-size:12.5px;opacity:.85}
+.fw dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:auto 0 0}.fw dt{font-size:10.5px;opacity:.7}.fw dd{margin:2px 0 0;font-size:12px;font-weight:500;line-height:15px}
+.fw-sq{position:absolute;inset-inline-end:0;top:0;width:14px;height:14px;background:#ff375e}
+.fw-id{background:#fff;color:#4f008c;padding:0}.fw-id .fw-h{padding:14px 16px 0;color:#4f008c}
+.fw-p{display:flex;align-items:center;gap:12px;padding:10px 16px}.fw-p img{width:54px;height:54px;border-radius:10px;object-fit:cover}.fw-p b{display:block;font-size:15px;line-height:20px}.fw-p span{font-size:12px;color:#5f6b73}
+.fw-b{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;background:#4f008c;color:#fff}.fw-b small{display:block;font-size:10.5px;opacity:.75}.fw-b b{font-size:14px}
+.fw-ac{background:linear-gradient(135deg,#ffffff,#f1eaf9);color:#4f008c;padding:0}.fw-ac .fw-h{padding:14px 16px 0}
+.fw-q{display:grid;place-items:center;flex:1}.fw-q .duo{width:62px;height:62px}
+.fw-req{background:#ffffff14;border:1.5px dashed #ffffff73;color:#fff;align-items:center;justify-content:center;gap:6px;text-align:center;box-shadow:none}
+.fw-req .duo{width:34px;height:34px}.fw-req b{font-size:15px}.fw-req span{font-size:13px;text-decoration:underline;opacity:.9}
+.fwd{margin:12px 0 0}.fwd i{background:#ffffff59}.fwd i.on{background:#fff}
+/* collections */
+.spcol .card{min-height:0}
+.spk{display:flex;flex-direction:column;justify-content:space-between;width:140px;min-width:140px;height:116px}.spk h3{font-size:14px;line-height:19px;margin:0}
+.spp{width:220px;min-width:220px}.spp h3{font-size:14px;line-height:20px;margin-top:10px}
+.spa{width:230px;min-width:230px}.spa h3{margin:10px 0 14px}.spa .stg span{color:var(--mute,#8a8494)}
+.spjv .spyr{font-style:normal;font-size:13px;font-weight:500;color:var(--mute,#8a8494);margin-inline-start:auto}
+.spjv li.on .spyr{color:#4f008c}
+.sph3 .fws{margin-top:22px}
+.spjv li.cur .spyr{color:#4f008c}.spjv li.spl span{color:var(--mute,#8a8494)!important}
+.spjv li.spl::before{background:#4f008c26}.spjv li.cur::before{background:#4f008c}
+.spp .top .tag{font-size:11px}
+.spjv li,.spjv li *{opacity:1!important}.spjv li b{color:#1f1a24!important}
