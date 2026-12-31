@@ -466,3 +466,8 @@
 .spres:hover{background:none!important;color:#ff375ecc!important}.spres:active{background:none!important;color:#ff375e!important}
 section:has(>.spres){text-align:center}.spme .spres{display:block!important;margin:22px auto 0!important}
 .spres{display:block!important;margin:18px auto 0!important}
+/* 31 Dec e */
+.secs.spx2{gap:20px!important;row-gap:20px!important}
+.sppr .sppr-r,.sppr.pend .sppr-r,.sppr.done .sppr-r{background:conic-gradient(#00c48c calc(var(--p)*1%),#eceaf0 0)!important}
+.sppr em,.sppr.pend em{color:#4f008c!important;font-weight:500}
+.sppr-go{display:inline-flex;color:#4f008c}.sppr-go .chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[dir=rtl] .sppr-go .chev{transform:scaleX(-1)}
