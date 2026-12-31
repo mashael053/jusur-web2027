@@ -401,3 +401,53 @@
 .spfs-g button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:0;font:inherit;text-align:start;color:inherit;min-height:96px}
 .spfs-g b{font-weight:500;font-size:13.5px;line-height:18px}
 .spl-at{display:flex;flex-direction:column;line-height:18px}.spl-all small{margin:0!important}
+/* 31 Dec c */
+/* text link instead of a boxed arrow, on every card */
+.fw-go{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:500;color:#4f008c}.fw-go .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .fw-go .chev{transform:scaleX(-1)}
+.fw-f .fw-w{display:none!important}
+/* overview: the level staircase is the illustration, no line, no loose dot */
+.fw-ov .fo-f{border-top:0!important;padding-top:0!important;justify-content:flex-start!important}.fw-ov .fo-f::before{display:none!important}
+.fw-ov .fw-go{color:#fff}
+.fw-ov .fo-t{inset-inline:18px 18px!important}
+.fo-lv{top:auto!important;bottom:16px;inset-inline-end:18px!important;flex-direction:row!important;align-items:flex-end!important;gap:8px!important}
+.fo-lv svg{width:64px!important;height:64px!important;order:2}
+.fo-lv rect{fill:#ffffff1f!important}.fo-lv rect[style*="--r:0"]{fill:#ffffff3d!important}.fo-lv rect.k{fill:#ff375e!important}
+.fo-lv em{order:1;font-size:12px!important;color:#ffffffcc!important;padding-bottom:1px}
+.fw-ov .fo-lv rect{animation:folv .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--c)*60ms + var(--r)*40ms + .2s)}
+@keyframes folv{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fw-ov .fo-lv rect{animation:none}}
+.fo-d2{top:82px!important;grid-template-columns:auto 1fr!important;gap:10px 0!important}
+.fo-d2>div:first-child{padding-inline-end:18px}
+.fo-d2 .fo-dv{padding-inline-start:18px;border-inline-start:1px solid #ffffff2e}
+.fo-d2 .fo-m{padding-inline-end:110px}
+/* business card: empty, create */
+.fw-bc0{background:#fff!important;border:1.5px dashed #4f008c40!important;box-shadow:none!important}
+.fw-bc0 .fw-k{position:absolute;top:18px;inset-inline-start:18px;inset-inline-end:auto!important}
+.bc0-p{position:absolute;top:50px;inset-inline-start:18px;width:40px;height:40px;border-radius:8px;background:#f1eaf9;display:grid;place-items:center}.bc0-p svg{width:20px;height:20px;color:#4f008c;stroke:#4f008c}
+.bc0-t{position:absolute;top:104px;inset-inline:18px;font-size:16px;line-height:21px;color:#4f008c;text-align:start}
+.bc0-s{position:absolute;top:130px;inset-inline:18px;font-size:12px;line-height:17px;color:var(--mute,#8a8494);text-align:start}
+.fw-bc0 .fbar,.fw-bc0 .fw-gh,.fw-bc0 .fw-f{display:none!important}
+/* loans: square tiles in a scroll */
+.spsq{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px;scroll-padding-inline:16px;scroll-snap-type:x mandatory}.spsq::-webkit-scrollbar{display:none}
+.spsq>button{flex:0 0 108px;height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border:0;font:inherit;color:inherit;scroll-snap-align:start;text-align:center}
+.spsq .spart-i{position:relative;width:64px;height:48px;display:block}.spsq .ia{position:absolute;inset:0;width:100%;height:100%;--il:#4f008c;--iw:#fff;--ip:#f1eaf9;--ilw:#4f008c;background:none!important}
+.spsq .ia .n{fill:none}.spsq .ia .fw{fill:#fff!important}.spsq .ia .fp,.spsq .ia .fg,.spsq .ia .fs{fill:#f1eaf9!important}.spsq .ia .fk{fill:#ff375e!important}.spsq .ia .lw{stroke:#4f008c!important}
+.spsq b{font-weight:500;font-size:12.5px;line-height:16px}
+.spsq .card.all{flex:0 0 108px;height:108px}
+/* journey: one quiet line */
+.spjl{padding:16px 14px 12px!important}
+.spjl ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.spjl ol::before{content:"";position:absolute;inset-inline:10%;top:24px;height:2px;background:#ece6f2}
+.spjl li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.spjl li span{font-size:11px;line-height:14px;color:var(--mute,#8a8494);height:14px;white-space:nowrap}
+.spjl li i{width:10px;height:10px;background:#4f008c;position:relative;z-index:1;margin-top:1px}
+.spjl li.jn i{background:#ff375e;width:12px;height:12px;margin-top:0}
+.spjl li.jn span{color:#ff375e;font-weight:500}
+.spjl li b{font-size:12px;font-weight:500;color:var(--ink,#1d252d)}
+.spjn{margin-top:10px!important}
+/* resignation: coral, quiet until pressed */
+.spres{display:flex!important;align-items:center;justify-content:center;width:100%;height:46px;margin:18px 0 0!important;border:1px solid #ff375e55!important;border-radius:8px;background:#ff375e0d!important;color:#ff375e!important;font-weight:500;font-size:14px!important;text-decoration:none!important;transition:background .15s,color .15s}
+.spres:hover{background:#ff375e1a!important}.spres:active{background:#ff375e!important;color:#fff!important;border-color:#ff375e!important}
+.fo-lv svg{width:52px!important;height:52px!important}.fo-d2 .fo-m{padding-inline-end:0!important}
+.bc0-p svg{fill:none;stroke:#4f008c;stroke-width:2;stroke-linecap:round}
