@@ -451,3 +451,18 @@
 .spres:hover{background:#ff375e1a!important}.spres:active{background:#ff375e!important;color:#fff!important;border-color:#ff375e!important}
 .fo-lv svg{width:52px!important;height:52px!important}.fo-d2 .fo-m{padding-inline-end:0!important}
 .bc0-p svg{fill:none;stroke:#4f008c;stroke-width:2;stroke-linecap:round}
+/* 31 Dec d */
+.fw-bc0{border:1px solid #ece6f2!important;background:#fff!important}
+.sppr.pend .sppr-r{background:conic-gradient(#ffdd40 calc(var(--p)*1%),#ffdd4033 0)!important}.sppr.pend em{color:#a77d00!important}
+.sppr.done .sppr-r{background:conic-gradient(#00c48c 100%,#00c48c 0)!important}
+.sfn b{font-weight:500!important;font-size:26px!important}
+.sf3 .p i{background:#ffdd40!important}
+.spsq>button{flex:0 0 calc((100% - 30px)/4)!important;height:auto!important;aspect-ratio:1/1.05;padding:8px 4px!important;gap:6px!important}
+.spsq .spart-i{width:48px!important;height:36px!important}
+.spsq b{font-size:11px!important;line-height:14px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.spsq{padding-inline-end:16px}
+.spjl .more{margin-top:12px}
+.spres{display:inline-block!important;width:auto!important;height:auto!important;margin:18px auto 0!important;padding:6px 10px!important;border:0!important;background:none!important;color:#ff375e99!important;font-weight:500;font-size:14px!important}
+.spres:hover{background:none!important;color:#ff375ecc!important}.spres:active{background:none!important;color:#ff375e!important}
+section:has(>.spres){text-align:center}.spme .spres{display:block!important;margin:22px auto 0!important}
+.spres{display:block!important;margin:18px auto 0!important}
