@@ -103,3 +103,14 @@
 .spas .card.c24 h3{font-size:15px}.spas .stg span{color:var(--mute,#8a8494)}
 .spd-h span{color:var(--mute,#8a8494)}
 .spol .more,.spj .more,.spsy .more,.spd .more{margin-top:2px}
+/* v4 */
+.spid{display:block;width:calc(100% - 64px);max-width:300px;margin:6px auto 0;padding:0;border:0;background:none;font:inherit;text-align:center}
+.spid .idf{position:relative;transform:none!important;backface-visibility:visible}
+.pcx{justify-content:center}.pcx button{flex:1;max-width:170px}.pcx .duo{width:18px;height:18px}
+.sprg{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+.sprg-r{--p:83;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#00c48c calc(var(--p)*1%),#e9e6ee 0);position:relative}
+.sprg-r::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card,#fff)}
+.sprg-r b{position:relative;font-size:15px;font-weight:700}
+.sprg-t b{display:block;font-size:15px;font-weight:500}.sprg-t span{display:block;margin-top:2px;font-size:12px;color:var(--mute,#8a8494);line-height:16px}
+.sprg .more{grid-column:1/-1}
+.spid .idf{position:relative!important;inset:auto!important;height:auto;min-height:372px;padding:30px 16px 92px}.spid .idf img{width:104px;height:104px;margin:14px 0 12px}.spid .idf .idb{position:absolute;inset-inline:0;bottom:0}
