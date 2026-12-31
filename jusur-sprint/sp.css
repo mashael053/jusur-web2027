@@ -359,3 +359,45 @@
 .fw-ov .fo-d{position:absolute!important;inset-inline:18px!important;top:74px!important;bottom:auto!important;margin:0!important}
 .fw-ov .fbar{bottom:44px!important}
 .fw-ov .fw-f{color:#fff}.fw-ov .fw-f span:first-child{font-weight:500}.fw-ov .fw-w{background:#ffffff1f!important;color:#fff}.fw-ov .fw-w svg{stroke:#fff}
+/* 31 Dec b: breathing room under the top bar */
+.spx2 .spedge .fws{padding-top:22px!important}.tabx .hero.sph5{padding-bottom:172px!important}.spx2 .spedge{margin-top:-172px!important}
+.fw{height:200px!important}
+/* overview: level as a pixel staircase, thin line, manager on its own row */
+.fw-ov{background:#3d006e!important}
+.fw-ov .fbar{display:none!important}
+.fw-ov .fo-t{position:absolute;inset-inline:18px 76px;top:18px}
+.fw-ov .fo-t img{width:48px;height:48px}
+.fw-ov .fo-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo-lv{position:absolute;inset-inline-end:18px;top:16px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.fo-lv svg{width:46px;height:38px}[dir=rtl] .fo-lv svg{transform:scaleX(-1)}
+.fo-lv rect{fill:#ffffff38}.fo-lv rect:nth-last-child(-n+5){fill:#ffffff8c}.fo-lv rect.k{fill:#ff375e}
+.fo-lv em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;color:#fff;line-height:12px}
+.fo-d2{position:absolute;inset-inline:18px;top:84px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.fo-d2 dt{font-size:10.5px;color:#ffffffa6;line-height:13px}.fo-d2 dd{margin:1px 0 0;font-size:12.5px;font-weight:500;color:#fff;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo-d2 .fo-m{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;min-width:0}.fo-d2 .fo-m dd{flex:1;min-width:0}
+.fw-ov .fo-f{border-top:1px solid #ffffff24;padding-top:10px!important}
+.fw-ov .fo-f::before{content:"";position:absolute;top:-4px;inset-inline-end:0;width:6px;height:6px;background:#ff375e}
+.fw-ov .fo-f{position:absolute!important}
+/* loans: See all cell */
+.spl-all{display:flex;align-items:center;gap:10px;background:none;border:0;font:inherit;color:#4f008c;text-align:start;padding:12px 14px}
+.spl-all .sq{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:#f1eaf9;flex:none}.spl-all .sq svg{width:18px;height:18px;stroke:#4f008c}
+.spl-all b{font-weight:500;font-size:14px}.spl-all small{margin-inline-start:auto;color:var(--mute,#8a8494);font-size:12px}
+.spl-s{grid-template-columns:1fr 1fr!important;box-shadow:none!important;border:1px solid #eee9f3}
+/* profile page */
+.spme{padding-bottom:40px}
+.spme-h{display:flex;align-items:center;gap:16px;margin:6px 0 22px}
+.spme-h .ph{position:relative;width:76px;height:76px;border-radius:12px;overflow:visible;border:0;padding:0;background:none;flex:none}.spme-h .ph img{width:76px;height:76px;border-radius:12px;object-fit:cover}
+.spme-h .ph i{position:absolute;inset-inline-end:-6px;bottom:-6px;width:26px;height:26px;border-radius:7px;background:#4f008c;display:grid;place-items:center;border:2px solid #fff}.spme-h .ph i svg{width:14px;height:14px;--d1:#fff;--d2:#fff;color:#fff}
+.spme-h h2{margin:0;font-size:19px;line-height:25px;color:#4f008c}.spme-h p{margin:2px 0 4px;font-size:13px;color:var(--ink,#1d252d)}.spme-h span{font-size:12px;color:var(--mute,#8a8494)}
+.spme-t{margin:18px 2px 8px;font-size:12px;font-weight:500;color:var(--mute,#8a8494);letter-spacing:.02em}
+.spme-l{padding:0!important;overflow:hidden}
+.spme-l button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;background:none;font:inherit;text-align:start;color:inherit}
+.spme-l button+button{border-top:1px solid #f0ecf4}
+.spme-l button>div{flex:1;min-width:0}.spme-l b{display:block;font-weight:500;font-size:14px;line-height:19px}.spme-l span{display:block;font-size:12px;color:var(--mute,#8a8494);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.spme .spres{margin-top:22px}
+.spkv{padding-top:6px}.spkv b{display:block;margin-top:2px;overflow-wrap:anywhere}
+/* financial services in the Financial page */
+.spfs{margin-top:22px}.spfs-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spfs-g button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border:0;font:inherit;text-align:start;color:inherit;min-height:96px}
+.spfs-g b{font-weight:500;font-size:13.5px;line-height:18px}
+.spl-at{display:flex;flex-direction:column;line-height:18px}.spl-all small{margin:0!important}
