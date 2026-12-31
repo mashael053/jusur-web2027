@@ -355,3 +355,7 @@
 .fw-id .fbar u,.fw-ac .fbar u,.fw-bc0 .fbar u{inset-inline-end:10px!important}.fw-id .fbar::after,.fw-ac .fbar::after,.fw-bc0 .fbar::after{inset-inline-end:0!important}
 .fbar{height:16px!important}.fbar u{height:8px!important;inset-inline-end:8px!important}.fbar::after{top:8px!important;width:8px!important;height:8px!important;inset-inline-end:0!important}
 .fw-id .fbar u,.fw-ac .fbar u,.fw-bc0 .fbar u{inset-inline-end:8px!important}
+.fw-ov{text-align:start;font:inherit;color:inherit;border:0;cursor:pointer}
+.fw-ov .fo-d{position:absolute!important;inset-inline:18px!important;top:74px!important;bottom:auto!important;margin:0!important}
+.fw-ov .fbar{bottom:44px!important}
+.fw-ov .fw-f{color:#fff}.fw-ov .fw-f span:first-child{font-weight:500}.fw-ov .fw-w{background:#ffffff1f!important;color:#fff}.fw-ov .fw-w svg{stroke:#fff}
