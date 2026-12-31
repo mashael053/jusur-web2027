@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* the first address leads to the new one. To undo, delete this line */if(location.hostname==="jusur-home-prototype.vercel.app")location.replace("https://app.jusur.design"+location.pathname+location.search+location.hash)</script>
+<title>Jusur prototype</title>
+<meta name="description" content="Interactive phone prototype of the Jusur employee app home screen, with a control panel beside it that switches role, attendance state, worklist state, notifications and language (English and Arabic). Try hold to check in, stories, approving tasks, the calendar and request forms. Deep purple and coral, square cards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f008c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="jusur">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/STCForward-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/STCForward-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/STCForward-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sp.css?v=1">
+</head>
+<body>
+<i class="edge" aria-hidden="true"></i>
+<main class="stage">
+  <aside class="panel" id="panel" aria-label="Prototype controls"></aside>
+  <div class="device-wrap" id="wrap">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+        <div class="view" id="view"></div>
+        <i class="scrim" id="scrim"></i>
+        <div class="head" id="head"></div>
+        <div id="nav"></div>
+        <div id="layer"></div>
+        <div id="sheet"></div>
+        <div id="dialog"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="status" id="status" dir="ltr" aria-hidden="true"></div>
+        <div class="burst" id="burst" aria-hidden="true"></div>
+        <div class="launch" id="launch" aria-hidden="true"></div>
+        <i class="homebar"></i>
+        <i class="appbar" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+  <button class="panel-btn" id="panelBtn" type="button"></button>
+</main>
+<script src="icons.js"></script>
+<script src="icons-lab.js"></script>
+<script src="story-art.js"></script>
+<script src="welcome.js"></script>
+<script src="app.js"></script>
+<script src="glass.js"></script>
+<script src="edge.js"></script>
+</body>
+</html>
