@@ -477,3 +477,4 @@ section:has(>.spres){text-align:center}.spme .spres{display:block!important;marg
 .sprt-g:active{opacity:.7}
 .sprt-g.btn{width:auto!important;height:36px!important;min-height:0!important;padding:0 14px!important;margin:0!important;border:1px solid #ff375e!important;border-radius:8px!important;background:#fff!important;color:#ff375e!important;font-size:13px!important;font-weight:500}
 .sprt-g.btn:active{background:#ff375e!important;color:#fff!important;opacity:1}
+.sprt-g.btn{height:28px!important;padding:0 10px!important;font-size:12px!important;border-radius:6px!important}
